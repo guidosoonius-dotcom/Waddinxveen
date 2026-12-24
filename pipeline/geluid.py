@@ -1,18 +1,15 @@
 """Invoer voor het geluidsmodel, op een rooster van 1 meter -> RUW/geluid/. De volgorde van alle stappen staat in geluid.sh
 
-adressen  verdeelt de autoritten van elke CBS-buurt over de echte adressen (BAG), zodat ook woonstraten verkeer krijgen
 rooster   hoogte van gebouwen (3D BAG en het plan), zachte bodem (BGT), wegen met wegdek (NWB, BGT) en de rekenpunten op de gevels"""
 import collections, glob, json, math, os, pickle, sys
 import cv2, numpy as np, shapely
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, shape
-from shapely.ops import unary_union
+from shapely.geometry import Point, Polygon, shape
 from shapely.strtree import STRtree
 
 HIER = os.path.dirname(os.path.abspath(__file__)); RUW = os.environ.get('RUW', 'ruw'); DATA = f'{HIER}/../maquette/data'; UIT = f'{RUW}/geluid'; os.makedirs(UIT, exist_ok=True)
 X0, Y0 = 103550, 450050; RAND = 300; B, H = 2500 + 2 * RAND, 2600 + 2 * RAND  # 300 meter buiten de uitsnede telt nog mee
-STAP = set(sys.argv[1:]) or {'adressen', 'rooster'}
-exec(open(f'{HIER}/wegennet.py').read())
+STAP = set(sys.argv[1:]) or {'rooster'}
 NET = json.load(open(f'{DATA}/wegennet.json')); NAAM = NET['namen']
 
 
@@ -21,34 +18,6 @@ def adressen():
     for f in sorted(glob.glob(f'{RUW}/vbo/*.json')):
         for q in json.load(open(f))['features']: S[q['id']] = q
     return [q for q in S.values() if q['properties']['status'].startswith('Verblijfsobject in gebruik')]
-
-
-if 'adressen' in STAP:
-    RITTEN = 67600  # zie ijken.mjs
-    breed = wegennet(f'{RUW}/nwb_all.json', X0, Y0, X0 + 2500, Y0 + 2600, pickle.load(open(f'{RUW}/dosp.pkl', 'rb'))['straten'], f'{RUW}/buurten.json', f'{HIER}/tellingen.json', rand=RAND + 50)
-    assert breed['knopen'] == NET['knopen'] and all(a[:5] == b[:5] for a, b in zip(breed['vakken'], NET['vakken'])), 'draai eerst bakken.py net'
-    vorm = {i: v[5] for i, v in enumerate(breed['vakken']) if len(v) > 5}
-    S = adressen(); xy = np.array([q['geometry']['coordinates'][:2] for q in S]) - [X0, Y0]; XY = np.array(NET['knopen']); goed = set(NET['scc']); P = [q['properties'] for q in S]
-    woon = np.array(['woon' in p['gebruiksdoel'] for p in P]); m2 = np.array([0 if w else min(3000, p['oppervlakte'] or 0) * (.05 if p['gebruiksdoel'] == 'overige gebruiksfunctie' else 1) for p, w in zip(P, woon)])
-    per = {b[0]: b for b in NET['buurten']}; som = sum(b[1] * 1.15 + b[2] * 1.5 for b in NET['buurten']); w = np.zeros(len(S)); bron = collections.Counter()
-    for q in json.load(open(f'{RUW}/buurten.json'))['features']:
-        p = q['properties']
-        if p['gemeentenaam'] != 'Waddinxveen': continue
-        _, inw, banen, K = per[p['buurtnaam']]; G = shape(q['geometry']); shapely.prepare(G); inb = shapely.contains_xy(G, *(xy + [X0, Y0]).T)
-        buiten = [(k, g) for k, g in K if not (0 < XY[k][0] < 2500 and 0 < XY[k][1] < 2600)]; weegt = sum(g for _, g in buiten); a, b = inw * 1.15 / som * RITTEN, banen * 1.5 / som * RITTEN
-        d = 0 if not (inb & woon).any() else min(1, (inb & woon).sum() / max(1, p['woningvoorraad'])) if buiten else 1; e = 1 - weegt if (inb & (m2 > 0)).any() else 0
-        if d: w[inb & woon] += a * d / (inb & woon).sum()
-        if e: w[inb] += b * e * m2[inb] / m2[inb].sum()
-        for k, g in buiten or K: bron[k] += (a * (1 - d) + b * (1 - e)) * g / (weegt or 1)  # het deel van de buurt dat buiten de uitsnede ligt
-    ix = [i for i, v in enumerate(NET['vakken']) if i in vorm and v[0] in goed and v[1] in goed]; L = [LineString(np.array(vorm[i]).reshape(-1, 2)) for i in ix]; boom = STRtree(L); straat = collections.defaultdict(list); eigen = collections.Counter()
-    for j, i in enumerate(ix): straat[NAAM[NET['vakken'][i][4]]].append(j)
-    for (x, y), r, p in zip(xy, w, P):
-        if not r: continue
-        q = Point(x, y); d, j = min(((L[j].distance(q), j) for j in straat.get(p['openbare_ruimte'], ())), default=(1e9, -1))
-        if d > 90: d, j = min((L[k].distance(q), k) for k in boom.query(q.buffer(200)) if NAAM[NET['vakken'][ix[k]][4]] != 'Henegouwerweg')
-        f = L[j].project(q) / max(1, L[j].length); v = NET['vakken'][ix[j]]; eigen[ix[j]] += r; bron[v[0]] += r * (1 - f); bron[v[1]] += r * f
-    json.dump(dict(bron=[[int(k), round(r, 2)] for k, r in bron.items() if r > .5], eigen={int(i): round(r, 1) for i, r in eigen.items()}, vorm=vorm), open(f'{UIT}/adressen.json', 'w'))
-    print('ritten vanaf adressen', round(w.sum()), 'en vanaf buiten de uitsnede', round(sum(bron.values()) - w.sum()), '|', len(bron), 'knopen')
 
 
 # ---- hoe hard je mag rijden: OpenStreetMap (december 2026). Ventwegen langs een 50-weg herken je aan het weinige verkeer
@@ -115,7 +84,7 @@ if 'rooster' in STAP:
             if not p.get('eind_registratie') and not p.get('termination_date') and p['functie'].startswith(('rijbaan', 'overweg')): W[p['lokaal_id']] = (affinity.translate(shape(q['geometry']), -X0, -Y0), 'gesloten' in p['fysiek_voorkomen'])
     W = list(W.values()); boom = STRtree([w[0] for w in W]); seg = []; lagen = [np.zeros((H, B), np.int32) for _ in 'ab']; lengte = collections.Counter()
     def wegdek(n, x, y): d, j = min(((W[j][0].distance(Point(x, y)), j) for j in boom.query(Point(x, y).buffer(4))), default=(9, -1)); return W[j][1] if j >= 0 else n in V50 or n in PROVINCIE or n == 'Noordkade'
-    # nummers na de vakken van het net: 4672 is de extra brug bij de Noordkade (zie Net.vakErbij in verkeer.js), 4674 de westelijke helling als er een tunnel bij de hefbrug ligt
+    # nummers na de vakken van het net: V is de extra brug bij de Noordkade (zie Net.vakErbij in verkeer.js), V + 2 de westelijke helling als er een tunnel bij de hefbrug ligt
     lijnen = {int(i): v for i, v in S['vorm'].items()}; V = len(NET['vakken']); lijnen[V] = [1646.9, 1703.3, 1709.4, 1631]
     for i, p in sorted(lijnen.items()):
         n = NAAM[NET['vakken'][i][4]] if i < V else 'Nieuwe verbinding'; p = np.array(p).reshape(-1, 2)
@@ -123,7 +92,7 @@ if 'rooster' in STAP:
             m = max(1, math.ceil(np.hypot(*(b - a)) / 40))
             for k in range(m):
                 u, w = a + (b - a) * k / m, a + (b - a) * (k + 1) / m; c = (u + w) / 2; q = max(S['nu'][i], S['straks'][i]) if i < V else 5000
-                if np.hypot(*(w - u)) < .05: continue
+                if np.hypot(*(w - u)) < .05 or not (-RAND - 50 < c[0] < 2550 + RAND and -RAND - 50 < c[1] < 2650 + RAND): continue  # straten.json gaat verder dan dit rooster
                 v = snelheid(n, *c, q); glad = True if n.startswith('Verlengde') else False if n == 'Buurtontsluiting' else wegdek(n, *c); prov = n in PROVINCIE or (n == 'Noordeinde' and c[1] > 2238)
                 lengte[(v, 'asfalt' if glad else 'klinkers')] += np.hypot(*(w - u)); seg.append([*[round(float(z), 2) for z in (*u, *w)], V + 2 if i == NET['brug'] and c[0] < 1477.6 else i, v, int(glad), int(prov)])
                 cv2.polylines(lagen[len(seg) % 2], [px([u, w])], False, len(seg), 3, cv2.LINE_8, 4)

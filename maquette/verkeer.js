@@ -5,13 +5,13 @@ import { VOLGORDE } from './planning.js';
 export const BRUG_NU = 10500;          // motorvoertuigen per etmaal over de hefbrug, 2024/2025 (Goudappel, in de Gebiedsvisie Sleutelkwartier Noord). Past bij oudere tellingen: 10.100 in 2003, 11.000 rond 2012
 export const GROEI = {                 // al het andere verkeer op de hefbrug in 2040, dus zonder de wijk
   gelijk: { naam: 'Blijft gelijk', brug: BRUG_NU },    // Goudappel komt in 2040 mét de wijk op 12.700. Min de wijk is dat ongeveer het verkeer van nu
-  hoog: { naam: 'Groeit hard', brug: 14000 },          // provincie, regionaal verkeersmodel RVMH 5.0, 2040 met hoge groei: 15.900 inclusief nieuwbouw in Waddinxveen, hier min de 1.900 van de wijk
+  hoog: { naam: 'Groeit hard', brug: 14000 },          // provincie, regionaal verkeersmodel RVMH 5.0, 2040 met hoge groei: 15.900 inclusief nieuwbouw in Waddinxveen, hier min de 1.800 van de wijk
 };
 export const AANNAMES = {              // startwaarden; elk schuifje in de maquette verandert deze
   // ritten en functies samen geven precies de prognose van Goudappel (27 oktober 2025, in de raadsmemo van 4 december 2026): 9.500 per etmaal bij 1.500 woningen, 11.900 bij 2.150
   ritten: 3.7,                         // autoritten per woning per etmaal
   functies: 3950,                      // ritten per etmaal van en naar scholen, zorg en werk in de wijk, als die af is
-  mijden: 3.5,                         // minuten die mensen willen omrijden om de brug te mijden
+  mijden: 3,                           // minuten die mensen willen omrijden om de brug te mijden
   spits: 8.5,                          // % van het etmaal in het drukste uur
   richting: 55,                        // % in de drukste richting
   afrij: 1450,                         // voertuigen per uur per richting die na opening wegrijden
@@ -49,10 +49,10 @@ export function vraag(kamers, stand, a) {
 // Kosten in miljoenen euro's: [midden, laag, hoog]. Hoe het huidige verkeer zich verplaatst, staat in data/dorp.json (pipeline/dorp.mjs), behalve bij het Gouwebos: daar heeft de provincie het berekend.
 export const OEVERS = {
   geen: { naam: 'Geen', prijs: 'zoals nu', plek: 'geen' },
-  brug: { naam: 'Brug Noordkade', prijs: '± € 40 miljoen', plek: 'noordkade', rem: 1, ruw: true, band: [.94, 1.07], kosten: [40] },             // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
-  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± € 70 miljoen', plek: 'noordkade', rem: .5, ruw: true, band: [.8, 1.21], kosten: [68, 51, 85] },   // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
+  brug: { naam: 'Brug Noordkade', prijs: '± € 40 miljoen', plek: 'noordkade', rem: 1, ruw: true, band: [.95, 1.07], kosten: [40] },             // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
+  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± € 70 miljoen', plek: 'noordkade', rem: .5, ruw: true, band: [.84, 1.15], kosten: [68, 51, 85] },   // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
   bos: { naam: 'Tunnel Gouwebos', prijs: '€ 774 miljoen', plek: 'bos', deel: -.05, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100 (5% minder), inclusief vrachtverbod en lagere snelheid
-  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€ 70 tot 320 miljoen', plek: 'geen', rem: .5, vrij: true, ruw: true, band: [.71, 1.33], kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
+  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€ 70 tot 320 miljoen', plek: 'geen', rem: .5, vrij: true, ruw: true, band: [.92, 1.29], kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
 };
 // [minuten op de nieuwe verbinding, minuten op de hefbrug] die mensen willen omrijden om die route te mijden
 export const weerstand = (o, mijden) => o.vrij ? [0, mijden * o.rem] : [mijden * (o.rem || 0), mijden];
@@ -67,10 +67,10 @@ const toeval = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 
 
 export class Net {
   constructor(d) {
-    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug; this.wijk = d.wijk; this.meet = d.meet; this.knip = d.knip; this.buurten = d.buurten; this.gepland = d.gepland; this.straks = true; // straks: met de wegen die er in 2030 liggen
+    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug; this.wijk = d.wijk; this.meet = d.meet; this.knip = d.knip; this.buurten = d.buurten; this.gepland = d.gepland; this.dicht = d.dicht; this.straks = true; // straks: met de wegen die er in 2030 liggen
     this.trek = d.buurten.flatMap(([, inw, banen, K]) => K.map(([k, w]) => [k, (inw * .6 + banen * 2) * w])); this.intern = 1 - d.poorten.reduce((s, p) => s + p[3], 0); // ritten die in het dorp blijven, naar inwoners en werk
     this.scc = new Set(d.scc);
-    this.v = d.vakken.map(([a, b, t, r, n, p]) => ({ a, b, t: t / 60, r, s: n, n: d.namen[n], p })); this.soorten();
+    this.v = d.vakken.map(([a, b, t, r, n, p]) => ({ a, b, t: t / 60, r, s: n, n: d.namen[n], p })); for (const i of this.dicht) this.v[i].uit = true; this.soorten(); // dicht: fietspaden die in het NWB als straat staan
     this.oever('geen');
   }
   soorten() {                          // per soort een factor per straat, in paren die elkaar opheffen

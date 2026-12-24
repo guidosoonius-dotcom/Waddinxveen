@@ -29,6 +29,8 @@ export function emissie(v, dek = 'asfalt', soort = 'hoofdweg') {
   return E;
 }
 const som = E => E.reduce((s, e) => s + e, 0);
+// Hoe hard één voertuig klinkt terwijl het voorbijrijdt: dB op 1 meter afstand, met een harde bodem en niets ertussen. Volgt uit de emissie: over een hele passage is de energie even groot als die van één auto per uur
+export function voorbij(k, v, dek = 'asfalt') { const { v0, a, b } = VOERTUIG[k], [s, t] = WEGDEK[v < 40 && dek === 'stil' ? 'asfalt' : dek][k === 'licht' ? 0 : 1], l = Math.log10(v / v0); let e = 0; for (let i = 0; i < 8; i++) e += 10 ** ((a[i] + (b[i] + t) * l + s[i]) / 10) / v; return 10 * Math.log10(3600 * e * 180 * 10 ** -5.86 * v / 3.6 / Math.PI); }
 export const verschil = (a, b) => 10 * Math.log10(som(emissie(...a)) / som(emissie(...b))); // dB tussen twee situaties, vlak bij de weg
 export const dB = e => 10 * Math.log10(Math.max(e, 1e-9));
 
@@ -45,10 +47,11 @@ export const ECHT30 = 35;              // km/u waarmee ik een doorgaande weg rek
 // ---- rekenen met data/geluid.json. Daar staat per gevelpunt, per vak van 10 meter en per nieuw blok hoeveel geluid één voertuig op elk wegvak er brengt. Hier komt het verkeer erbij
 const TYPE = { Uint8: Uint8Array, Uint16: Uint16Array, Float32: Float32Array }, BREED = 500, HOOG = 520, CB = 250, CH = 260;
 export class Geluid {
-  constructor(inhoud, buf, brug) {
+  // helling: het nummer van de westelijke helling als er een tunnel bij de hefbrug ligt (zie geluid.py). Daar rijdt hetzelfde verkeer als over de brug
+  constructor(inhoud, buf, brug, helling) {
     const D = this.D = Object.fromEntries(Object.entries(inhoud).map(([k, [t, o, n]]) => [k, new TYPE[t](buf, o, n)])), macht = Float32Array.from({ length: 256 }, (_, b) => 10 ** ((b / 4 - 32) / 10) * WEEKDAG);
     const groep = n => { const N = D[n + '.n'], beg = new Uint32Array(N.length + 1); N.forEach((q, i) => beg[i + 1] = beg[i] + q); return { n: N.length, beg, v: D[n + '.v'], a: Float32Array.from(D[n + '.a'], b => macht[b]) }; }, op = L => { let s = 0; return Int32Array.from(L, (d, i) => s = i ? s + d : d); };
-    this.id = D['vak.id']; this.n = this.id.length; this.net = Int32Array.from(this.id, i => i === 4674 ? brug : i); this.prov = D['vak.prov']; for (const g of ['voor', 'na', 'blok', 'tap', 'tapna']) this[g] = groep(g);
+    this.id = D['vak.id']; this.n = this.id.length; this.net = Int32Array.from(this.id, i => i === helling ? brug : i); this.prov = D['vak.prov']; for (const g of ['voor', 'na', 'blok', 'tap', 'tapna']) this[g] = groep(g);
     this.naVan = new Int32Array(this.voor.n).fill(-1); op(D['na.i']).forEach((p, k) => this.naVan[p] = k);        // gevelpunt -> plek in 'na', de situatie met de nieuwe blokken
     const H = D['huis.n'], hb = this.hb = new Uint32Array(H.length + 1); H.forEach((q, i) => hb[i + 1] = hb[i] + q); this.huizen = H.length; this.x = Float32Array.from(D['huis.x'], q => q / 10); this.y = Float32Array.from(D['huis.y'], q => q / 10); this.soort = D['huis.s'].map(q => q & 3); this.sloop = D['huis.s'].map(q => q >> 2);
     this.taVan = new Int32Array(CB * CH).fill(-1); op(D['tapna.i']).forEach((c, k) => this.taVan[c] = k);

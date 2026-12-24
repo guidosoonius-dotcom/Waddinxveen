@@ -1,53 +1,91 @@
-// RUW=ruw node pipeline/straten.mjs — hoeveel verkeer er in elke straat rijdt, nu en vanaf 2030 -> RUW/geluid/straten.json (voor geluid.py en geluid.mjs)
-// Alle autoritten vertrekken van echte adressen (geluid.py adressen) en gaan over het net van de maquette. Daarna schaalt een matrixkalibratie de ritten zo dat elk telpunt klopt:
+// RUW=ruw node pipeline/straten.mjs [nu straks zonder] — hoeveel verkeer er in elke straat en op elk kruispunt rijdt -> RUW/geluid/straten.json (voor geluid.py en geluid.mjs) en RUW/gemeente/stromen.json (voor kruispakket.mjs)
+//   nu       het net van nu          straks   vanaf 2030, met de Verlengde Bentwoudlaan          zonder   hetzelfde jaar, maar zonder die weg (de referentie in het MER van de N207 Zuid)
+// Alle autoritten vertrekken van echte adressen (gemeente.py adressen) en gaan over het net van de maquette. Daarna schaalt een matrixkalibratie de ritten zo dat elk telpunt klopt:
 // een rit die langs een telpunt komt krijgt de factor van dat telpunt, en de factoren worden bijgesteld tot het past. Zo klopt ook het verkeer in de straten ertussen.
-import fs from 'fs'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { Net, AANNAMES, KEUZE, kans } from '../maquette/verkeer.js'; import { TEL } from './ijken.mjs';
+// Met de gekalibreerde ritten van straks rekent het daarna de varianten door (oeververbindingen, knip, en de vraag over de Brugweg) en zoekt het uit wie er over een paar wegen rijdt.
+import fs from 'fs'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { Net, AANNAMES, KEUZE, OEVERS, kans, weerstand } from '../maquette/verkeer.js'; import { Bochten, SPITS } from '../maquette/kruispunten.js'; import { TEL } from './ijken.mjs'; import { POLDERWEG, polderweg } from './polderweg.mjs';
 const RUW = process.env.RUW || 'ruw', lees = f => JSON.parse(fs.readFileSync(f)), NETDATA = new URL('../maquette/data/wegennet.json', import.meta.url), m = AANNAMES.mijden, KERNEN = 4;
-// extra telpunt: [straat, lijn, aantal in 2003], uit de Verkeersvisie 2006 (tabel 3.1). Waar er ook een nieuw cijfer is, scheelt 2003 daar weinig mee (hefbrug 10.100 om 10.500, Juliana van Stolberglaan 10.400 om 10.500)
-const EXTRA = { esdoornlaan: ['Esdoornlaan', [440, 960, 640, 960], 11400] };
-// vanaf 2030, met de Verlengde Bentwoudlaan: bij de hefbrug en de Noordkade de cijfers van de maquette zelf (Goudappel, zonder de wijk), elders de prognose van de provincie voor 2035 (RVMH 3.1, variant Y met hoge groei)
-const LATER = { hefbrug: 10500, oranjelaan: 2500, noordkade_zuid: 2500, stolberglaan: 6600, zwijgerlaan: 2500, noordkade_noord: 4700, noordeinde_noord: 6100, noordeinde_zuid: 8400, wadde: 4100, beethovenlaan: 9400, chopinlaan: 8000, dreef: 8300, beijerincklaan: 14300, n207_noord: 14800, n207_zuid: 18700 };
-// doorgaand verkeer, dat niet in de ritten van Waddinxveen zit: [poort, poort, ritten per dag] als beginwaarde (AANNAME); de kalibratie stelt het bij
-const DOOR = [[4, 0, 3500], [4, 1, 500], [4, 2, 300], [4, 3, 700], [7, 0, 1200], [7, 1, 1500], [7, 2, 200], [7, 3, 1500], [5, 0, 800], [5, 3, 500]];
+// Extra telpunten: [straat, lijn of vakken, nu, straks, zonder]. Uit het verkeersonderzoek bij het MER van de N207 Zuid (RVMH 3.1, 2019): telling 2017 en de prognose voor 2035 met hoge groei, mét en zonder de nieuwe weg.
+// ~: waar sinds 2017 de Vredenburghlaan is opengegaan staat voor nu een waarde tussen 2017 en 2035 in. Esdoornlaan: Verkeersvisie 2006 (telling 2003). Brugweg: nu ruim 2.000 (onderzoek voor de gemeente, 2022, zoals de krant het meldt), later de doorrekening van Beter Bereikbaar Gouwe (RVMH 3.2, 2030)
+export const EXTRA = {
+  esdoornlaan: ['Esdoornlaan', [440, 960, 640, 960], 11400, 0, 0], beijerincklaan_zuid: ['Beijerincklaan', [1900, 1906], 14850, 14300, 13900], vredenburghlaan_west: ['Vredenburghlaan', [4449, 4460], 0, 12600, 3700], vredenburghlaan_oost: ['Vredenburghlaan', [4437, 4444], 0, 19400, 14800],
+  bentwoudlaan: ['Verlengde Bentwoudlaan', [4668], 0, 13600, 0], bentwoudlaan_noord: ['Verlengde Bentwoudlaan', [4669], 0, 13200, 0], verl_beethovenlaan: ['Verlengde Beethovenlaan', [4671], 0, 10200, 0], rondweg: ['Zuidelijke Rondweg', [2200], 3900, 2300, 2200],
+  amaliabrug: ['Extra Gouwekruising', [683, 713], 9900, 14800, 14900], coenecoopbrug: ['Coenecoopbrug', [1105], 15300, 18100, 18300], moordrechtboog: ['Moordrechtboog', [137, 139], 20200, 32100, 30200], hoogeveenseweg: ["Hoogeveenseweg", [2605], 0, 17100, 0],
+  hoogeveenseweg_kom: ['Hoogeveenseweg', [1201], 7800, 7800, 10400], zijde: ['Zijde', [2535], 10400, 12000, 11900], n207_boskoop: ['Alphenseweg', [789], 16800, 21300, 21600], brugweg: ['Brugweg', [2865], 2100, 2350, 2350],
+};
+// vanaf 2030: bij de hefbrug en de Noordkade de cijfers van de maquette zelf (Goudappel, zonder de wijk), elders de prognose van de provincie voor 2035 (RVMH 3.1, met hoge groei): [met de Verlengde Bentwoudlaan, zonder]
+export const LATER = { hefbrug: [10500, 11100], oranjelaan: [2500, 2500], noordkade_zuid: [2500, 2500], stolberglaan: [6600, 10500], zwijgerlaan: [2500, 2500], noordkade_noord: [4700, 5300], noordeinde_noord: [6100, 10300], noordeinde_zuid: [8400, 0], wadde: [4100, 2500], beethovenlaan: [9400, 9300], chopinlaan: [8000, 13200], dreef: [8300, 12300], beijerincklaan: [24800, 26700], n207_noord: [14800, 16400], n207_zuid: [18700, 19900] };
+const NU = { beijerincklaan: 18000 }; // ~ 15.600 in 2017 en ruim 20.000 rond 2030 (Beter Bereikbaar Gouwe)
+// doorgaand verkeer, dat niet in de ritten van Waddinxveen zit: [poort, poort, ritten per dag nu, straks, zonder] als beginwaarde (AANNAME); de kalibratie stelt het bij. Poorten: 0 Gouda, 1 A12 west, 2 A12 oost, 3 A20, 4 N207 noord, 5 Hazerswoude, 6 Reeuwijk, 7 Boskoop
+// 5: de Verlengde Bentwoudlaan trekt vooral verkeer tussen de N209, de N11 en de A4 en de kant van de A20 en Gouda (MER N207 Zuid, verkeer, figuur 17)
+const DOOR = [[4, 0, 3500, 5000, 5000], [4, 1, 500, 800, 800], [4, 2, 300, 400, 400], [4, 3, 700, 1200, 1200], [7, 0, 1200, 1200, 1200], [7, 1, 1500, 1500, 1500], [7, 2, 200, 200, 200], [7, 3, 1500, 1500, 1500], [5, 0, 600, 2000, 800], [5, 1, 0, 1000, 0], [5, 3, 400, 3500, 600], [0, 1, 5000, 6000, 6000], [0, 3, 6000, 7000, 7000], [4, 7, 5000, 6000, 6000], [4, 5, 1000, 1000, 1000], [5, 7, 3400, 3400, 3800],
+  [6, 0, 300, 300, 300], [6, 3, 300, 300, 300], [6, 1, 200, 200, 200], [6, 4, 300, 300, 300], [1, 3, 9000, 12000, 12000]];
+export const STAAT = ['nu', 'straks', 'zonder'];
+// Standen van het net om door te rekenen met de ritten van straks. open en dicht: vakken; traag: hoeveel langer je over de Brugweg doet
+const VARIANTEN = { ...Object.fromEntries(Object.entries(OEVERS).filter(([k]) => k !== 'bos').flatMap(([k, o]) => [0, 1].map(knip => { const [straf, mij] = weerstand(o, m); return [k + (knip ? '+knip' : ''), { plek: o.plek, knip: !!knip, straf, mij }]; }))),
+  'b:dertig': { traag: 1.45 }, 'b:knip': { dicht: true }, 'b:weg': { weg: true }, 'b:weg+knip': { weg: true, dicht: true } };
+// Wie rijdt er over deze wegen?
+const KIES = ['brugweg', 'bentwoudlaan', 'bentwoudlaan_noord', 'hefbrug'];
 
 const kruist = (p, [a, b, c, d]) => { for (let i = 0; i + 3 < p.length; i += 2) { const [x, y, u, v] = p.slice(i, i + 4), s = (u1, v1, u2, v2, u3, v3) => Math.sign((u2 - u1) * (v3 - v1) - (v2 - v1) * (u3 - u1)); if (s(x, y, u, v, a, b) !== s(x, y, u, v, c, d) && s(a, b, c, d, x, y) !== s(a, b, c, d, u, v)) return true; } return false; };
+// maakt van kruispunten.json de lijst voor de maquette: welke knopen van het net erbij horen, en op welke tak elk wegvak uitkomt (de tak die het best in dezelfde richting ligt, gemeten op 40 meter)
+export function kruispunten(net, vorm, X0 = 103550, Y0 = 450050) {
+  const K = lees(new URL('kruispunten.json', import.meta.url)).map(({ x, y, r, plek, vast, ...q }) => { x -= X0; y -= Y0; const knopen = net.k.flatMap(([a, b], i) => Math.hypot(a - x, b - y) <= r ? [i] : []), S = new Set(knopen), rand = [];
+    net.v.forEach((e, i) => { if (i >= Object.keys(vorm).length || S.has(e.a) === S.has(e.b) || net.dicht.includes(i)) return; let p = vorm[i]; if (S.has(e.b)) p = Array.from({ length: p.length / 2 }, (_, j) => p.slice(p.length - 2 * j - 2, p.length - 2 * j)).flat(); let l = 0, u = p.slice(-2);
+      for (let j = 2; j < p.length; j += 2) { const s = Math.hypot(p[j] - p[j - 2], p[j + 1] - p[j - 1]); if (l + s >= 40) { const t = (40 - l) / s; u = [p[j - 2] + (p[j] - p[j - 2]) * t, p[j - 1] + (p[j + 1] - p[j - 1]) * t]; break; } l += s; }
+      const h = Math.atan2(u[0] - x, u[1] - y) * 180 / Math.PI, scheef = q.takken.map(t => Math.abs(((h - t[1]) % 360 + 540) % 360 - 180)), t = vast?.[i] ?? scheef.indexOf(Math.min(...scheef)); if (vast?.[i] || scheef[t] < 45) rand.push([i, t]); }); // vast: een weg die met een bocht aankomt
+    return { ...q, x: Math.round(plek ? plek[0] - X0 : x), y: Math.round(plek ? plek[1] - Y0 : y), knopen, rand }; }); // plek: waar het in beeld staat, als dat ergens anders is dan in het net
+  const dubbel = K.flatMap(q => q.knopen).filter((k, i, L) => L.indexOf(k) !== i); if (dubbel.length) throw Error('knopen in twee kruispunten: ' + dubbel); return K;
+}
 
 if (!isMainThread) { // één kern: een deel van de bronnen
-  const net = new Net(lees(NETDATA)), e = net.v[net.brug], N = net.k.length, Z = KEUZE.soorten, { deel, bron, bit } = workerData, mijn = bron.filter((_, i) => i % KERNEN === deel), door = deel === 0 ? DOOR.flatMap(([a, b, n]) => [[a, b, n / 2], [b, a, n / 2]]) : [];
-  const sleutel = d => d.g >= 0 ? -1 - d.g : d.u; let maat = null; const M = new Int32Array(N); // maat: per bron, richting en bestemming de verhouding tussen de gekalibreerde en de eerste ritten
+  const data = lees(NETDATA), PW = polderweg(data), net = new Net(data), e = net.v[net.brug], N = net.k.length, Z = KEUZE.soorten, { deel, bron, K } = workerData, mijn = bron.filter((_, i) => i % KERNEN === deel), door = deel === 0 ? DOOR.flatMap(([a, b, ...n]) => [[a, b, n], [b, a, n]]) : [], bocht = new Bochten(net, K);
+  const sleutel = d => d.g >= 0 ? -1 - d.g : d.u, poort = new Map(net.poorten.map((p, g) => [p[1], g])); let wie = 0; // wie: de poort waar het verkeer vandaan komt, of het deel [wonen, werken] van een adres in Waddinxveen
+  let maat = null, bit, staat = 0, mij = m; const vast = new Map(); const M = new Int32Array(N); // maat: per bron, richting en bestemming de verhouding tussen de gekalibreerde en de eerste ritten
   const langs = (B, uit) => { uit[B.O[0]] = 0; for (let i = 1; i < B.n; i++) { const k = B.O[i]; uit[k] = uit[B.V[k]] | bit[B.W[k]]; } return uit; }; // per knoop: langs welke telpunten je er komt, als bits
-  // loopt alle ritten langs. per(ritten, telpunten, bestemming, boom, brugboom of null, kant, nummer) wordt voor elke route aangeroepen; na(nummer van de bron) na elke bron
+  // loopt alle ritten langs. per(ritten, telpunten, bestemming, boom, brugboom of null, kant, nummer) wordt voor elke route aangeroepen; klaar(boom, richting, deel in de spits) na elke boom en klaar(null) na elke bron
   const loop = (per, klaar, vergeet) => {
-    const G = net.brugbomen(), mG = new Map(G.flat(2).map(B => [B, langs(B, new Int32Array(N))]));
-    const boom = (B, r, z, doel, ritten, V) => { langs(B, M); doel.forEach((d, j) => { const t = r ? d.i : d.u, [t1, kant] = net.over(B, r, z, t), t0 = B.D[t]; if (t0 === Infinity && t1 === Infinity) return; const q = ritten * d.w / Z * (V?.get(sleutel(d)) ?? 1), p = kans(t0, t1, m), T = G[r][z][1 - kant];
-      if (p < 1) per(q * (1 - p), M[t], t, B, null, 0, j); if (p > 0) per(q * p, M[kant ? e.b : e.a] | bit[net.brug] | mG.get(T)[t], t, B, T, kant ? e.b : e.a, j); }); };
-    let nr = 0; const deur = (bomen, r, doel, ritten) => { const V = maat?.[nr]; bomen.forEach((B, z) => { boom(B, r, z, doel, ritten, V); klaar?.(B); }); klaar?.(null, nr, doel); nr++; };
-    for (const [k, ritten] of mijn) { const { R, doel } = net.bron(k); R.forEach((S, r) => deur(S, r, doel, ritten / 2)); if (vergeet) net.cache.delete(k); }
-    for (const [a, b, n] of door) deur(net.T.map(T => net.boom(net.poorten[a][2], net.uit, T)), 0, [{ u: net.poorten[b][1], w: 1 }], n);
+    const G = net.brugbomen(), mG = new Map(G.flat(2).map(B => [B, langs(B, new Int32Array(N))])); let sp;
+    const boom = (B, r, z, doel, ritten, V) => { langs(B, M); doel.forEach((d, j) => { const t = r ? d.i : d.u, [t1, kant] = net.over(B, r, z, t), t0 = B.D[t]; if (t0 === Infinity && t1 === Infinity) return; const q = ritten * d.w / Z * (V?.get(sleutel(d)) ?? 1), p = kans(t0, t1, mij), T = G[r][z][1 - kant];
+      if (p < 1) per(q * (1 - p), M[t], t, B, null, 0, j, r, sp, d); if (p > 0) per(q * p, M[kant ? e.b : e.a] | bit[net.brug] | mG.get(T)[t], t, B, T, kant, j, r, sp, d); }); };
+    let nr = 0; const deur = (bomen, r, doel, ritten) => { const V = maat?.[nr]; bomen.forEach((B, z) => { boom(B, r, z, doel, ritten, V); klaar?.(B, r, sp); }); klaar?.(null, nr, doel); nr++; };
+    for (const [k, woon, werk] of mijn) { let { R, doel } = net.bron(k); const s = woon + werk; if (maat) doel = vast.get(k); else vast.set(k, doel); wie = [woon / s, werk / s]; R.forEach((S, r) => { sp = [0, 1].map(t => (woon * SPITS.woon[r][t] + werk * SPITS.werk[r][t]) / s); deur(S, r, doel, s / 2); }); if (vergeet) net.cache.delete(k); }
+    sp = SPITS.door[0]; for (const [a, b, n] of door) wie = a, deur(net.T.map(T => net.boom(net.poorten[a][2], net.uit, T)), 0, [{ u: net.poorten[b][1], w: 1 }], n[staat] / 2);
   };
   const taak = {
-    net: straks => { net.straks = straks; net.oever('geen'); },
+    net: ([j, b]) => { staat = j; net.straks = STAAT[j] === 'straks'; net.oever('geen'); bit = b; maat = null; },
+    stand: ({ plek = 'geen', knip = false, straf = 0, mij: x = m, weg, dicht, traag = 1 }) => { net.caches = new Map(); net.v[PW.weg].uit = !weg; net.v[POLDERWEG.einde].uit = !!dicht; for (const i of POLDERWEG.brugweg) { const v = net.v[i]; v.t1 ??= v.t; v.t = v.t1 * traag; } mij = x; net.oever(plek, knip, straf); bit = new Int32Array(net.v.length); },
     groepen: () => { const S = new Map(); loop((q, b) => S.set(b, (S.get(b) || 0) + q)); return [...S]; }, // ritten per combinatie van telpunten
-    verdeel: factor => { const F = new Float64Array(net.v.length), A = new Float64Array(N), na = new Map(), f = new Map(factor), nieuw = []; let s = [], s0 = [];
-      const duw = (A, B) => { for (let i = B.n - 1; i > 0; i--) { const k = B.O[i], q = A[k]; if (q) { F[B.W[k]] += q; A[B.V[k]] += q; } } A.fill(0); };
-      loop((q, b, t, B, T, ga, j) => { const w = q * f.get(b); s[j] = (s[j] || 0) + w; s0[j] = (s0[j] || 0) + q; if (!T) { A[t] += w; return; } F[net.brug] += w; A[ga] += w; if (!na.has(T)) na.set(T, new Float64Array(N)); na.get(T)[t] += w; },
-        (B, nr, doel) => { if (B) duw(A, B); else { nieuw[nr] = new Map(doel.map((d, j) => [sleutel(d), (maat?.[nr].get(sleutel(d)) ?? 1) * (s0[j] ? s[j] / s0[j] : 1)])); s = []; s0 = []; } }, true);
-      for (const [B, A] of na) duw(A, B); maat = nieuw; return F; },
+    // het deel van het verkeer dat langs telpunt i komt: per vak, en van waar naar waar (0 tot en met 7 de poorten, 8 huizen en 9 werk, winkels en scholen in Waddinxveen, 10 bestemming in Waddinxveen)
+    kies: ([factor, i]) => { const F = new Float64Array(net.v.length), A = new Float64Array(N), na = new Map(), f = new Map(factor), W = Array.from({ length: 11 }, () => Array(11).fill(0)), X = [new Float64Array(bocht.n), new Float64Array(bocht.n)], duw = (A, B, tel) => { for (let i = B.n - 1; i > 0; i--) { const k = B.O[i], q = A[k]; if (q) { if (tel) F[B.W[k]] += q; A[B.V[k]] += q; } } }; const G = net.brugbomen(); let ops = [0, 0];
+      loop((q, b, t, B, T, kant, j, r, sp, d) => { if (!(b >> i & 1)) return; const w = q * f.get(b), g = d.g >= 0 ? d.g : poort.get(d.u) ?? 10, op = (a, x) => { if (r) W[g][a] += x; else W[a][g] += x; }; if (typeof wie === 'number') op(wie, w); else { op(8, w * wie[0]); op(9, w * wie[1]); } if (!T) { A[t] += w; return; } F[net.brug] += w; A[kant ? e.b : e.a] += w; ops[kant] += w; let Y = na.get(T); if (!Y) na.set(T, Y = [r, new Float64Array(N), new Float64Array(N), new Float64Array(N)]); Y[1][t] += w; Y[2][t] += w * sp[0]; Y[3][t] += w * sp[1]; }, (B, r, sp) => { if (!B) return; duw(A, B, true); bocht.boom(A, B, r, false, ops, (p, q) => { X[0][p] += q * sp[0]; X[1][p] += q * sp[1]; }); A.fill(0); ops = [0, 0]; });
+      for (const [B, [r, D, ...Y]] of na) { duw(D, B, true); Y.forEach((A, t) => { duw(A, B); bocht.boom(A, B, r, true, null, (p, q) => { X[t][p] += q; }); }); } return [F, W, X]; },
+    verdeel: factor => { const F = new Float64Array(net.v.length), A = new Float64Array(N), na = new Map(), f = factor ? new Map(factor) : { get: () => 1 }, nieuw = [], X = [new Float64Array(bocht.n), new Float64Array(bocht.n)]; let s = [], s0 = [], op = [0, 0];
+      const duw = (A, B, tel) => { for (let i = B.n - 1; i > 0; i--) { const k = B.O[i], q = A[k]; if (q) { if (tel) F[B.W[k]] += q; A[B.V[k]] += q; } } };
+      loop((q, b, t, B, T, kant, j, r, sp) => { const w = q * f.get(b); s[j] = (s[j] || 0) + w; s0[j] = (s0[j] || 0) + q; if (!T) { A[t] += w; return; } F[net.brug] += w; A[kant ? e.b : e.a] += w; op[kant] += w; let Y = na.get(T); if (!Y) na.set(T, Y = [r, new Float64Array(N), new Float64Array(N), new Float64Array(N)]); Y[1][t] += w; Y[2][t] += w * sp[0]; Y[3][t] += w * sp[1]; },
+        (B, r, sp) => { if (B) { duw(A, B, true); bocht.boom(A, B, r, false, op, (p, q) => { X[0][p] += q * sp[0]; X[1][p] += q * sp[1]; }); A.fill(0); op = [0, 0]; } else { nieuw[r] = new Map(sp.map((d, j) => [sleutel(d), (maat?.[r].get(sleutel(d)) ?? 1) * (s0[j] ? s[j] / s0[j] : 1)])); s = []; s0 = []; } }, true);
+      for (const [B, [r, D, ...Y]] of na) { duw(D, B, true); Y.forEach((A, t) => { duw(A, B); bocht.boom(A, B, r, true, null, (p, q) => { X[t][p] += q; }); }); } if (factor) maat = nieuw; return [F, X]; },
   };
   parentPort.on('message', ([wat, x]) => parentPort.postMessage(taak[wat](x)));
 } else if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const { bron, vorm } = lees(`${RUW}/geluid/adressen.json`), net = new Net(lees(NETDATA)), meet = { ...net.meet };
-  for (const [id, [straat, lijn]] of Object.entries(EXTRA)) { meet[id] = Object.keys(vorm).map(Number).filter(i => net.v[i].n === straat && kruist(vorm[i], lijn)); if (!meet[id].length) throw Error('geen vak bij ' + id); }
-  const nu = Object.fromEntries([...TEL.filter(t => t.id !== 'coenecoopbrug').map(t => [t.id, t.aantal]), ...Object.entries(EXTRA).map(([id, q]) => [id, q[2]])]), ids = Object.keys(nu), bit = new Int32Array(net.v.length); ids.forEach((id, i) => meet[id].forEach(v => bit[v] |= 1 << i));
-  const W = Array.from({ length: KERNEN }, (_, deel) => new Worker(new URL(import.meta.url), { workerData: { deel, bron, bit } })), op = (F, id) => meet[id].reduce((s, i) => s + F[i], 0);
+  const { bron, vorm } = lees(`${RUW}/gemeente/adressen.json`), net = new Net(lees(NETDATA)), meet = { ...net.meet }, K = kruispunten(net, vorm), bocht0 = K.reduce((s, q) => s + q.takken.length ** 2, 0), vakken = Object.keys(vorm).length, wat = process.argv.slice(2), uit = fs.existsSync(`${RUW}/gemeente/stromen.json`) ? lees(`${RUW}/gemeente/stromen.json`) : {}; uit.K = K;
+  for (const [id, [straat, L]] of Object.entries(EXTRA)) { meet[id] = L.length === 4 ? Object.keys(vorm).map(Number).filter(i => net.v[i].n === straat && kruist(vorm[i], L)) : L; if (!meet[id].length || meet[id].some(i => net.v[i].n !== straat)) throw Error('geen vak bij ' + id); }
+  const doelen = [{ ...Object.fromEntries(TEL.map(t => [t.id, t.aantal])), ...Object.fromEntries(Object.entries(EXTRA).map(([id, q]) => [id, q[2]])), ...NU }, ...[0, 1].map(j => ({ ...Object.fromEntries(Object.entries(LATER).map(([id, q]) => [id, q[j]])), ...Object.fromEntries(Object.entries(EXTRA).map(([id, q]) => [id, q[3 + j]])) }))];
+  const W = Array.from({ length: KERNEN }, (_, deel) => new Worker(new URL(import.meta.url), { workerData: { deel, bron, K } })), op = (F, id) => meet[id].reduce((s, i) => s + F[i], 0);
   const vraag = (...b) => Promise.all(W.map(w => new Promise((ok, fout) => { w.removeAllListeners(); w.once('message', ok); w.once('error', fout); w.postMessage(b); })));
-  const kalibreer = async (kop, straks, doel) => {
-    await vraag('net', straks); const S = new Map(); for (const L of await vraag('groepen')) for (const [b, q] of L) S.set(b, (S.get(b) || 0) + q);
+  const kalibreer = async (j, doel) => {
+    const ids = Object.keys(doel).filter(id => doel[id]), bit = new Int32Array(net.v.length); if (ids.length > 31) throw Error('te veel telpunten voor 31 bits: ' + ids.length); ids.forEach((id, i) => meet[id].forEach(v => bit[v] |= 1 << i));
+    await vraag('net', [j, bit]); const S = new Map(); for (const L of await vraag('groepen')) for (const [b, q] of L) S.set(b, (S.get(b) || 0) + q);
     const G = [...S], f = ids.map(() => 1), maal = b => { let p = 1; for (let i = 0; i < ids.length; i++) if (b >> i & 1) p *= f[i]; return p; }, tel = i => G.reduce((s, [b, q]) => s + (b >> i & 1 ? q * maal(b) : 0), 0), eerst = ids.map((_, i) => tel(i));
-    for (let t = 0; t < 400; t++) ids.forEach((id, i) => { if (doel[id]) f[i] = Math.min(12, Math.max(.2, f[i] * doel[id] / tel(i))); }); // om de beurt bijstellen tot alles past
-    const F = (await vraag('verdeel', G.map(([b]) => [b, maal(b)]))).reduce((s, F) => { F.forEach((q, i) => s[i] += q); return s; }, new Float64Array(net.v.length));
-    console.log('\n' + kop.padEnd(20), '  doel   eerst    past  factor', G.length, 'groepen'); ids.forEach((id, i) => console.log(' ', id.padEnd(18), String(doel[id] ?? '').padStart(6), String(Math.round(eerst[i])).padStart(7), String(Math.round(op(F, id))).padStart(7), f[i].toFixed(2).padStart(7))); return F;
+    for (let t = 0; t < 400; t++) ids.forEach((id, i) => { f[i] = Math.min(20, Math.max(.05, f[i] * doel[id] / tel(i))); }); // om de beurt bijstellen tot alles past
+    const factor = G.map(([b]) => [b, maal(b)]), tellen = (L, n) => L.reduce((s, F) => { F.forEach((q, i) => s[i] += q); return s; }, new Float64Array(n)), rond = (F, d = 1) => [...F].map(q => Math.round(q * d) / d), kies = {};
+    for (const id of KIES) if (ids.includes(id)) { const L = await vraag('kies', [factor, ids.indexOf(id)]); kies[id] = { F: rond(tellen(L.map(l => l[0]), L[0][0].length)).slice(0, vakken), W: L[0][1].map((R, a) => R.map((_, b) => Math.round(L.reduce((s, l) => s + l[1][a][b], 0)))), spits: [0, 1].map(t => rond(tellen(L.map(l => l[2][t]), bocht0), 10)) }; }
+    const som = D => [tellen(D.map(d => d[0]), D[0][0].length), [0, 1].map(t => tellen(D.map(d => d[1][t]), D[0][1][t].length))], [F, X] = som(await vraag('verdeel', factor)), deel = { F: rond(F).slice(0, vakken), spits: X.map(x => rond(x, 10)), kies };
+    console.log('\n' + STAAT[j].padEnd(24), 'doel   eerst    past  factor', G.length, 'groepen'); ids.forEach((id, i) => console.log(' ', id.padEnd(21), String(doel[id]).padStart(6), String(Math.round(eerst[i])).padStart(7), String(Math.round(op(F, id))).padStart(7), f[i].toFixed(2).padStart(7)));
+    if (j !== 1) return deel; await vraag('stand', {}); const [N, Y] = som(await vraag('verdeel', null)), piv = (b, n, v) => v <= n ? n > 0 ? b * v / n : b : b + v - n; deel.var = {}; // draaipunt: minder verkeer gaat er naar rato af, meer verkeer komt er in auto's bij. Zo wordt een straat nooit negatief
+    for (const [k, w] of Object.entries(VARIANTEN)) { await vraag('stand', w); const [V, Z] = som(await vraag('verdeel', null)); deel.var[k] = { F: rond(F.map((b, i) => piv(b, N[i], V[i]))).slice(0, vakken), weg: Math.round(V[vakken + 1]), oever: Math.round(V[vakken + 2]), spits: Z.map((z, t) => rond(z.map((v, i) => piv(X[t][i], Y[t][i], v)), 10)) }; console.log('  ' + k.padEnd(14), ['hefbrug', 'brugweg', 'n207_noord', 'n207_zuid', 'oranjelaan', 'stolberglaan'].map(id => `${id} ${Math.round(op(N, id))} → ${Math.round(op(V, id))}`).join(' | '), '| nieuwe weg', deel.var[k].weg, '| oever', deel.var[k].oever); }
+    await vraag('stand', {}); return deel;
   };
-  const A = await kalibreer('nu', false, nu), B = await kalibreer('vanaf 2030', true, LATER);
-  fs.writeFileSync(`${RUW}/geluid/straten.json`, JSON.stringify({ nu: [...A].map(Math.round), straks: [...B].map(Math.round), vorm })); W.forEach(w => w.terminate());
+  for (const [j, k] of STAAT.entries()) if (!wat.length || wat.includes(k)) uit[k] = await kalibreer(j, doelen[j]);
+  fs.writeFileSync(`${RUW}/gemeente/stromen.json`, JSON.stringify(uit)); if (uit.nu && uit.straks) fs.writeFileSync(`${RUW}/geluid/straten.json`, JSON.stringify({ nu: uit.nu.F, straks: uit.straks.F, vorm })); W.forEach(w => w.terminate());
 }

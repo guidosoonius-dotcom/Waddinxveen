@@ -1,0 +1,6 @@
+// De weg uit de vraag over de Brugweg: van de Henegouwerweg (N207) door de polder naar de Middelburgseweg. Er is nog geen ontwerp, dus het tracé en de 60 km/u zijn een AANNAME:
+// de gemeente zoekt tussen die twee wegen, en dit is een lijn die nergens door een gebouw gaat (minstens 18 meter ervandaan) en verder de sloten volgt
+// vak: het stuk Henegouwerweg waar hij op uitkomt, deel: hoe ver langs dat stuk, lijn: waar hij ligt, naar: knoop op de Middelburgseweg, einde: het laatste stuk Brugweg, vlak voor de Middelburgseweg
+export const POLDERWEG = { vak: 1888, deel: .804, lijn: [1582, 1037, 1960, 1040, 2060, 1054, 2420, 1154, 2520, 1168, 2822, 1168], naar: 3770, snel: 60, einde: 2919, brugweg: [2874, 2865, 2879, 2919] };
+export function polderweg(d) { const { vak, deel, lijn, naar, snel } = POLDERWEG, [a, b, t, ...q] = d.vakken[vak], n = d.knopen.push(lijn.slice(0, 2)) - 1; let lang = 0; for (let i = 2; i < lijn.length; i += 2) lang += Math.hypot(lijn[i] - lijn[i - 2], lijn[i + 1] - lijn[i - 1]);
+  d.vakken[vak] = [a, n, t * deel, ...q]; const rest = d.vakken.push([n, b, t * (1 - deel), ...q]) - 1, weg = d.vakken.push([n, naar, lang / (snel / 3.6) + 8, 0, d.namen.push('Nieuwe weg') - 1, 0]) - 1; d.dicht = [...d.dicht, weg]; return { rest, weg }; }

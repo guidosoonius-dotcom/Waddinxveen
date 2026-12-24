@@ -23,7 +23,7 @@ export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar
   // ---- gegevens laden zodra het tabblad opengaat
   const naast = new Int32Array(SB * SH).fill(-1), kaart = new Uint8Array(SB * SH * 2), huis = new Uint8Array(SB * SH * 2), veld = new Float32Array(SB * SH * 2);
   async function laad() {
-    const r = await fetch('data/geluid.json'); if (!r.ok) throw new Error('geluid.json: ' + r.status); const d = await r.json(); G = new Geluid(d.inhoud, await pak(d), net.brug);
+    const r = await fetch('data/geluid.json'); if (!r.ok) throw new Error('geluid.json: ' + r.status); const d = await r.json(); G = new Geluid(d.inhoud, await pak(d), net.brug, BRUG2 + 2);
     let q = []; for (let i = 0; i < G.huizen; i++) { if (G.sloop[i]) continue; const c = Math.floor(G.y[i] / STIP) * SB + Math.floor(G.x[i] / STIP); if (naast[c] < 0) { naast[c] = i; q.push(c); } } // per vak van 5 meter het dichtste huis (of school of zorggebouw), tot 30 meter
     for (let k = 0; k < 6; k++) { const v = []; for (const c of q) for (const o of [1, -1, SB, -SB]) { const e = c + o; if (e < 0 || e >= naast.length || naast[e] >= 0) continue; naast[e] = naast[c]; v.push(e); } q = v; }
   }

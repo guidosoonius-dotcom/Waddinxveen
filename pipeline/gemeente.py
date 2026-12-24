@@ -1,7 +1,8 @@
-"""De hele gemeente, buiten de uitsnede van de maquette. RUW=ruw python3 pipeline/gemeente.py [adressen kaart gebouwen grond schaduw]
+"""De hele gemeente, buiten de uitsnede van de maquette. RUW=ruw python3 pipeline/gemeente.py [adressen kaart gebouwen grond schaduw pak]    alle stappen op volgorde: gemeente.sh
 adressen  verdeelt de autoritten van elke CBS-buurt over de echte adressen (BAG): ritten van woningen en ritten naar werk en voorzieningen apart, want die rijden in de spits elk een andere kant op  ->  RUW/gemeente/adressen.json
 kaart     leest de BGT van de hele gemeente  ->  RUW/gemeente/kaart.pkl
-gebouwen, grond, schaduw  maken de plaat om de uitsnede heen, in de vorm van de gemeentegrens. Lichter dan de uitsnede zelf: vormen op 60 cm nauwkeurig, geen schuurtjes  ->  maquette/data/gemeente.json en gemeente-schaduw.webp"""
+gebouwen, grond, schaduw  maken de plaat om de uitsnede heen, in de vorm van de gemeentegrens. Lichter dan de uitsnede zelf: vormen op 60 cm nauwkeurig, geen schuurtjes  ->  gemeente-schaduw.webp en tussenbestanden
+pak       zet alles in één bestand, na straten.mjs  ->  maquette/data/gemeente.json"""
 import collections, glob, json, math, os, pickle, sys
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, Polygon, shape
@@ -124,6 +125,19 @@ if 'gebouwen' in STAP:
     begin = np.array([m[2] for m in M]); c = np.array(P3[begin, :2]); shapely.prepare(RAND)
     for m, ja in zip(M, shapely.contains_xy(RAND, *c.T)):
         if ja: G.setdefault(m[0], [m[1], []])[1].append(np.array(P3[m[2]:m[2] + m[3]]))
+    # huizen die zo nieuw zijn dat ze nog niet in het 3D-bestand staan: hun plattegrond uit de BAG, recht omhoog. De hoogte is een AANNAME: huizen 8 meter, flats naar het aantal woningen, bedrijven 9 meter
+    import mapbox_earcut as earcut
+    heeft = {m[0] for m in M}; W = collections.Counter('NL.IMBAG.Pand.' + q['properties']['pandidentificatie'] for f in sorted(glob.glob(f'{RUW}/vbo_gemeente/*.json')) for q in json.load(open(f))['features']); bij = 0
+    for f in sorted(glob.glob(f'{RUW}/pand_gemeente/*.json')):
+        for q in json.load(open(f))['features']:
+            p = q['properties']; i = 'NL.IMBAG.Pand.' + p['identificatie']; g = shapely.make_valid(shape(q['geometry']).simplify(.15))
+            if i in heeft or i in G or i not in W or g.geom_type != 'Polygon' or not RAND.contains(g.centroid): continue
+            h = 9 if SOORT.get(i) == 5 or 'woon' not in (p['gebruiksdoel'] or 'woon') else 8 if W[i] < 3 or g.area / W[i] > 45 else min(24, 3.1 * math.ceil(W[i] * 95 / g.area) + .6); g = shapely.geometry.polygon.orient(g); rn = [np.array(r.coords)[:-1] for r in (g.exterior, *g.interiors)]; v = np.concatenate(rn)
+            ix = earcut.triangulate_float64(v, np.cumsum([len(r) for r in rn]).astype(np.uint32)).astype(np.int64); t = [np.c_[v[ix], np.full(len(ix), h)]]
+            for r in rn:
+                b = np.roll(r, -1, 0); o, z = np.zeros(len(r)), np.full(len(r), h); t.append(np.stack([np.c_[r, o], np.c_[b, o], np.c_[b, z], np.c_[r, o], np.c_[b, z], np.c_[r, z]], 1).reshape(-1, 3))
+            G[i] = [2027 if p['status'] == 'Bouwvergunning verleend' else p['bouwjaar'], [np.concatenate(t)]]; bij += 1
+    print('  nieuwe panden met geschatte hoogte:', bij)
     V, I, A, nv, weg, tris = [], [], [], 0, 0, []
     for i, (jr, L) in G.items():
         p = np.concatenate(L); b = np.ptp(p, 0)
@@ -166,16 +180,17 @@ if 'pak' in STAP:
                     if all((c[0] - a) ** 2 + (c[1] - b) ** 2 > tussen ** 2 for a, b in goed[-80:]): goed.append(c)
                 bm += [(x, y, rnd.uniform(r0, r1)) for x, y in goed if not len(voet.query(Point(x - X0, y - Y0).buffer(1.6)))]
     bm = np.array(bm); print('bomen', len(bm))
-    # wegen: de vorm buiten de uitsnede van elk vak waar in een van de standen verkeer van betekenis rijdt
+    # wegen: de vorm op de plaat van elk vak waar in een van de standen verkeer van betekenis rijdt, voor kruispakket.mjs
     S = json.load(open(f'{UIT}/stromen.json')); vorm = json.load(open(f'{UIT}/adressen.json'))['vorm']; top = np.max([S[k]['F'] for k in ('nu', 'straks', 'zonder')] + [v['F'] for v in S['straks']['var'].values()], 0); wegen = {}
     for i, v in vorm.items():
         if top[int(i)] < 300: continue
-        L = LineString(np.array(v).reshape(-1, 2) + [X0, Y0]).intersection(RAND).simplify(.8); L = [l for l in getattr(L, 'geoms', [L]) if l.geom_type == 'LineString' and l.length > 2]
+        L = LineString(np.array(v).reshape(-1, 2) + [X0, Y0]).intersection(VORM).simplify(.8); L = [l for l in getattr(L, 'geoms', [L]) if l.geom_type == 'LineString' and l.length > 2]
         if L: wegen[int(i)] = [[round(float(c), 1) for p in l.coords for c in (p[0] - X0, p[1] - Y0)] for l in L]
+    json.dump(wegen, open(f'{UIT}/wegen.json', 'w'))
     rand = [[round(x - X0, 1), round(y - Y0, 1)] for x, y in shapely.geometry.polygon.orient(VORM).exterior.coords[:-1]]; print('wegen', len(wegen), 'vakken | rand', len(rand), 'punten')
     V, U = gr['V'], ge['V']; xy = np.r_[V[:, 0], U[:, 0]].min(), np.r_[V[:, 1], U[:, 1]].min(); assert min(xy[0] * QG + SX, xy[1] * QG + SY) >= 0 and max(V[:, 0].max() * QG + SX, V[:, 1].max() * QG + SY) < 65535 * QG
     kort = lambda a, s: (a + round(s / QG)).astype(np.uint16); d = lambda i: (lambda z: ((z << 1) ^ (z >> 63)).astype(np.uint32))(np.diff(i.astype(np.int64), prepend=0))
-    kop = dict(q=QG, schuif=[SX, SY], schaduw=json.load(open(f'{UIT}/schaduw.json')), rand=rand, wegen=wegen, n=dict(grond=[len(V), len(gr['I'])], huis=[len(U), len(ge['I'])], boom=len(bm))); kop = json.dumps(kop, separators=(',', ':')).encode(); kop += b' ' * (-len(kop) % 4)
+    kop = dict(q=QG, schuif=[SX, SY], schaduw=json.load(open(f'{UIT}/schaduw.json')), rand=rand, n=dict(grond=[len(V), len(gr['I'])], huis=[len(U), len(ge['I'])], boom=len(bm))); kop = json.dumps(kop, separators=(',', ':')).encode(); kop += b' ' * (-len(kop) % 4)
     B = np.round((bm[:, :2] - [X0, Y0]) / QG).astype(np.int64); delen = [d(gr['I']), d(ge['I']), kort(V[:, 0], SX), kort(V[:, 1], SY), kort(U[:, 0], SX), kort(U[:, 1], SY), U[:, 2].astype(np.uint16), kort(B[:, 0], SX), kort(B[:, 1], SY), gr['K'].astype(np.uint8), gr['Z'].astype(np.uint8), *(ge['A'][:, j] for j in (0, 2, 3)), np.round(bm[:, 2] * 30).astype(np.uint8)]
     ruw = np.uint32(len(kop)).tobytes() + kop + b''.join(np.ascontiguousarray(a).tobytes() for a in delen)
     json.dump({'gzip': base64.b64encode(gzip.compress(ruw, 9, mtime=0)).decode()}, open(f'{DATA}/gemeente.json', 'w')); print('gemeente.json', round(len(ruw) / 1e6, 2), 'MB ->', round(os.path.getsize(f'{DATA}/gemeente.json') / 1e6, 2), 'MB')

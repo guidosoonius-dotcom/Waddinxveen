@@ -1,4 +1,4 @@
-// Presentatie voor het grote scherm: een openingsfilm van Waddinxveen door de jaren en een vaste route langs tien haltes.
+// Presentatie voor het grote scherm: een openingsfilm van Waddinxveen door de jaren en een vaste route langs elf haltes.
 // Elk cijfer komt bij het openen uit dezelfde rekenmodellen als het paneel. De scène zit in wereld.js, app.js geeft de toestand T en wat hulpjes mee.
 import { OEVERS, GETELD, GOUDAPPEL_BRUG, AANNAMES, TOTAAL_PLAN } from './verkeer.js';
 import { START, EIND, planning } from './planning.js';
@@ -15,12 +15,12 @@ const $ = id => document.getElementById(id);
 export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond, erbij, KEN, app }) {
   const rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
   let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0; // plek: 'start', 'film' of het nummer van een stap
-  const maat = { u: 10, links: 0, onder: 0, breed: true }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50));
+  const maat = { u: 10, links: 0, onder: 0, breed: true }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50)), opsom = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} en ${L.at(-1)}` : L.join('');
 
   // ---- alle cijfers, met het plan zoals het er ligt: de hele wijk in 2045, geen extra verbinding, geen knip
   const wacht = ms => new Promise(k => setTimeout(k, ms));
   async function telAlles() {
-    const c = {}, s = app.stand(), u = s.uitk, ids = Object.values(GETELD).map(g => g.id), straten = () => Object.fromEntries(Object.entries(GETELD).map(([n, g]) => [g.id, app.straat(n)]));
+    const heel = app.laadGemeente(), c = {}, s = app.stand(), u = s.uitk, ids = Object.values(GETELD).map(g => g.id), straten = () => Object.fromEntries(Object.entries(GETELD).map(([n, g]) => [g.id, app.straat(n)]));
     c.won = bouw.N; c.inw = rond(u.w * KEN.inw, 50); c.nu = rond(s.basis, 50); c.bij = rond(s.extra, 50); c.straks = rond(s.basis + s.extra, 50); c.pct = s.extra / s.basis * 100; c.aandeel = u.brug / u.tot * 100;
     c.wachtNu = u.nu.n; c.wacht = u.straks.n; c.herstelNu = u.nu.herstel; c.herstel = u.straks.herstel; c.langer = (u.straks.verlies / u.nu.verlies - 1) * 100;
     const open = straten(); while (!Object.keys(OEVERS).every(k => app.VAR()[k]?.stand === app.stand().stand)) await wacht(15); // de andere varianten komen er een voor een bij
@@ -29,6 +29,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     c.school = Math.round(voorz.B.nodig.s1); c.zorg = Math.round(voorz.B.nodig.zorg); c.lln = voorz.B.lln(EIND);
     const o = new Ontwerp(P); VARIANT.hoger.maak(o); const v = bereken(o, 0, T.geld), p = bouw.af; c.saldo = p.saldo; c.marge = band(p); c.hoger = { won: rond(v.won, 1), bij: rond(bouw.brug(v), 50), saldo: v.saldo }; const telR = (ont, som) => { const L = regels(ont, som).L.filter(r => !r.streven); return [L.filter(r => r.ok).length, L.length]; }; c.regels = telR(bouw.O, p); c.hoger.regels = telR(o, v);
     try { await Promise.race([geluid.laad(), wacht(12000).then(() => { throw new Error('geluid laadt te traag, de route slaat het over'); })]); const wijk = geluid.tel('geen', false, 'geen'); c.geluid = { alles: wijk.n, wijk, knip: geluid.tel('geen', true, 'geen'), hefbrug: geluid.tel('hefbrug', false, 'geen'), dertig: geluid.tel('geen', false, 'dertig') }; } catch (f) { console.error(f); }
+    try { const g = await Promise.race([heel, wacht(12000)]); if (!g) throw new Error('heel Waddinxveen laadt te traag, de route slaat het over'); const stand = o => { const L = g.S.kruispunten(o.nu ? g.stand(o) : g.stand({ jaar: EIND, weg: true, uit: [], eigen: [], wijk: true, ...o }), 1).map((r, i) => r && { klasse: r.klasse, naam: g.P.K[i].kort }).filter(Boolean).sort((a, b) => b.klasse - a.klasse); return { L, n: L.length, druk: L.filter(r => r.klasse === 1).length, vast: L.filter(r => r.klasse === 2) }; }; c.heel = { nu: stand({ nu: true }), zonder: stand({ wijk: false }), met: stand({}) }; } catch (f) { console.error(f); }
     return C = c;
   }
 
@@ -45,7 +46,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   const LAGEN = { id: 'lagen', maak: () => e('dl', { class: 'vier' }, ...[['won', 'woningen'], ['bij', 'auto’s per dag erbij op de hefbrug'], ['geld', 'saldo in deze schatting'], ['regels', 'spelregels gehaald']].map(([k, t]) => e('div', {}, e('dt', {}, t), e('dd', { 'data-k': k })))), zet: (el, h) => { const van = h ? C : C.hoger, naar = h ? C.hoger : C, D = k => el.querySelector(`[data-k=${k}]`), eerst = !el.dataset.stond; el.dataset.stond = 1; telOp(D('won'), eerst ? naar.won : van.won, naar.won, nl, .3, 1.8); telOp(D('bij'), eerst ? naar.bij : van.bij, naar.bij, v => `+${nl(rond(v, 50))}`, .3, 1.8); telOp(D('geld'), eerst ? naar.saldo : van.saldo, naar.saldo, v => `${v < 0 ? '−' : '+'}€ ${nl(Math.abs(v) / 1e6)} mln`, .3, 1.8); D('regels').textContent = `${naar.regels[0]} van ${naar.regels[1]}`; } };
 
   // ---- de route. stel: hoe de maquette erbij staat. kijk: camera [[x, y, z], richting, hoek, afstand]. borden: welke naambordjes je ziet
-  const NAMEN = /^(Noordkade|Gouwe|N207|Station|Gouweplein|Hefbrug)$/, HALTES = ['De nieuwe wijk', 'Drukte op de hefbrug', 'Een brugopening', 'Een knip', 'Brug of tunnel', 'School en huisarts', 'Geluid', 'Geld', 'Zelf bouwen', 'Slot'];
+  const NAMEN = /^(Noordkade|Gouwe|N207|Station|Gouweplein|Hefbrug)$/, HALTES = ['De nieuwe wijk', 'Drukte op de hefbrug', 'Een brugopening', 'Een knip', 'Brug of tunnel', 'Heel Waddinxveen', 'School en huisarts', 'Geluid', 'Geld', 'Zelf bouwen', 'Slot'];
   const STAPPEN = [
     { id: 'wijk', h: 0, kijk: [[1560, 1730, 0], -1.0, 1.1, 1500], borden: NAMEN, kaart: () => ({
       kop: 'Langs de Gouwe komt een nieuwe wijk: de Noordkade', beeld: () => getal(nl(C.won), 'woningen'),
@@ -70,31 +71,35 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
       ['over-hefbrug', 'hefbrug', [[1540, 835, 0], -.55, 1.0, 760], () => 'Met een tunnel bij de hefbrug wacht er niemand meer', () => [`Wel rijden er zo’n ${nl(rond(C.over.hefbrug.anders, 500))} auto’s per dag extra langs. Of de hellingen tussen de huizen passen, is niet onderzocht.`]],
       ['over-bos', 'bos', [[1450, 1500, 0], -.55, .86, 3300], () => `De tunnel bij het Gouwebos scheelt hier ${nl(rond(-C.over.bos.scheelt, 50))} auto’s per dag`, () => ['De tunnel helpt vooral Boskoop: daar scheelt het ruim een kwart van het verkeer. De provincie schrapte dit plan in 2026.']],
     ].map(([id, k, kijk, kop, tekst]) => ({ id, h: 4, stel: { over: k || 'geen', lint: true }, kijk, borden: /./, kaart: () => ({ kop: kop(), beeld: OVER, zet: k, tekst: tekst(), sleutel: DRUKTE, bron: 'Auto’s op de hefbrug, berekend in de maquette. ± is een grove schatting. Kosten: provincie Zuid-Holland (Gouwebos) en vergelijkbare projecten elders.' }) })),
-    { id: 'school', h: 5, stel: { tab: 'voorzieningen', loop: 'school' }, kijk: [[1430, 1720, 0], -.8, .9, 2000], borden: /./, kaart: () => ({
+    { id: 'heel', h: 5, nodig: 'heel', stel: { tab: 'gemeente' }, kijk: [[800, 60, 0], -.3, .62, 12600], borden: /^$/, kaart: () => ({
+      kop: `In ${EIND} loopt de avondspits op ${nl(C.heel.met.vast.length)} van de ${nl(C.heel.met.n)} kruispunten vast`, beeld: () => e('div', { class: 'spitsen' }, ...[['Nu', C.heel.nu], [`${EIND} zonder de Noordkade`, C.heel.zonder], [`${EIND} met de Noordkade`, C.heel.met]].map(([t, q]) => e('div', {}, e('span', {}, t), e('b', {}, `${q.vast.length} vast, ${q.druk} druk`), e('p', {}, ...q.L.map(r => e('i', { class: 'k' + r.klasse })))))),
+      tekst: [`Bij ${opsom(C.heel.met.vast.map(r => 'de ' + (r.naam === 'Hefbrug' ? 'hefbrug' : r.naam)))} komen er meer auto’s dan erdoor passen. De Noordkade maakt ${nl(C.heel.met.druk - C.heel.zonder.druk)} andere kruispunten druk.`], sleutel: () => sleutel('Avondspits', ['#0b7a7a', 'vlot'], ['#f0a400', 'druk'], ['#d92d1a', 'vast']),
+      bron: 'Berekend in de maquette, met de Bentwoudlaan en vijftien andere bouwplannen. De Sterrenlaan is onzeker: die staat niet in de lijst met volle kruispunten van Goudappel (2019).' }) },
+    { id: 'school', h: 6, stel: { tab: 'voorzieningen', loop: 'school' }, kijk: [[1430, 1720, 0], -.8, .9, 2000], borden: /./, kaart: () => ({
       kop: `In ${C.school} is er een basisschool nodig, in ${C.zorg} een huisarts`, beeld: () => { const S = Object.values(PLEK).filter(p => p.soort === 'school').map(p => p.gepland), punt = (j, t, k) => { const q = e('i', { class: k }, e('span', {}, e('b', {}, String(j)), t)); q.style.left = `${(j - START) / (EIND - START) * 100}%`; return q; };
         return e('div', { class: 'tijd' }, e('p', {}, 'Basisschool'), e('div', {}, ...[...new Set(S)].map(j => punt(j, ['', 'één', 'twee', 'drie'][S.filter(q => q === j).length], 'hol')), punt(C.school, '', 'onder')), e('p', {}, 'Huisarts'), e('div', { class: 'laag' }, punt(C.zorg, '', 'onder')), e('p', { class: 'uitleg' }, e('span', { class: 'hol' }, 'planning van de gemeente'), e('span', {}, 'nodig volgens de maquette'))); },
       tekst: [`De maquette gaat uit van vooral appartementen, met ${KIND_START} kinderen per 100 woningen. De gemeente rekent met 50.`], sleutel: () => sleutel('Lopen naar een basisschool', ...LOOP.licht.map((k, i) => [k, ['tot 5 minuten', '10', '15', 'verder'][i]])),
       bron: 'Berekend met cijfers van het CBS over 263 nieuwe buurten. De planning staat in het huisvestingsplan onderwijs. De bouwjaren van de wijk zijn een aanname.' }) },
-    { id: 'geluid', h: 6, nodig: 'geluid', stel: { tab: 'geluid' }, kijk: [[1380, 1420, 0], -.6, .8, 2300], borden: /./, kaart: () => ({
+    { id: 'geluid', h: 7, nodig: 'geluid', stel: { tab: 'geluid' }, kijk: [[1380, 1420, 0], -.6, .8, 2300], borden: /./, kaart: () => ({
       kop: 'Op een paar plekken wordt het merkbaar luider door het verkeer', beeld: () => getal(`± ${zo(C.geluid.wijk.meer)}`, `van de ${nl(C.geluid.alles)} doorgerekende woningen`),
       tekst: ['Merkbaar is 1,5 decibel of meer. Vanaf die grens moet een gemeente kijken of er iets aan te doen is.'], sleutel: HARD,
-      bron: 'Berekend met de officiële rekenregels en vergeleken met hetzelfde jaar zonder de wijk. Met het verkeerscijfer van Goudappel voor de Willem de Zwijgerlaan zijn het er 50.' }) },
-    { id: 'geluid-30', h: 6, nodig: 'geluid', stel: { tab: 'geluid', maat: 'dertig' }, kijk: [[1300, 1350, 0], -.5, .72, 2900], borden: /./, kaart: () => ({
+      bron: 'Berekend met de officiële rekenregels en vergeleken met hetzelfde jaar zonder de wijk. Met het verkeerscijfer van Goudappel voor de Willem de Zwijgerlaan zijn het er ongeveer 30.' }) },
+    { id: 'geluid-30', h: 7, nodig: 'geluid', stel: { tab: 'geluid', maat: 'dertig' }, kijk: [[1300, 1350, 0], -.5, .72, 2900], borden: /./, kaart: () => ({
       kop: `Met 30 kilometer per uur wordt het bij ${zo(C.geluid.dertig.minder)} woningen stiller`, beeld: () => { const L = [['Alleen de wijk', C.geluid.wijk], ['Met een knip', C.geluid.knip], ['Tunnel bij de hefbrug', C.geluid.hefbrug], ['30 km per uur', C.geluid.dertig]], top = Math.max(...L.flatMap(q => [q[1].meer, q[1].minder])); return e('div', { class: 'twee' }, e('div', { class: 'kop' }, e('span', {}, 'Woningen'), e('span', {}, 'stiller'), e('span', {}, 'luider')), ...L.map(([n, t], i) => { const a = e('i', { class: 'turq' }), b = e('i', { class: 'rood' }); a.style.setProperty('--b', t.minder / top); b.style.setProperty('--b', t.meer / top); return e('div', { class: i === 3 ? 'aan' : '' }, e('span', {}, n), e('div', {}, e('b', {}, zo(t.minder)), a), e('div', {}, b, e('b', {}, zo(t.meer)))); })); },
       tekst: ['Dan geldt 30 op alle straten van de gemeente waar je nu 50 mag. Een knip of een tunnel maakt voor het geluid veel minder uit.'], sleutel: HARD,
       bron: 'Berekend met de officiële rekenregels, met de hele wijk erbij. Gerekend is met 35 kilometer per uur, omdat niet iedereen zich eraan houdt.' }) },
-    { id: 'geld', h: 7, stel: { tab: 'geld' }, kijk: [[1570, 1750, 0], -.9, .86, 1500], borden: /^$/, kaart: () => ({
+    { id: 'geld', h: 8, stel: { tab: 'geld' }, kijk: [[1570, 1750, 0], -.9, .86, 1500], borden: /^$/, kaart: () => ({
       kop: `In deze schatting ${C.saldo < 0 ? 'kost het plan meer dan het oplevert' : 'levert het plan meer op dan het kost'}`, beeld: () => { const a = C.saldo - C.marge, b = C.saldo + C.marge, lo = Math.min(0, a), hi = Math.max(0, b), x = v => `${(v - lo) / (hi - lo) * 100}%`, tek = v => `${v < 0 ? '−' : '+'}${mln(v)}`, d = e('div', { class: 'marge' }, e('i', { class: 'baan' }), e('i', { class: 'nul' }, e('span', {}, 'quitte')), e('i', { class: 'punt' }), e('span', { class: 'min' }, tek(a)), e('span', { class: 'plus' }, tek(b))); for (const [k, v] of [['a', a], ['b', b], ['m', C.saldo], ['n', 0]]) d.style.setProperty('--' + k, x(v));
         return e('div', {}, e('div', { class: 'getal half' }, e('b', {}, mln(C.saldo)), e('span', {}, C.saldo < 0 ? 'tekort' : 'over')), d); },
       tekst: ['De marge is groot, want bouwkosten en huizenprijzen schommelen. Het verschil tussen twee ontwerpen is veel zekerder.'], sleutel: () => sleutel('Per bouwveld', ['#c65f3c', 'kost geld'], ['#5aa9cf', 'levert geld op']),
       bron: 'Schatting met openbare kengetallen, zonder btw. De grondexploitatie van de gemeente is niet openbaar.' }) },
-    { id: 'bouwen', h: 8, stel: { tab: 'bouwen' }, kijk: [[1575, 1760, 0], -1.02, 1.06, 1250], borden: /^$/, kaart: () => ({
+    { id: 'bouwen', h: 9, stel: { tab: 'bouwen' }, kijk: [[1575, 1760, 0], -1.02, 1.06, 1250], borden: /^$/, kaart: () => ({
       kop: 'Wat als elk blok een laag hoger wordt?', beeld: LAGEN, zet: false, tekst: ['Je kunt elk blok optillen en elk bouwveld veranderen in een park of een school. De maquette rekent alles meteen mee.'], bron: 'Dit is het plan van december 2026.' }) },
-    { id: 'bouwen-hoger', h: 8, stel: { tab: 'bouwen', hoger: true }, kijk: [[1575, 1760, 0], -.86, 1.06, 1250], borden: /^$/, kaart: () => ({
+    { id: 'bouwen-hoger', h: 9, stel: { tab: 'bouwen', hoger: true }, kijk: [[1575, 1760, 0], -.86, 1.06, 1250], borden: /^$/, kaart: () => ({
       kop: `Een laag hoger geeft ${nl(C.hoger.won - C.won)} woningen erbij, binnen de spelregels`, beeld: LAGEN, zet: true, tekst: [`Er komt een laag bij op elk blok waar dat volgens het plan mag. Dat scheelt ongeveer ${mln(C.hoger.saldo - C.saldo)}, maar het wordt ook drukker op de hefbrug.`], bron: 'Berekend in de maquette. Volgens het raadsvoorstel is er binnen de spelregels ruimte voor ongeveer 2.000 woningen.' }) },
-    { id: 'slot', h: 9, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Naar het plan met alle bronnen', () => location.hash = '#plan'], kaart: () => ({
+    { id: 'slot', h: 10, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Naar het plan met alle bronnen', () => location.hash = '#plan'], kaart: () => ({
       kop: 'Wat wil je uitproberen?', knop: () => e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'),
-      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Deze maquette is gemaakt met AI, op openbare gegevens: 11.604 gebouwen, 9.043 woningen en het hele wegennet.'], bron: 'Alle bronnen en aannames staan bij het plan.' }) },
+      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Deze maquette is gemaakt met AI, op openbare gegevens: 18.500 gebouwen, elke weg en 28 telpunten voor het verkeer.'], bron: 'Alle bronnen en aannames staan bij het plan.' }) },
   ];
   const route = () => STAPPEN.filter(s => !s.nodig || C?.[s.nodig]);
 
@@ -102,15 +107,16 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   const schemer = u => { W.U.uLamp.value = u; if (u > 0 && u < 1) W.mengStijl('karton', 'avond', u); else app.zetStijl(u ? 'avond' : 'karton'); }; // van dag naar avond, met straatlantaarns
   const planStand = () => ({ won: TOTAAL_PLAN, jaar: EIND, tab: 'verkeer', stijl: 'karton', over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: planning(P.kamers), a: { ...AANNAMES }, geld: { ...GELD }, vz: VZ(), gl: GL(), ontwerp: { o: [], k: null }, st: [] });
   function stel({ tab = 'verkeer', over = 'geen', knip = false, jaar = EIND, lint = false, avond = 0, hoger: h = false, loop = 'school', maat: m = 'geen' } = {}) {
-    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
+    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; if (tab === 'gemeente') Object.assign(T.gm, { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [] }); app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
   }
   const staand = () => { const v = innerWidth / innerHeight; return v >= 1.3 ? 1 : Math.min(1.9, (1.3 / v) ** .55); }; // op een staand scherm gaat de camera van de film verder weg, anders valt de helft buiten beeld
   const filmt = t => { const [x, y, z, az, pol, r] = CAMERA(t), s = staand(); return [[x - (s - 1) * 150 * Math.max(0, 1 - t / 8), y, z], az, pol, Math.exp(r) * s]; };
   const vrijeMaat = () => { const w = innerWidth - maat.links, h = innerHeight; return maat.breed ? Math.max(1, 1.12 / (w / h)) : 1; }; // op een smaller scherm gaat de camera wat verder weg
-  function kijkNaar([p, az, pol, r], duur) { const v = [p, az, pol, r * vrijeMaat()]; W.vlieg(v, rust ? 0 : duur); W.schaduw(3); zweef = rust ? null : { v, t: 0 }; }
+  function kijkNaar([p, az, pol, r], duur) { const v = [p, az, pol, r * vrijeMaat() * (!maat.breed && r > 9000 ? 1.75 : 1)]; // heel Waddinxveen past op een telefoon alleen van verder weg
+    W.vlieg(v, rust ? 0 : duur); W.schaduw(3); zweef = rust ? null : { v, t: 0 }; }
 
   // ---- scherm: kolom, plint en balk
-  const meet = () => { const w = innerWidth, h = innerHeight; maat.breed = w > 860; maat.u = maat.breed ? Math.max(9, Math.min(w / 100, h / 56.25)) : tussen(9, w / 39, 13); lijf.style.setProperty('--u', maat.u + 'px'); const k = !zelf && typeof plek === 'number', p = !zelf && !k; maat.links = k && maat.breed ? kolom.offsetWidth : 0; maat.onder = k && !maat.breed ? kolom.offsetHeight : p ? plint.offsetHeight : 0; };
+  const meet = () => { const w = innerWidth, h = innerHeight; maat.breed = w > 860; maat.u = maat.breed ? Math.max(9, Math.min(w / 100, h / 56.25)) : tussen(9, w / 39, 13); lijf.style.setProperty('--u', maat.u + 'px'); lijf.style.setProperty('--m', maat.u / 11); const k = !zelf && typeof plek === 'number', p = !zelf && !k; maat.links = k && maat.breed ? kolom.offsetWidth : 0; maat.onder = k && !maat.breed ? kolom.offsetHeight : p ? plint.offsetHeight : 0; lijf.style.setProperty('--onder', maat.onder + 'px'); app.gemeten(); };
   const knop = (t, f, k = '') => e('button', { type: 'button', class: k, onclick: q => { const b = q.currentTarget; f(); if (!b.matches(':focus-visible')) b.blur(); } }, t);
   function toonBalk() {
     const k = typeof plek === 'number', s = k ? route()[plek] : null, vol = document.fullscreenEnabled ? [knop(document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm', volledig)] : [];
@@ -130,7 +136,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles().then(() => { if (aan && plek === 'start') W.toonLinten(false); }); }
   function start() {
     film = null; plek = 'start'; vorig = null; stel(); kleed(); hash(''); const v = filmt(0); W.vlieg(v, 0); W.schaduw(4); zweef = rust ? null : { v, t: 0, klein: true };
-    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Van 1850 tot 2045'), e('p', {}, 'Een film van twee minuten en daarna een route langs tien haltes')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Naar de route', () => { groot(); naar(0); }, 'dun'), e('p', {}, 'Verder met de spatiebalk, de pijltjes of een klikker. Stoppen met Esc.'))); meet();
+    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Van 1850 tot 2045'), e('p', {}, 'Een film van twee minuten en daarna een route langs elf haltes')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Naar de route', () => { groot(); naar(0); }, 'dun'), e('p', {}, 'Verder met de spatiebalk, de pijltjes of een klikker. Stoppen met Esc.'))); meet();
   }
   async function startFilm() {
     const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; zelf = false; stel(); T.jaar = 2026; app.reken(true); film = { t: 0, pauze: false, k: 0 }; plek = 'film'; vorig = null; zweef = null; lichtDoel = 0; hash('film'); sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false;

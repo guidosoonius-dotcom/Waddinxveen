@@ -96,7 +96,7 @@ export function vakken(seg, ST, N) {
   for (const [i, q] of V) { const b = i === N.vakken.length + 2 ? N.brug : i; q.bron = b; q.v /= q.l; q.nu = ST.nu[b] || 0; q.straks = ST.straks[b] || 0; q.soort = q.prov ? 'provincie' : q.v >= 45 && Math.max(q.nu, q.straks) >= 2000 || b >= N.vakken.length ? 'hoofdweg' : 'straat'; } return V;
 }
 const KERNEN = 4, REKEN = { gevel: {}, tapijt: { stralen: 144, kaats: 100, kaatsver: 250 } };
-if (!isMainThread) {
+if (!isMainThread && workerData?.stand) { // scenario.mjs gebruikt dit bestand ook, met eigen werkers
   const { map, stand, soort, punten, Q, deel } = workerData, G = terrein(map, stand), n = Q.length, E = bronnen(G.seg, i => soort[i]).map((e, k) => e.map(z => z * Q[G.seg[k][4]])), R = rekenaar(G, E, n, REKEN[deel]);
   const N = new Uint16Array(punten.length), V = [], A = []; punten.forEach(([x, y, h, r], k) => { const c = r == null ? 0 : .1 * Math.cos(r * Math.PI / 180), s = r == null ? 0 : .1 * Math.sin(r * Math.PI / 180), L = R(x + c, y + s, h, r ?? null, true, k % 50 ? 1e-6 : 0); let som = 0; for (const q of L) som += q[1]; let t = 0, m = 0; for (const [v, e] of L) { if (m > 5 && t > .995 * som) break; t += e; m++; V.push(v); A.push(e / Q[v]); } N[k] = m; });
   parentPort.postMessage([N, Uint16Array.from(V), Float32Array.from(A)]);
