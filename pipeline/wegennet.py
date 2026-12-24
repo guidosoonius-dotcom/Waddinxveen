@@ -51,7 +51,7 @@ def buurtweg(E, straten):
     return nieuw
 
 
-def wegennet(pad, X0, Y0, X1, Y1, straten=(), cbs=None, tellingen=None):
+def wegennet(pad, X0, Y0, X1, Y1, straten=(), cbs=None, tellingen=None, rand=30):  # rand: tot hoever buiten de uitsnede een weg zijn vorm houdt
     d = json.load(open(pad)); f = d['features'] if isinstance(d, dict) else d; E = []; gezien = set()
     for q in f:
         p = q['properties']
@@ -82,7 +82,7 @@ def wegennet(pad, X0, Y0, X1, Y1, straten=(), cbs=None, tellingen=None):
         P.append([n, u, i, w])
     namen = sorted({e[4] for e in E}); nix = {n: i for i, n in enumerate(namen)}; R = []
     for u, v, t, r, n, a in E:
-        s = np.array(LineString(a).simplify(.4).coords); binnen = (s[:, 0].max() > X0 - 30) and (s[:, 0].min() < X1 + 30) and (s[:, 1].max() > Y0 - 30) and (s[:, 1].min() < Y1 + 30)
+        s = np.array(LineString(a).simplify(.4).coords); binnen = (s[:, 0].max() > X0 - rand) and (s[:, 0].min() < X1 + rand) and (s[:, 1].max() > Y0 - rand) and (s[:, 1].min() < Y1 + rand)
         R.append([ids[u], ids[v], round(t, 1), r, nix[n]] + ([[round(float(c), 1) for c in (s - [X0, Y0]).ravel()]] if binnen else []))
     def bij_vak(naam, x, y): return min((i for i, e in enumerate(E) if e[4] == naam), key=lambda i: LineString(E[i][5]).distance(Point(X0 + x, Y0 + y)))
     brug = [i for i, e in enumerate(E) if e[4] == 'Kerkweg-Oost' and e[5][:, 0].max() > 105100]

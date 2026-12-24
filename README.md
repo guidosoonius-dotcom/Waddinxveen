@@ -12,6 +12,9 @@ is een schatting met openbare kengetallen. Het is niet de grondexploitatie van d
 Per deelgebied zie je wanneer er scholen, huisartsen en groen moeten zijn. Je versleept de bouwjaren en de jaren waarin
 een school opengaat, en ziet hoe ver bewoners moeten lopen.
 
+Een geluidskaart laat per huis zien hoeveel verkeersgeluid erbij komt en wat een knip, een tunnel, 30 km/u of stil
+asfalt scheelt. Klik op een huis en je hoort het verschil. Ook de lucht langs de straat rekent mee.
+
 Dit is een werkende eerste versie met een **plan** voor de volgende stappen. Lees
 [`docs/plan.md`](docs/plan.md) voor de stappen, de aannames en wat nog onzeker is.
 
@@ -35,12 +38,15 @@ Open <http://localhost:8000>. Er is niets te installeren; three.js komt van een 
 | `maquette/planning.js` | In welke jaren elk deelgebied wordt gebouwd |
 | `maquette/behoefte.js` | Hoeveel leerlingen en patiënten er komen en wanneer een school of huisarts nodig is, met alle aannames bovenaan |
 | `maquette/lopen.js` | De kortste looproute vanaf elke woning |
+| `maquette/geluidmodel.js` | Geluid op de gevel volgens de officiële rekenregels, met alle normen en aannames bovenaan |
+| `maquette/luchtmodel.js` | Stikstofdioxide en fijnstof langs de straat |
 | `maquette/simulatie.js` | Auto's die rijden, remmen en wachten voor de brug |
 | `maquette/wereld.js` | De 3D-scène en de drie stijlen: Karton, Avond en Kleur |
 | `maquette/bouwen.js` | Bouwvelden kiezen en verslepen, varianten, en de tabbladen Geld en Bouwen |
 | `maquette/voorzieningen.js` | Het tabblad Voorzieningen: tijdlijn, looproutes en groen per deelgebied |
+| `maquette/geluid.js` | Het tabblad Geluid: kaart, varianten, het verschil per huis en het geluid zelf |
 | `maquette/app.js` | Bediening, tijdlijn, verkeer en losse stukken |
-| `maquette/data` | Het gebakken datapakket, 4,0 MB |
+| `maquette/data` | Het gebakken datapakket, 5,5 MB |
 | `pipeline` | Van open data naar datapakket, plus de Blender-scripts en de toetsen |
 | `bpy-mcp` | De Blender-MCP. `.mcp.json` start hem in Claude Code |
 
@@ -52,6 +58,7 @@ RUW=ruw bash pipeline/ophalen.sh                 # open data ophalen, ongeveer 3
 RUW=ruw python3 pipeline/bakken.py               # datapakket maken
 RUW=ruw python3 pipeline/lopen.py                # looproutes over straten, paden en bruggen maken
 node pipeline/dorp.mjs                           # hoe huidig verkeer verschuift bij een knip, brug of tunnel
+RUW=ruw bash pipeline/geluid.sh                  # geluid: verkeer per straat, gebouwen en dan de geluidskaart, ongeveer 10 minuten
 python3 pipeline/hefbrug.py                      # hefbrug modelleren in Blender
 node pipeline/linten.mjs                         # rode linten voor de beelden berekenen
 python3 pipeline/render.py wijk                  # beelden renderen (wijk of hefbrug)
@@ -65,6 +72,7 @@ node pipeline/toets-verkeer.mjs                  # rekenregels, plus vergelijkin
 node pipeline/toets-simulatie.mjs                # rijdende auto's tegen de wachtrijformule
 node pipeline/toets-budget.mjs                   # geld en spelregels, plus vergelijking met de nota's, het EIB en het raadsvoorstel
 node pipeline/toets-voorzieningen.mjs            # scholen, zorg, groen en looproutes, plus vergelijking met de gemeente en het CBS
+RUW=ruw node pipeline/toets-geluid.mjs           # geluid en lucht, plus vergelijking met de provincie en het Actieplan geluid (zonder RUW alleen het model)
 node pipeline/ijken.mjs                          # het verkeer van nu tegen 19 telpunten (pipeline/tellingen.json)
 node pipeline/bandbreedte.mjs                    # hoe gevoelig de uitkomst is voor de aannames
 ```
@@ -77,5 +85,6 @@ proefverkaveling in het Definitief Ontwerp Stedenbouwkundig Plan en Beeldkwalite
 Waddinxveen, november 2026, openbaar). De raad stelde het op 9 december 2026 vast. De ritten volgen de prognose van
 Goudappel uit de memo aan de raad van 4 december 2026. De drukte per straat komt uit de Gebiedsvisie Sleutelkwartier
 Noord. Het aantal kinderen per woning is berekend uit de buurtcijfers van het CBS over 2024. De planning
-van de scholen komt uit het stedenbouwkundig plan en het Integraal Huisvestingsplan Onderwijs van de gemeente. Alle
-bronnen staan met links in [`docs/plan.md`](docs/plan.md).
+van de scholen komt uit het stedenbouwkundig plan en het Integraal Huisvestingsplan Onderwijs van de gemeente. Geluid is
+berekend met de Omgevingsregeling (bijlage IVe) en vergeleken met het Actieplan geluid 2024-2029 van de gemeente.
+Snelheden: © OpenStreetMap-bijdragers. Alle bronnen staan met links in [`docs/plan.md`](docs/plan.md).

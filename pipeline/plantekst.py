@@ -5,7 +5,7 @@ art = s[s.index('<article id="plan"'):s.index('</article>')]
 
 def t(h):  # html -> markdown
     h = re.sub(r'<span class="(?:bron|aanname)">(.*?)</span>', r'**\1**', h); h = re.sub(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', lambda m: m[2] if m[1].startswith('#') else f'[{m[2]}]({m[1]})', h)
-    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h)).strip()
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', h).replace('&nbsp;', ' ')).strip()
 
 def tabel(h):
     rijen = [re.findall(r'<t[hd]([^>]*)>(.*?)</t[hd]>', r, re.S) for r in re.findall(r'<tr>(.*?)</tr>', h, re.S)]; kop = rijen.pop(0)

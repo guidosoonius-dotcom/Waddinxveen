@@ -52,7 +52,7 @@ export function maakVoorzieningen({ W, T, D, KEN, STUK, bouw, maak, nl, rond, kn
   }
   bouw.kleur = (i, v) => { for (const id of IDS) if (V.veld[id] === v.n && blokVan(id) === i && open(id, T.jaar) && (V.loop === 'uit' || V.loop === PLEK[id].soort)) return TINT[PLEK[id].soort]; if (v.hub || bouw.isPark(v) || V.loop === 'uit' || !nu) return v.f === 'voorziening' ? [1, .94, .82, .9] : null; const m = nu[V.loop].blok[i]; return [...new W.THREE.Color(kleuren()[klasse(m)]).toArray(), .94]; };
   const tijd = m => isFinite(m) ? `${minuut(m)} ${Math.round(m) === 1 ? 'minuut' : 'minuten'}` : 'geen route';
-  bouw.bordje = v => v.hub || !nu ? null : `${IDS.filter(id => V.veld[id] === v.n && open(id, T.jaar)).map(id => PLEK[id].naam)[0] || K[v.k].n}${V.loop === 'uit' ? '' : `: ${tijd(som(v.B, b => nu[V.loop].blok[b.i]) / v.B.length)} lopen naar ${NAAR[V.loop][0]}`}`;
+  bouw.bordje('voorzieningen', v => v.hub || !nu ? null : `${IDS.filter(id => V.veld[id] === v.n && open(id, T.jaar)).map(id => PLEK[id].naam)[0] || K[v.k].n}${V.loop === 'uit' ? '' : `: ${tijd(som(v.B, b => nu[V.loop].blok[b.i]) / v.B.length)} lopen naar ${NAAR[V.loop][0]}`}`);
 
   // ---- naambordjes: wat er is en wat erbij komt
   const borden = []; for (const s of ['school', 'zorg']) for (const [naam, x, y, a = 0, b = 9999] of BESTAAND[s]) if (binnenRand(x, y)) { const q = label(naam[0].toUpperCase() + naam.slice(1), x, y, 15); q.aan = false; borden.push([q, () => V.loop === s && T.jaar >= a && T.jaar < b]); }

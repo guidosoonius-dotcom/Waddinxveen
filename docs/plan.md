@@ -1,6 +1,6 @@
 # Plan: bouw Waddinxveen en zie meteen wat het doet
 
-De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, de voorzieningen, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.
+De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, het geluid, de voorzieningen, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.
 
 ![Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt](../maquette/beeld/wijk.jpg)
 
@@ -129,16 +129,46 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 
 **Zo meet ik de afstand.** De maquette zoekt de kortste route te voet, over echte straten, paden en bruggen, met 80 meter per minuut. Nieuwe straten en bruggen tellen mee zodra daar woningen staan. Ik heb twintig routes naast het landelijke wegenbestand gelegd: gemiddeld 1% verschil, per route hoogstens 6%. Klik op een huis en je ziet de route.
 
+## Door de wijk krijgen 50 tot 100 woningen merkbaar meer verkeersgeluid. 30 km/u scheelt veel meer dan een tunnel
+
+| Met de hele wijk en | Woningen merkbaar harder | Woningen merkbaar stiller | Woningen boven 60 dB | Vooral waar |
+|---|---|---|---|---|
+| Verder niets | 100 | 0 | 670 | Harder bij de Willem de Zwijgerlaan, de Oranjelaan en de Noordkade |
+| Een knip | 210 | 40 | 640 | Harder bij de Juliana van Stolberglaan en de Willem de Zwijgerlaan, stiller bij de Oranjelaan en de Noordkade |
+| Een extra brug | 100 | 0 | 660 | Harder bij de Willem de Zwijgerlaan en de Noordkade |
+| Een tunnel ernaast | 120 | 0 | 660 | Harder bij de Willem de Zwijgerlaan, de Noordkade en de Staringlaan |
+| Een tunnel bij de hefbrug | 60 | 7 | 690 | Harder bij de Oranjelaan en de Kerkweg-Oost |
+| 30 km/u waar je nu 50 mag | 30 | 1.320 | 440 | Stiller langs alle hoofdwegen, harder bij de Oranjelaan |
+| Stil asfalt waar je nu 50 mag | 30 | 1.140 | 540 | Stiller langs alle hoofdwegen, harder bij de Oranjelaan |
+| Een knip en 30 km/u | 0 | 1.280 | 440 | Nergens merkbaar harder |
+
+In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.675 woningen. Merkbaar is 1,5 dB of meer. Boven 60 dB vraagt het Actieplan geluid van de gemeente extra aandacht. Zonder de wijk zijn dat 630 woningen. Op de Willem de Zwijgerlaan rekent de maquette met meer verkeer dan Goudappel. Met het cijfer van Goudappel zijn het 50 woningen in plaats van 100, en met een knip 200 in plaats van 210.
+
+![Waddinxveen van bovenaf, met rode huizen langs de Willem de Zwijgerlaan en de Juliana van Stolberglaan en turquoise huizen langs de Oranjelaan en de Noordkade](../maquette/beeld/geluid-knip.jpg)
+
+![Dezelfde kaart met turquoise huizen langs alle hoofdwegen en alleen de Oranjelaan in rood](../maquette/beeld/geluid-30.jpg)
+
+**Op rustige straten hoor je het verschil het meest.** Twee keer zoveel auto’s geeft maar 3 dB meer. Over de hefbrug rijdt 18% meer verkeer: dat is 0,7 dB. Op de Oranjelaan rijden zonder de wijk veel minder auto’s, en daar komt er 2,7 dB bij. De wet legt de grens bij 1,5 dB. Wordt het harder dan dat, dan moet een gemeente nagaan of er iets aan te doen is.
+
+**Een knip of een tunnel verplaatst het geluid.** Met een knip wordt het aan de Oranjelaan 6 dB stiller. De auto’s rijden dan over de Juliana van Stolberglaan en de Willem de Zwijgerlaan, en daar staan meer woningen langs de weg. Een tunnel hoor je zelf niet, maar de straten ernaartoe worden drukker.
+
+**30 km/u scheelt ongeveer 4 dB.** Ik reken dan met 35 km/u, omdat niet iedereen zich eraan houdt. Rijdt iedereen echt 30, dan scheelt het 6 dB. De gemeente schrijft in haar mobiliteitsprogramma van 2025 dat wegen van 50 naar 30 kunnen. Het verkeersmodel van de provincie gaat er voor 2040 al van uit.
+
+**Eén op de vijf nieuwe gevels komt boven de norm.** De norm voor nieuwe woningen is 53 dB langs straten van de gemeente en 50 dB langs de N207. Daarboven mag je alleen bouwen als het niet stiller kan en het binnen stil genoeg is. Bij 6% van de gevels is het meer dan 58 dB. Daar wil de gemeente ook een stille kant aan de woning. Ongeveer 1% komt boven de grens van 60 dB voor de N207.
+
+**De lucht verandert weinig.** Bij de dichtste huizen komt er hoogstens 0,5 microgram stikstofdioxide per kubieke meter bij, en met een knip 1,0. Tot 1,2 noemt de wet dat klein. In 2030 is het bij de meeste huizen 10 tot 15. De Europese grens is dan 20. De Wereldgezondheidsorganisatie adviseert hoogstens 10, en dat halen de meeste huizen ook zonder de wijk niet.
+
+**Hoe goed klopt dit?** Het is een berekening met de officiële rekenregels, geen meting. Ik heb 56 uitkomsten naast het geluidsonderzoek van de provincie gelegd: gemiddeld 0,1 dB verschil, en 95% scheelt minder dan 3 dB. Ook het aantal adressen met veel geluid past bij het Actieplan geluid van de gemeente. Klik op een huis en je hoort het verschil.
+
 ![De hefbrug van Waddinxveen als schaalmodel, met de val omhoog en rode linten op de wegen ernaartoe](../maquette/beeld/hefbrug.jpg)
 
 ![Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden](../maquette/beeld/kleur.jpg)
 
-## De volgende stap: zien welke huizen meer geluid en uitlaatgas krijgen
+## De volgende stap: een film en een vaste route voor het grote scherm
 
-1. **Geluid en lucht.** Welke gevels krijgen meer geluid en uitlaatgas door het extra verkeer, en wat scheelt een knip of een tunnel? *Nodig: rekenregels van het RIVM.*
+1. **Klaar voor het grote scherm.** Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst. *Nodig: niets.*
 2. **Verkeer voor heel Waddinxveen.** Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn. *Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.*
 3. **Geld door de jaren.** Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting? *Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.*
-4. **Klaar voor het grote scherm.** Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst. *Nodig: niets.*
 
 ## Dit zijn de keuzes die je hebt gemaakt
 
@@ -184,6 +214,11 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 | Huisartsen | Eén huisarts per 2.095 patiënten en 2,1 inwoner per woning. Het gezondheidscentrum van 600 m² staat in bouwveld 12 en heeft plek voor ongeveer drie huisartsen. | **Bron**: Nederlandse Zorgautoriteit, Landelijke Huisartsen Vereniging (190 m² per praktijk) en DOSP, pagina 11. **Aanname**: het bouwveld, het aantal inwoners, en dat de inwoners zonder huisarts meetellen |
 | Looptijd | 80 meter per minuut, naar de twaalf plekken met een basisschool en de zes met huisartsen die er nu zijn, plus de nieuwe. | **Bron**: BGT en BAG, met de adressen van de scholen en praktijken zelf. **Aanname**: de loopsnelheid en waar een blok zijn deur heeft |
 | Groen | Van 4% naar 38%, waarvan 26% openbaar. Per woning 26 tot 48 m² openbaar groen, afhankelijk van het deelgebied. Eén nieuwe boom per huishouden. | **Bron**: DOSP, pagina 121 en 122, en een motie van de raad. Het richtgetal van 75 m² komt van Natuur &amp; Milieu. **Aanname**: de plek van elke boom |
+| Verkeersgeluid | Per gevel berekend voor 8.675 woningen, met afstand, gebouwen ertussen, weerkaatsing en bodem. Alleen wegverkeer, op een gemiddelde dag van de week. | **Bron**: Omgevingsregeling, bijlage IVe, met de kentallen van 2024. **Aanname**: vlak terrein, gemiddeld weer, en verkeer in een tunnel hoor je niet |
+| Snelheid, wegdek en vrachtverkeer | 50 km/u op de hoofdwegen, 30 in woonstraten en 80 op de N207 buiten de bebouwde kom. Asfalt of klinkers. Op hoofdwegen is 5% vrachtverkeer, op de N207 ruim 8%. | **Bron**: OpenStreetMap (snelheid), BGT (wegdek) en het verkeersmodel van de provincie (vracht en verdeling over de dag). **Aanname**: gewoon asfalt op de N207 |
+| Grenzen voor geluid | Nieuwe woningen: 53 dB langs straten van de gemeente en 50 dB langs de N207, met een uiterste grens van 70 en 60. Bestaande woningen: merkbaar vanaf 1,5 dB, extra aandacht vanaf 60 dB. | **Bron**: Besluit kwaliteit leefomgeving en Actieplan geluid 2024-2029. De wet vergelijkt met een vast jaar, uiterlijk 2026. De maquette vergelijkt met hetzelfde jaar zonder de wijk |
+| 30 km/u en stil asfalt | Op alle straten van de gemeente waar je nu 50 mag. 30 km/u scheelt ongeveer 4 dB, stil asfalt bijna 3 dB zolang het nieuw is. | **Bron**: dezelfde rekenregels, en CROW voor stil asfalt. **Aanname**: men rijdt dan gemiddeld 35 km/u, stil asfalt helpt niet bij vrachtwagens, en niemand kiest een andere weg |
+| Lucht | Stikstofdioxide van het verkeer in de straat zelf, bij de dichtste huizen | **Bron**: standaardrekenmethode 1 voor stadswegen, uitstoot per kilometer van TNO, en het luchtonderzoek van de provincie voor wat er van verder weg komt. **Aanname**: wind, ozon en hoe open de straat is |
 | Gebouwen en bouwjaren | 11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen | **Bron**: BAG en 3D Basisvoorziening (PDOK) |
 | Wegen, water, groen | Echte vlakken in de uitsnede en een echt wegennet voor de hele gemeente. De snelheid per weg is geschat. | **Bron**: BGT en NWB (PDOK) |
 | Hefbrug | 45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie. | **Bron**: maten van Wikipedia |
@@ -204,17 +239,21 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 
 **Wat de gemeente zelf rekent.** De grondexploitatie van de Noordkade is niet openbaar. Een deel van de grond is van anderen. Een tekort of overschot daar komt dus niet bij de gemeente terecht. Hoe dat verdeeld is, weet ik niet.
 
+**Waarom twee scholen in het Actieplan hoger uitkomen.** Bij de Theo Thijssenschool komt de maquette op 61 dB, net als het Actieplan geluid. Bij De Regenboog noemt het Actieplan 62 dB en kom ik op 44. Bij de Rehobothschool is dat 63 tegen 53. In de maquette ligt de dichtstbijzijnde drukke weg daar op 165 en 47 meter, te ver voor zoveel geluid. Alleen de gemeente kan zeggen welke gevel of welke weg er bedoeld is.
+
+**Welke weg mensen kiezen bij 30 km/u.** Rijd je op de hoofdwegen langzamer, dan is een andere weg soms sneller. Dat telt de maquette niet mee. Ook weet ik niet hoeveel mensen zich eraan houden.
+
 **Of een hoger blok op die plek past.** Hoger dan de basishoogte mag alleen in het midden van het plangebied, niet aan de randen. Dat toetst de maquette niet. Zon, wind, de lengte van gevels en de opening naar de binnentuin ook niet.
 
 **Dit vervangt geen onderzoek.** De maquette laat zien hoe het werkt en waar het knelt. Een besluit hoort op de verkeersstudie en de grondexploitatie van de gemeente te rusten.
 
 ## Zo is het gemaakt
 
-**Van dronegame naar maquette.** Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele maquette is samen 4,0 MB aan kaartdata.
+**Van dronegame naar maquette.** Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele maquette is samen 5,5 MB aan kaartdata.
 
 **Blender doet mee.** De Blender-MCP uit je Gouda-project staat ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in Blender gerenderd, uit het datapakket van de maquette.
 
-**Rekenen zonder zwarte doos.** Verkeer, wachtrij, geld, voorzieningen en looproutes staan elk in een kort bestand met een eigen toets. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.
+**Rekenen zonder zwarte doos.** Verkeer, wachtrij, geluid, lucht, geld, voorzieningen en looproutes staan elk in een kort bestand met een eigen toets. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.
 
 ## Bronnen
 
@@ -276,3 +315,22 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 - [Landelijke Huisartsen Vereniging: kerncijfers](https://www.lhv.nl/uw-beroep/over-de-huisarts/kerncijfers-huisartsenzorg) (2.095 patiënten per huisarts) en [Bouwstenen](https://bouwstenen.nl/Nijpend_ruimtetekort_voor_huisartsen) (190 m² per praktijk)
 - [Natuur &amp; Milieu: tekort aan groen in steden, 2024](https://natuurenmilieu.nl/app/uploads/NM2024-Onderzoek-Tekort-aan-groen-in-Nederlandse-steden.pdf) (75 m² openbaar groen per woning)
 - [Het Rijk: Handreiking Groen in en om de Stad 2.0, december 2026](https://www.volkshuisvestingnederland.nl/site/binaries/site-content/collections/documents/2026/12/18/handreiking-groen-in-en-om-de-stad-2.0-gios/handreiking-groen-in-en-om-de-stad-2.0.pdf) (groen op hoogstens 300 meter lopen)
+
+### Geluid en lucht
+
+- [Omgevingsregeling, bijlage IVe](https://www.inview.nl/openCitation/idcef3aed161524b3bbb3b57bfec08766e/omgevingsregeling-bijlage-ive) (de officiële rekenregels voor geluid van wegen) en de voorloper, het [Reken- en meetvoorschrift geluid 2012](https://zoek.officielebekendmakingen.nl/stcrt-2012-11810.pdf)
+- [Het Rijk: Besluit kwaliteit leefomgeving](https://iplo.nl/publish/pages/244627/besluit-kwaliteit-leefomgeving-werkversie.pdf) en [Staatsblad 2020, 557](https://zoek.officielebekendmakingen.nl/stb-2020-557.html) (normen voor geluid)
+- Informatiepunt Leefomgeving: [wat een gemeente moet doen bij meer dan 1,5 dB](https://iplo.nl/thema/geluid/monitoring-toezicht/beheersen-geluid/verantwoordelijkheden-basisgeluidemissie/) en [met welk jaar je vergelijkt](https://iplo.nl/thema/geluid/monitoring-toezicht/beheersen-geluid/monitoren-bge/)
+- [Gemeente Waddinxveen: Actieplan geluid 2024-2029](https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-9533/1/bijlage/exb-2026-9533.pdf) (adressen met veel geluid, extra aandacht vanaf 60 dB, stille kant vanaf 58 dB)
+- [Provincie Zuid-Holland: Actieplan geluid provinciale wegen 2024-2029](https://www.zuid-holland.nl/publish/besluitenattachments/actieplan-geluid-provinciale-wegen-2024-2029/besluit-actieplan-geluid.pdf) (de N207)
+- [Provincie Zuid-Holland: geluidsonderzoek N207 Zuid, 2022](https://www.zuid-holland.nl/publish/besluitenattachments/pip-n207-zuid/a20-jve-ka-1906729-pip-onderzoek-geluid-pdf.pdf) (56 uitkomsten om mee te vergelijken, vrachtverkeer en verdeling over de dag)
+- [Gemeente Waddinxveen: Omgevingsprogramma Mobiliteit en Verkeer, 2025](https://lokaleregelgeving.overheid.nl/CVDR743680/1) (paragraaf 5.3, 30 km/u binnen de bebouwde kom)
+- [Provincie Zuid-Holland: Nieuwe Oeververbinding, 1 juli 2026](https://pzh.notubiz.nl/document/17171834/1) (noot 4: in het model voor 2040 zijn alle wegen in Waddinxveen van 50 naar 30 km/u gegaan, gerekend met 35)
+- [GGD Amsterdam: wat 30 km/u doet met geluid, lucht en veiligheid](https://www.ggd.amsterdam.nl/sites/default/files/pages/1045550/onderzoeksrapport-impact-30kmh-in-bebouwde-kom-open-research-wt24.pdf)
+- [CROW: wegdekcorrecties](https://kennisbank.crow.nl/public/gastgebruiker/WEGB/De_wegdekcorrectie_voor_geluid_van_wegverkeer_2012/Wegdekcorrecties_voor_gebruik_in_rekenmethoden/31625) (stil asfalt)
+- [Provincie Zuid-Holland: luchtonderzoek N207 Zuid, 2022](https://www.zuid-holland.nl/publish/besluitenattachments/pip-n207-zuid/a90-jew-ka-2100020-pip-onderzoek-luchtkwaliteit-pdf.pdf) (stikstofdioxide en fijnstof in 2030)
+- [Provincie Zuid-Holland: Rapportage luchtkwaliteit 2026](https://www.zuid-holland.nl/publish/besluitenattachments/rapportage-luchtkwaliteit-2026/rapportage-luchtkwaliteit-2026-pdf.pdf) (Europese grenzen vanaf 2030 en advies van de Wereldgezondheidsorganisatie)
+- [TNO 2023 R10480](https://open.overheid.nl/documenten/ronl-e6968fa632c0403326c96b90aab12a3d8ccd0cfd/pdf) (uitstoot van stikstofoxiden) en [Mobiliteitsscan](https://mobiliteitsscan-info.nl/overige-pagina/brondata/emissiefactoren-pm10-nox) (fijnstof), per kilometer
+- [Regeling beoordeling luchtkwaliteit 2007](https://wetten.overheid.nl/BWBR0022817) (standaardrekenmethode 1), gelezen via de [handleiding van CAR-Vlaanderen](https://vmm.vlaanderen.be/diensten-producten/car-model-vlaanderen/handleiding_car-vlaanderen_v3-0_finaal_tw.pdf/@@download/file)
+- [Informatiepunt Leefomgeving: NIBM-tool](https://iplo.nl/thema/lucht/betekenende-mate-bijdragen/nibm-tool) (tot 1,2 microgram draagt een plan niet in betekenende mate bij)
+- [© OpenStreetMap-bijdragers](https://www.openstreetmap.org/copyright) (snelheid per straat)

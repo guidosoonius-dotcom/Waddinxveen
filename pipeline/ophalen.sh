@@ -26,4 +26,4 @@ echo "plankaart"
 mkdir -p dosp; for b in 36 48; do pdfimages -png -f $b -l $b dosp.pdf dosp/p$b; done
 mv dosp/p36-000.png dosp/im_36_0.png; mv dosp/p36-001.png dosp/im_36_1.png; mv dosp/p48-000.png dosp/im_48_0.png
 python3 "$H/voorbewerk/bgt_inlezen.py" & python3 "$H/voorbewerk/dosp_blokken.py"; wait
-echo "klaar: draai nu RUW=$RUW python3 pipeline/bakken.py en daarna RUW=$RUW python3 pipeline/lopen.py"
+echo "klaar: draai nu RUW=$RUW python3 pipeline/bakken.py en daarna RUW=$RUW python3 pipeline/lopen.py en RUW=$RUW bash pipeline/geluid.sh"
