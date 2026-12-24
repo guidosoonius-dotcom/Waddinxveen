@@ -1,0 +1,17 @@
+[
+  {"id": "triangel", "naam": "Park Triangel, laatste delen", "won": 339, "plek": [103850, 449330], "van": 2026, "tot": 2029, "bron": "https://www.hartvanwaddinxveen.nl/nieuws/algemeen/27023/"},
+  {"id": "sleutel", "naam": "Sleutelkwartier", "won": 300, "plek": [104760, 450985], "van": 2027, "tot": 2032, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten"},
+  {"id": "centrum", "naam": "Centrum en Gouweplein", "won": 223, "plek": [104548, 450630], "van": 2028, "tot": 2033, "bron": "https://www.waddinxveen.nl/overzicht-nieuwbouwprojecten/centrum/", "gok": "fase 2 (170 woningen) heeft nog geen datum"},
+  {"id": "opdreef", "naam": "Op Dreef", "won": 175, "plek": [104300, 450300], "van": 2027, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten"},
+  {"id": "suyt", "naam": "’t Suyt, tweede deel", "won": 160, "plek": [103400, 450900], "van": 2026.8, "tot": 2030, "bron": "https://www.woonpartners-mh.nl/projecten/t-suyt"},
+  {"id": "rank", "naam": "De Rank, Esdoornlaan", "won": 62, "plek": [104066, 450953], "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten", "gok": "jaar is een aanname"},
+  {"id": "brugweg", "naam": "Brugweg 119-121", "won": 59, "plek": [105657, 450869], "straat": "Brugweg", "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/overzicht-nieuwbouwprojecten/brugweg-119-121/", "gok": "jaar is een aanname"},
+  {"id": "zuidlaan", "naam": "Peter Zuidlaan", "won": 57, "plek": [104366, 451143], "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten", "gok": "jaar is een aanname"},
+  {"id": "flex", "naam": "Flexwoningen IJsermanweg", "won": 48, "plek": [102725, 448910], "van": 2026, "tot": 2027, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten"},
+  {"id": "heggewinde", "naam": "Heggewinde", "won": 30, "plek": [104063, 451863], "van": 2027, "tot": 2028, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten"},
+  {"id": "buren", "naam": "Anna van Burenstraat", "won": 29, "plek": [104612, 451574], "van": 2027, "tot": 2029, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten"},
+  {"id": "wkade", "naam": "Wilhelminakade 83", "won": 23, "plek": [105763, 448504], "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten", "gok": "jaar is een aanname"},
+  {"id": "kerkstraat", "naam": "Kerkstraat 19-23", "won": 20, "plek": [103967, 451119], "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten", "gok": "jaar is een aanname"},
+  {"id": "noordeinde", "naam": "Noordeinde 83-85", "won": 20, "plek": [103842, 452247], "van": 2028, "tot": 2030, "bron": "https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten", "gok": "jaar is een aanname"},
+  {"id": "vredenburgh", "naam": "Businesspark Vredenburgh, tweede deel", "won": 0, "werk": 4000, "plek": [102150, 449900], "van": 2028, "tot": 2034, "bron": "https://www.waddinxveen.nl/over-waddinxveen/businesspark-vredenburgh-fase-2", "gok": "25 hectare met 158 autoritten per hectare (CROW), jaren zijn een aanname"}
+]
