@@ -58,12 +58,12 @@ velden = (B.max(2) - B.min(2) < 24) & (B.min(2) > 150) & (B.max(2) < 225) & (kam
 hof = nd.binary_opening(nd.binary_closing(KL['hof'], structure=V3, iterations=5), structure=V3, iterations=6); HUB = [(124, 32), (172, 134), (228, 309), (248, 428)]
 nieuw = velden & ~nd.binary_dilation(behoud, iterations=9) & ~hof; veldn = nd.binary_opening(velden & ~nd.binary_dilation(behoud, iterations=9), structure=V3, iterations=12); bouw = nieuw
 # ieder bouwveld: ring rond het hof, langs de hofranden in stukken geknipt
-blok_lab, nb = nd.label(veldn); stukken = []; bvn = 0
+blok_lab, nb = nd.label(veldn); stukken = []; bvn = 0; velden = []
 for i in range(1, nb + 1):
     q = blok_lab == i
     if q.sum() * m2 < 250: continue
     ys, xs = np.nonzero(q); k = KN[np.bincount(kamer[q][kamer[q] >= 0]).argmax()]; c = (xs.mean() / U, ys.mean() / U); ishub = any(q[int(y * U), int(x * U)] for x, y in HUB)
-    veld = unary_union([P.buffer(0) for P in vormen(q, 7, 300, 3)]); ring = unary_union([P.buffer(0) for P in vormen(q & ~hof, 7, 200, 3)]); bvn += 1
+    veld = unary_union([P.buffer(0) for P in vormen(q, 7, 300, 3)]); ring = unary_union([P.buffer(0) for P in vormen(q & ~hof, 7, 200, 3)]); bvn += 1; velden.append((k, bvn, naar(max(getattr(veld, 'geoms', [veld]), key=lambda z: z.area)), float((q & hof).sum() * m2), bool(ishub)))
     if ishub: stukken.append(['hub', k, bvn, veld]); continue
     x0, y0, x1, y1 = veld.bounds; H = [P for P in vormen(q & hof, 5, 300)]
     if H: hx0, hy0, hx1, hy1 = unary_union(H).bounds; ysn = sorted({y0, max(y0, hy0) if hy0 - y0 > 20 else y0, min(y1, hy1) if y1 - hy1 > 20 else y1, y1})
@@ -119,4 +119,4 @@ W79 = [('Staringlaan', [(300, 196), (300, 33)], 'S noord'), ('S noord', [(300, 3
        ('L', [(537, 885), (523, 897), (523, 1000), (540, 1018), (595, 1018), (608, 1035), (608, 1100)], 'M zuid'), ('M zuid', [(608, 1100), (608, 1150), (595, 1165), (560, 1170), (548, 1185), (548, 1280)], 'Willem de Zwijgerlaan'),
        ('Willem de Zwijgerlaan', [(614, 1281), (612, 1385), (600, 1407), (585, 1415), (583, 1470)], 'S zuid'), ('S zuid', [(583, 1470), (583, 1530), (598, 1550), (707, 1552)], 'Noordkade')]
 straten = [(a, (np.c_[np.array(q, float), np.ones(len(q))] @ np.array(T['t79'])[:2].T).tolist(), b) for a, q, b in W79]
-pickle.dump(dict(kam=kam, blokken=uit, grond=gr, behoud=bh, prog=PROG, straten=straten), open('dosp.pkl', 'wb'))
+pickle.dump(dict(kam=kam, blokken=uit, velden=velden, grond=gr, behoud=bh, prog=PROG, straten=straten), open('dosp.pkl', 'wb'))  # velden: (kamer, nummer, omtrek, m2 binnentuin, is een hub)

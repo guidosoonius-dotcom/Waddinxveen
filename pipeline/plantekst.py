@@ -15,10 +15,11 @@ def tabel(h):
 
 U, punt = [], lambda k: '' if k.endswith('?') else '.'
 for sec in re.findall(r'<section.*?</section>|<figure>.*?</figure>', art, re.S):
-    for m in re.finditer(r'<h2>(?P<h2>.*?)</h2>|<h3>(?P<h3>.*?)</h3><p>(?P<h3p>.*?)</p>|<div class="groots">(?P<g>.*?)\n  </div>|<table>(?P<t>.*?)</table>|<ol class="fasen">(?P<f>.*?)</ol>|<ul class="bronnen">(?P<b>.*?)</ul>|<blockquote>(?P<q>.*?)</blockquote>|<img src="(?P<i>[^"]+)"[^>]*alt="(?P<ia>[^"]+)"|<p[^>]*>(?P<p>.*?)</p>', sec, re.S):
+    for m in re.finditer(r'<h2>(?P<h2>.*?)</h2>|<h3>(?P<h3>[^<]*)</h3><p>(?P<h3p>.*?)</p>|<h3[^>]*>(?P<kop>[^<]*)</h3>|<div class="groots">(?P<g>.*?)\n  </div>|<table>(?P<t>.*?)</table>|<ol class="fasen">(?P<f>.*?)</ol>|<ul class="bronnen">(?P<b>.*?)</ul>|<blockquote>(?P<q>.*?)</blockquote>|<img src="(?P<i>[^"]+)"[^>]*alt="(?P<ia>[^"]+)"|<p[^>]*>(?P<p>.*?)</p>', sec, re.S):
         d = m.groupdict()
         if d['h2']: k = t(d['h2']); U.append('## ' + k if U else '# Plan: ' + k[0].lower() + k[1:])
         elif d['h3']: U.append(f"**{t(d['h3'])}{punt(t(d['h3']))}** {t(d['h3p'])}")
+        elif d['kop']: U.append('### ' + t(d['kop']))
         elif d['g']: U.append('\n'.join(f'- **{t(x)}** {t(y)}' for x, y in re.findall(r'<b>(.*?)</b><span>(.*?)</span>', d['g'], re.S)))
         elif d['t']: U.append(tabel(d['t']))
         elif d['f']: U.append('\n'.join(f'{t(x)[0]}. **{t(x)[3:]}.** {t(y)} *{t(z)}*' for x, y, z in re.findall(r'<b>(.*?)</b><span>(.*?)</span><em>(.*?)</em>', d['f'], re.S)))

@@ -55,24 +55,31 @@ if 'basis' in STAP:
     print('plan'); DOSP = pickle.load(open(f'{RUW}/dosp.pkl', 'rb')); kam, PROG = DOSP['kam'], DOSP['prog']
     # overlap tussen volumes weghalen (hub > accent > blok)
     rang = {'hub': 0, 'accent': 1, 'blok': 2}; bezet = Polygon(); B2 = []
-    for s, k, _, P, l in sorted(DOSP['blokken'], key=lambda t: rang[t[0]]):
+    for s, k, v, P, l in sorted(DOSP['blokken'], key=lambda t: rang[t[0]]):
         P = max(vlakken(P.difference(bezet.buffer(.05))), key=lambda z: z.area, default=None)
         if P is None or P.area < 40: continue
         bezet = bezet.union(P); D = [P]
         while any(q.interiors for q in D):  # een blok met een binnenplaats: doormidden langs die binnenplaats
             q = next(q for q in D if q.interiors); D.remove(q); x = Polygon(q.interiors[0]).centroid.x; D += [h for z in (box(X0, Y0, x, Y1), box(x, Y0, X1, Y1)) for h in vlakken(q.intersection(z)) if h.area > 20]
-        B2 += [[s, k, q, l] for q in D]
+        B2 += [[s, k, q, l, v] for q in D]
     ring = lambda r, d=2: [[round(x - X0, d), round(y - Y0, d)] for x, y in r.coords[:-1]]
     plan, kamers, grond = [], [], []
     for ki, k in enumerate(KN):
-        won, pp, bwon, bvz, bhub, opp = PROG[k]; vol = sorted([b for b in B2 if b[1] == k], key=lambda b: b[2].centroid.y); t = sum(l * P.area for s, _, P, l in vol if s != 'hub')
-        for s, _, P, l in vol: plan.append(dict(s=s, k=ki, l=l, w=0 if s == 'hub' else round(won * l * P.area / t, 2), a=round(P.area), p=ring(shapely.geometry.polygon.orient(P).exterior)))
+        won, pp, bwon, bvz, bhub, opp = PROG[k]; vol = sorted([b for b in B2 if b[1] == k], key=lambda b: b[2].centroid.y); t = sum(l * P.area for s, _, P, l, v in vol if s != 'hub')
+        for s, _, P, l, v in vol: plan.append(dict(s=s, k=ki, v=v, l=l, w=0 if s == 'hub' else round(won * l * P.area / t, 2), a=round(P.area), p=ring(shapely.geometry.polygon.orient(P).exterior)))
         kamers.append(dict(n=k, won=won, bvo=bwon + bvz, vz=bvz, pp=pp, hub=round(bhub / 26), ha=round(opp / 1e4, 1), p=ring(kam[k].simplify(.8).exterior, 1)))
         for s in ('groen', 'weg', 'water', 'hof'):
             for P in DOSP['grond'][s]:
                 for q in vlakken(make_valid(P.simplify(.5)).intersection(kam[k])):
                     if q.area > 25: grond.append(dict(s=s, k=ki, p=[ring(r, 1) for r in (q.exterior, *q.interiors)]))
         print(f'  {k}: {len(vol)} volumes, bvo {t:.0f} (plan {bwon + bvz}), woningen {won}, hub {round(bhub / 26)} plekken')
+
+    # bouwvelden: omtrek (met de blokken erin), oppervlak en binnentuin. De nummers zijn van deze maquette, het plan nummert ze niet
+    velden = []
+    for k, v, P, hof, hub in DOSP['velden']:
+        G = unary_union([P] + [b[2] for b in B2 if b[4] == v]).buffer(3, join_style=2).buffer(-1.5, join_style=2).simplify(.6); G = max(vlakken(G), key=lambda z: z.area)
+        velden.append(dict(n=v, k=KN.index(k), hub=int(hub), a=round(P.area), tuin=round(hof), p=ring(shapely.geometry.polygon.orient(Polygon(G.exterior)).exterior, 1)))
+    print('  bouwvelden:', len(velden), '| zonder hubs samen', sum(v['a'] for v in velden if not v['hub']), 'm2')
 
     # ---------------------------------------------------------------- adressen (BAG)
     print('adressen'); S = {}
@@ -162,7 +169,7 @@ if 'basis' in STAP:
     gouwe = [[round(gouwe[y] - X0, 1), round(float(y) - Y0, 1)] for y in sorted(gouwe)]; print('  gouwe', gouwe[0], gouwe[len(gouwe) // 2], gouwe[-1])
     spoor = [[[round(x - X0, 1), round(y - Y0, 1)] for x, y, *_ in l.coords] for k, h, g in R['spoor'] for l in (g.intersection(K).geoms if hasattr(g.intersection(K), 'geoms') else [g.intersection(K)]) if l.length > 5]
     vz = [[s, round(F.centroid.x, 1), round(F.centroid.y, 1)] for i, s in SOORT.items() if s in (1, 2, 4) and i in voet for F in [voet[i]] if not F.is_empty]
-    json.dump(dict(oorsprong=[X0, Y0], maat=[X1 - X0, Y1 - Y0], q=Q, shift=SHIFT, planvak=bx, gouwe=gouwe, kamers=kamers, blokken=plan, grond=grond, spoor=spoor, voorzieningen=vz), open(f'{UIT}/plan.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump(dict(oorsprong=[X0, Y0], maat=[X1 - X0, Y1 - Y0], q=Q, shift=SHIFT, planvak=bx, gouwe=gouwe, kamers=kamers, velden=velden, blokken=plan, grond=grond, spoor=spoor, voorzieningen=vz), open(f'{UIT}/plan.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     print('klaar; totaal', round(sum(os.path.getsize(f'{UIT}/{f}') for f in os.listdir(UIT)) / 1e6, 2), 'MB')
     pickle.dump((plan, kamers, bx, voet, tris), open(TUSSEN, 'wb'))
 else:

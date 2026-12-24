@@ -33,10 +33,14 @@ export const GOUDAPPEL_BRUG = [12700, 12100]; // hefbrug in 2040 met de wijk, zo
 export const VOLGORDE = ['S noord', 'S zuid', 'M noord', 'L', 'M zuid'];
 export const begin = kamers => kamers.map(k => VOLGORDE.slice(0, VOLGORDE.indexOf(k.n)).reduce((s, n) => s + kamers.find(q => q.n === n).won, 0)); // hoeveel woningen er staan als een kamer begint
 
+// welk deel van elke kamer er staat bij een aantal woningen
+export const klaar = (kamers, won) => { const b0 = begin(kamers); return kamers.map((k, i) => Math.max(0, Math.min(1, (won - b0[i]) / k.won))); };
+
 // Verkeersvraag bij een aantal woningen: per kamer de nieuwe ritten, de ritten van bedrijven die vertrekken en die van bedrijven die er nog zitten.
+// Verandert de gebruiker het ontwerp, dan staat in k.nu het aantal woningen per kamer (gewogen naar parkeernorm: minder parkeerplekken, minder ritten) en in k.vzNu de m2 voorzieningen (zie budget.js). won telt dan nog steeds in woningen van het plan
 export function vraag(kamers, won, a) {
-  const b0 = begin(kamers), cum = kamers.reduce((s, k) => s + k.won, 0), deel = kamers.map((k, i) => Math.max(0, Math.min(1, (won - b0[i]) / k.won))), vz = kamers.map((k, i) => k.vz * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500);
-  return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: k.won * deel[i] * Math.max(1, won / cum) * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })), blijft: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.max(0, 1 - deel[i] * 12) })) };
+  const cum = kamers.reduce((s, k) => s + k.won, 0), deel = klaar(kamers, won), M = kamers.map(k => k.vzNu ?? k.vz), vz = M.map((m, i) => m * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500) * M.reduce((s, m) => s + m, 0) / kamers.reduce((s, k) => s + k.vz, 0);
+  return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: (k.nu ?? k.won * Math.max(1, won / cum)) * deel[i] * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })), blijft: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.max(0, 1 - deel[i] * 12) })) };
 }
 
 // Extra verbinding over de Gouwe. rem: welk deel van 'mijden' je op die route nog merkt. Een brug gaat ook open (1). In een tunnel wacht je nooit, maar rotondes en 30 km/u blijven (AANNAME: de helft).
@@ -44,10 +48,10 @@ export function vraag(kamers, won, a) {
 // Kosten in miljoenen euro's: [midden, laag, hoog]. Hoe het huidige verkeer zich verplaatst, staat in data/dorp.json (pipeline/dorp.mjs), behalve bij het Gouwebos: daar heeft de provincie het berekend.
 export const OEVERS = {
   geen: { naam: 'Geen', prijs: 'zoals nu', plek: 'geen' },
-  brug: { naam: 'Brug Noordkade', prijs: '± €40 miljoen', plek: 'noordkade', rem: 1, ruw: true, band: [.94, 1.07], kosten: [40] },             // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
-  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± €70 miljoen', plek: 'noordkade', rem: .5, ruw: true, band: [.8, 1.21], kosten: [68, 51, 85] },   // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
-  bos: { naam: 'Tunnel Gouwebos', prijs: '€774 miljoen', plek: 'bos', deel: -.05, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100 (5% minder), inclusief vrachtverbod en lagere snelheid
-  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€70 tot 320 miljoen', plek: 'geen', rem: .5, vrij: true, ruw: true, band: [.71, 1.33], kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
+  brug: { naam: 'Brug Noordkade', prijs: '± € 40 miljoen', plek: 'noordkade', rem: 1, ruw: true, band: [.94, 1.07], kosten: [40] },             // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
+  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± € 70 miljoen', plek: 'noordkade', rem: .5, ruw: true, band: [.8, 1.21], kosten: [68, 51, 85] },   // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
+  bos: { naam: 'Tunnel Gouwebos', prijs: '€ 774 miljoen', plek: 'bos', deel: -.05, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100 (5% minder), inclusief vrachtverbod en lagere snelheid
+  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€ 70 tot 320 miljoen', plek: 'geen', rem: .5, vrij: true, ruw: true, band: [.71, 1.33], kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
 };
 // [minuten op de nieuwe verbinding, minuten op de hefbrug] die mensen willen omrijden om die route te mijden
 export const weerstand = (o, mijden) => o.vrij ? [0, mijden * o.rem] : [mijden * (o.rem || 0), mijden];
@@ -130,6 +134,8 @@ export class Net {
       F[this.brug] += q; A[kant ? e.b : e.a] += q; const boom = G[r][z][1 - kant]; if (!na.has(boom)) na.set(boom, new Float64Array(N)); na.get(boom)[t] += q; }); if (vorig) duw(A, vorig); }
     for (const [B, A] of na) duw(A, B); return { F, brug: F[this.brug], tot };
   }
+  // welk deel van de ritten van één bron over de hefbrug gaat. Het verkeer verdeelt zich naar rato, dus hiermee is het effect van elk ontwerp direct uit te rekenen
+  aandeel(knoop, mijden) { let b = 0; this.ritten({ knoop, ritten: 1 }, mijden, (q, r, z, d, kant) => { if (kant >= 0) b += q; }); return b; }
   // de route van één rit, als vakken in rijrichting en de knoop waar hij begint
   route(knoop, r, z, d, kant) {
     const { R } = this.bron(knoop), e = this.v[this.brug], t = r ? d.i : d.u, B = R[r][z], P = kant < 0 ? this.pad(B, t) : [...this.pad(this.brugbomen()[r][z][1 - kant], t), this.brug, ...this.pad(B, kant ? e.b : e.a)]; return r ? [P, d.i] : [P.reverse(), knoop];

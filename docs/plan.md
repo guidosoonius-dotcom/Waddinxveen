@@ -1,6 +1,6 @@
 # Plan: bouw Waddinxveen en zie meteen wat het doet
 
-De Noordkade staat nu in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. De verkeerscijfers zijn nagerekend en liggen naast die van Goudappel en de provincie. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.
+De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.
 
 ![Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt](../maquette/beeld/wijk.jpg)
 
@@ -50,10 +50,10 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 |---|---|---|---|
 | Ter vergelijking: zonder de wijk | Geen kosten | 10.500 per dag | 74 auto’s |
 | Geen extra verbinding | Geen kosten | 12.400 per dag | 88 auto’s |
-| Brug bij de Noordkade | Ongeveer €40 miljoen | Rond 10.500 per dag (9.500 tot 11.000) | 73 auto’s, plus een rij bij de nieuwe brug |
-| Korte tunnel bij de Noordkade | Ongeveer €70 miljoen (50 tot 85) | Rond 8.500 per dag (7.000 tot 10.500) | 61 auto’s |
-| Tunnel onder het Gouwebos | €774 miljoen (580 tot 1.083), in een open bak €533 miljoen | 11.900 per dag | 84 auto’s |
-| Tunnel bij de hefbrug | Geen raming. Vergelijkbare tunnels: €70 tot 320 miljoen | Rond 17.500 per dag, door de tunnel (12.500 tot 23.000) | Niemand wacht |
+| Brug bij de Noordkade | Ongeveer € 40 miljoen | Rond 10.500 per dag (9.500 tot 11.000) | 73 auto’s, plus een rij bij de nieuwe brug |
+| Korte tunnel bij de Noordkade | Ongeveer € 70 miljoen (50 tot 85) | Rond 8.500 per dag (7.000 tot 10.500) | 61 auto’s |
+| Tunnel onder het Gouwebos | € 774 miljoen (580 tot 1.083), in een open bak € 533 miljoen | 11.900 per dag | 84 auto’s |
+| Tunnel bij de hefbrug | Geen raming. Vergelijkbare tunnels: € 70 tot 320 miljoen | Rond 17.500 per dag, door de tunnel (12.500 tot 23.000) | Niemand wacht |
 
 **Bij de hefbrug.** Zonder wachttijd kiezen zo’n 4.000 auto’s per dag extra deze route, en ook meer mensen uit de nieuwe wijk. De Oranjelaan wordt dan drukker: 5.900 in plaats van 4.900. De hefbrug is een rijksmonument en blijft staan. De hellingen moeten passen tussen de huizen en onder de N207 door. Of dat kan, is niet onderzocht.
 
@@ -61,17 +61,44 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 
 **Onder het Gouwebos.** Deze tunnel trekt volgens de provincie 7.300 voertuigen per dag. De hefbrug van Boskoop raakt er 5.400 kwijt, die van Waddinxveen 800. Daar verdwijnt ook 65% van de vrachtwagens. Rond beide bruggen geldt dan wel een lagere snelheid en een verbod voor doorgaand vrachtverkeer. Voor de Noordkade is de tunnel in de maquette meestal omrijden.
 
+## Eén laag hoger levert naar schatting € 18 miljoen op en geeft 450 auto’s per dag extra op de hefbrug
+
+| Variant | Woningen | Geld | Hefbrug per dag | Spelregels |
+|---|---|---|---|---|
+| Het plan | 1.544 | € 13 miljoen tekort. Onzeker: van € 44 miljoen tekort tot € 17 miljoen over | +1.900 | Alle 8 gehaald |
+| Eén laag hoger, overal waar het mag | 1.964 | € 18 miljoen beter dan het plan (11 tot 25) | +2.350 | Alle 8 gehaald. Het deel voor voorzieningen en werk zakt van 5% naar 3,9% |
+| Hoger en groener: een laag erbij en negen bouwvelden worden park | 1.544 | € 1 miljoen slechter dan het plan | +1.850 | Alle 8 gehaald |
+| 40% sociale huur in plaats van 30% | 1.665 | € 9 miljoen slechter dan het plan (6 tot 13) | +1.950 | Alle 8 gehaald |
+
+Dit is een schatting met openbare kengetallen, exclusief btw. Het is niet de grondexploitatie van de gemeente, want die is niet openbaar.
+
+![De Noordkade in hout volgens het plan, met lage blokken rond binnentuinen](../maquette/beeld/variant-plan.jpg)
+
+![Dezelfde wijk met hogere blokken en bomen op de plek van negen bouwvelden](../maquette/beeld/variant-groener.jpg)
+
+**Waar het tekort vandaan komt.** De grond onder de woningen brengt € 91 miljoen op. Panden kopen en slopen, bodem, straten, groen en plannen maken kosten samen € 94 miljoen. Daar komt € 19 miljoen voor parkeren bij. Het Rijk en de gemeente leggen samen € 10 miljoen in.
+
+**Hoe zeker is dat?** Het saldo zelf is erg onzeker. Het verschil tussen twee varianten is veel zekerder, want dan zijn de meeste onzekere posten bijna gelijk. Rente en prijsstijging tijdens de 15 tot 20 jaar bouwen zitten er niet in. Vul je in het tabblad Geld de cijfers van de gemeente in, dan wordt de onzekerheid veel kleiner.
+
+**Past dit bij andere cijfers?** Zonder de bijdragen komt de maquette op € 15.000 tekort per woning. Het EIB vond bij vergelijkbare projecten € 11.000 tot 14.000, in prijzen van 2023. Een deel van mijn kosten komt uit dat onderzoek, dus dit is geen onafhankelijke controle. Het aantal woningen is dat wel: volgens het raadsvoorstel is er binnen de spelregels ruimte voor circa 2.000 woningen, en de maquette komt op 1.964.
+
+**Hoger bouwen of meer park.** Met een laag erbij kunnen negen van de 36 bouwvelden park worden, met evenveel woningen en voorzieningen als in het plan. Dat geeft 16.000 m² park erbij voor ongeveer € 1 miljoen. Op 9 december lag er in de raad een voorstel met dit idee: vijf lagen als basis in plaats van vier. Daar was onvoldoende steun voor. De varianten hier blijven binnen de spelregels die wel zijn vastgesteld.
+
+**Waarom meer sociale huur meer woningen geeft.** Sociale huurwoningen zijn kleiner, dus in dezelfde blokken passen er ongeveer 120 meer. De grond eronder brengt minder op. Daardoor groeit het tekort.
+
+**Acht regels kijken mee.** Drie gaan over sociale huur, middenhuur en betaalbare koop, één over het betaalbare deel samen, drie over de hoogte en één over parkeren. Breek je een regel, dan zie je welk bouwveld dat doet. Bij te weinig parkeerplekken kun je de hubs met één klik hoger maken.
+
 ![De hefbrug van Waddinxveen als schaalmodel, met de val omhoog en rode linten op de wegen ernaartoe](../maquette/beeld/hefbrug.jpg)
 
 ![Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden](../maquette/beeld/kleur.jpg)
 
-## De volgende stap: bouwen met regels en een budget
+## De volgende stap: zien wanneer de scholen, de huisarts en het groen er moeten zijn
 
-1. **Regels en budget.** Je ontwikkelt een kavel zoals een echte ontwikkelaar. Het plan bepaalt de hoogte, het groen, het parkeren en de 30% sociale huur. Je ziet wat grond en bouw kosten en wat de woningen opbrengen. *Nodig: openbare grondprijzen en bouwkosten. Die zoek ik op.*
-2. **Parkeren, groen, scholen en zorg.** Per kamer zie je of de hubs vol raken, hoeveel groen er op loopafstand is en wanneer de scholen en het gezondheidscentrum er moeten staan. *Welkom: leerlingenprognose en capaciteit per school.*
-3. **Geld, geluid en lucht.** Kosten en opbrengsten voor de gemeente per variant. En welke gevels meer geluid en uitlaatgas krijgen door het extra verkeer. *Nodig: rekenregels van het RIVM en de Nota kostenverhaal 2025.*
-4. **Verkeer voor heel Waddinxveen.** Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn. *Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.*
-5. **Klaar voor het grote scherm.** Varianten bewaren en naast elkaar leggen, een openingsfilm van een paar minuten en bij elk getal de herkomst. *Nodig: niets.*
+1. **Groen, scholen en zorg.** Per deelgebied zie je hoeveel groen er op loopafstand is, en in welk jaar de scholen en het gezondheidscentrum er moeten staan. *Welkom: leerlingenprognose en capaciteit per school.*
+2. **Geluid en lucht.** Welke gevels krijgen meer geluid en uitlaatgas door het extra verkeer, en wat scheelt een knip of een tunnel? *Nodig: rekenregels van het RIVM.*
+3. **Verkeer voor heel Waddinxveen.** Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn. *Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.*
+4. **Geld door de jaren.** Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting? *Welkom: eigen cijfers van de gemeente.*
+5. **Klaar voor het grote scherm.** Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst. *Nodig: niets.*
 
 ## Dit zijn de keuzes die je hebt gemaakt
 
@@ -83,7 +110,7 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 
 **Laptop met groot scherm.** Je bedient de maquette met de muis, terwijl de zaal meekijkt.
 
-**Bouwen met regels en budget.** Met grondprijs, bouwkosten, opbrengst en verplichte sociale huur. Dat wordt de volgende stap.
+**Bouwen met regels en budget.** Met grondprijs, bouwkosten, opbrengst en verplichte sociale huur. Dat zit er nu in, per bouwveld.
 
 **Alleen openbare bronnen.** Ook de vier raadsstukken van december 2026 zijn openbaar.
 
@@ -100,10 +127,17 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 | Knip | Op de Noordkade, net ten noorden van de Souburghlaan. Fietsers en hulpdiensten kunnen erdoor. | **Bron**: Gebiedsvisie Sleutelkwartier Noord, ontwerp uit 2026 |
 | Verlengde Bentwoudlaan | Rijdt mee vanaf 2030 en haalt 3.900 auto’s per dag weg van de Juliana van Stolberglaan. | **Bron**: provincie, klaar eind 2029. Het effect is afgestemd op Goudappel |
 | Wachtrij | 5 minuten dicht, 1.450 auto’s per uur per richting na opening, 8,5% van het etmaal in het drukste uur | **Bron**: duur van de opening. **Aanname**: de rest, vergeleken met een simulatie van de provincie |
-| Tunnel Gouwebos | €774 miljoen exclusief btw, 7.300 voertuigen per dag, 5% minder verkeer op de hefbrug | **Bron**: rapport van de provincie, 1 juli 2026 (van 15.900 naar 15.100 op de hefbrug) |
-| Brug of korte tunnel Noordkade | €40 en €70 miljoen. Plek en verkeer zijn mijn eigen schets. | **Bron**: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). **Aanname**: dat die prijzen hier ook gelden |
-| Tunnel bij de hefbrug | €70 tot 320 miljoen. Plek en lengte zijn mijn eigen schets. | **Aanname**: tussen het aquaduct Gnephoek in open polder en de tunnel door Broek in Waterland (ongeveer €318 miljoen) |
-| Parkeren | 1.661 plekken: 1.321 in vier hubs, ongeveer 80 op straat en de rest onder binnenhoven | **Bron**: DOSP en raadsvoorstel. Plekken voor scholen en andere functies telt het plan nog niet mee |
+| Tunnel Gouwebos | € 774 miljoen exclusief btw, 7.300 voertuigen per dag, 5% minder verkeer op de hefbrug | **Bron**: rapport van de provincie, 1 juli 2026 (van 15.900 naar 15.100 op de hefbrug) |
+| Brug of korte tunnel Noordkade | € 40 en € 70 miljoen. Plek en verkeer zijn mijn eigen schets. | **Bron**: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). **Aanname**: dat die prijzen hier ook gelden |
+| Tunnel bij de hefbrug | € 70 tot 320 miljoen. Plek en lengte zijn mijn eigen schets. | **Aanname**: tussen het aquaduct Gnephoek in open polder en de tunnel door Broek in Waterland (ongeveer € 318 miljoen) |
+| Parkeren | 1.661 plekken: 1.321 in vier hubs en 340 onder binnentuinen. Daarbovenop ongeveer 80 op straat, voor bezoekers, laden en lossen en mindervaliden. | **Bron**: DOSP en raadsvoorstel. Plekken voor scholen en andere functies telt het plan nog niet mee |
+| Spelregels | 36 bouwvelden en vier hubs. Vier lagen, één meer of minder. Per bouwveld mag één blok hoger, tot 8 lagen, en de Parktoren tot 10. Minstens 30% sociale huur, 12% middenhuur en 20% betaalbare koop. | **Bron**: DOSP november 2026, pagina 10, 45, 48 en 119. **Aanname**: de grenzen en nummers van de bouwvelden |
+| Grondprijs per woning | Sociale huur € 20.000, middenhuur € 33.000, betaalbare koop € 52.000 en vrije sector € 114.000 | **Bron**: het Rijk noemt € 18.000 tot 26.000 voor sociale huur. Het verschil met de andere woningen staat in de Nota verevening van de gemeente |
+| Bouwkosten | € 1.708 per m² vloer, plus 30% voor advies, leges, rente, winst en risico | **Bron**: landelijke kengetallentabel bouwkosten 2026. **Aanname**: de 30% (andere gemeenten rekenen met 25 tot 35%) en 85 tot 172 m² vloer per woning, samen gelijk aan het plan |
+| Opbrengst | Betaalbare koop € 358.000 en vrije sector € 600.000, inclusief btw | **Aanname**: de prijs waarbij de grondprijzen hierboven kloppen. De gemeente rekent in de Nota kostenverhaal met € 355.000 en € 790.000 |
+| Panden kopen, slopen, saneren en de wijk aanleggen | € 94 miljoen voor de hele Noordkade. Extra lagen maken dat niet duurder. | **Bron**: EIB, gemiddelde van 26 oude bedrijventerreinen, € 63.600 per woning bij 62 woningen per hectare in 2023. **Aanname**: de Noordkade is gemiddeld, en 8% prijsstijging sindsdien |
+| Parkeren in geld | € 10.000 tekort per plek in een hub en € 17.000 onder een binnentuin | **Bron**: rekenvoorbeeld van de provincie Noord-Holland en EIB. **Aanname**: dat dit ook voor deze hubs geldt |
+| Bijdragen | € 5 miljoen van het Rijk en € 5 miljoen van de gemeente. Per woning gaat er € 1.850 tot 5.130 naar voorzieningen buiten de wijk, behalve bij sociale huur. | **Bron**: Woningbouwimpuls, raadsbesluit van oktober 2024 en Nota kostenverhaal 2025 |
 | Scholen en zorg | Drie basisscholen, een kindcentrum, een gezondheidscentrum en een buurtcentrum. Per woning 2,1 inwoner en 0,17 leerling. | **Bron**: DOSP. **Aanname**: inwoners en leerlingen per woning |
 | Groen | Van 4% naar 38%, waarvan 26% openbaar. Eén nieuwe boom per huishouden. | **Bron**: DOSP, pagina 122, en een motie van de raad. **Aanname**: de plek van elke boom |
 | Gebouwen en bouwjaren | 11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen | **Bron**: BAG en 3D Basisvoorziening (PDOK) |
@@ -120,7 +154,11 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 
 **Wat een tunnel bij de hefbrug kost.** Er is geen raming en geen ontwerp. De bandbreedte laat alleen zien wat vergelijkbare tunnels elders kosten.
 
-**Dit vervangt geen verkeersstudie.** De maquette laat zien hoe het werkt en waar het knelt. Een besluit hoort op het onderzoek van de gemeente te rusten.
+**Wat de gemeente zelf rekent.** De grondexploitatie van de Noordkade is niet openbaar. Een deel van de grond is van anderen. Een tekort of overschot daar komt dus niet bij de gemeente terecht. Hoe dat verdeeld is, weet ik niet.
+
+**Of een hoger blok op die plek past.** Hoger dan de basishoogte mag alleen in het midden van het plangebied, niet aan de randen. Dat toetst de maquette niet. Zon, wind, de lengte van gevels en de opening naar de binnentuin ook niet.
+
+**Dit vervangt geen onderzoek.** De maquette laat zien hoe het werkt en waar het knelt. Een besluit hoort op de verkeersstudie en de grondexploitatie van de gemeente te rusten.
 
 ## Zo is het gemaakt
 
@@ -128,9 +166,11 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 
 **Blender doet mee.** De Blender-MCP uit je Gouda-project staat ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in Blender gerenderd, uit het datapakket van de maquette.
 
-**Rekenen zonder zwarte doos.** Verkeer en wachtrij staan in twee korte bestanden met eigen toetsen. De formule en de rijdende auto’s zijn twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.
+**Rekenen zonder zwarte doos.** Verkeer, wachtrij en geld staan in drie korte bestanden met eigen toetsen. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.
 
 ## Bronnen
+
+### Plan en verkeer
 
 - Gemeente Waddinxveen: Definitief Ontwerp Stedenbouwkundig Plan en Beeldkwaliteitsplan Noordkade, november 2026 (DOSP)
 - Gemeente Waddinxveen: raadsvoorstel en raadsbesluit Noordkade, 9 december 2026 (vastgesteld met een wijziging: de uitgangspunten voor verkeer en parkeren volgen met het Mobiliteitsplan)
@@ -148,7 +188,7 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 - [Dick van Veen: rotonde Kerkweg-Oost, 2012](https://www.dickvanveen.nl/nl/projecten/rotonde_kerkweg_oost) (11.000 auto’s per dag)
 - [Omroep West: een nieuwe brug bij Boskoop kost al snel circa 40 miljoen euro](https://www.omroepwest.nl/amp/nieuws/4513818/tweede-brug-bij-boskoop-gemeente-moet-m-van-provincie-zelf-betalen)
 - [Nieuws in Alphen: raming aquaduct Gnephoek, september 2026](https://www.nieuwsinalphen.nl/regio-nieuws/params/post/5317306/gnephoek-dreigt-miljoenenstrop-aquaduct-en-fietsbrug-veel-duurder-dan-gedac)
-- [Infrasite: tunnel bij Broek in Waterland, ongeveer €318 miljoen](https://www.infrasite.nl/tunnels/2026/08/25/noord-holland-positief-over-tunnel-bij-broek-in-waterland)
+- [Infrasite: tunnel bij Broek in Waterland, ongeveer € 318 miljoen](https://www.infrasite.nl/tunnels/2026/08/25/noord-holland-positief-over-tunnel-bij-broek-in-waterland)
 - [Infrasite: hefbrug Waddinxveen, levensduur tot ongeveer 2040](https://www.infrasite.nl/bruggen/2026/07/13/toen-nu-hefbrug-waddinxveen)
 - [Studio Alphen: streep door plan nieuwe tunnel](https://www.studioalphen.nl/nieuws/kosten-voor-nieuwe-tunnel-mogelijk-1-miljard-euro-streep-door-plan-we-modderen-door)
 - [Nieuws in Alphen: reactie van de gemeente Waddinxveen](https://www.nieuwsinalphen.nl/regio-nieuws/params/post/5277660/streep-door-tunnel-bij-boskoop-kosten-lopen-op-tot-1-miljard-euro-verkeersp)
@@ -157,3 +197,19 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 - [Gemeente Waddinxveen: overzicht nieuwbouwprojecten](https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten/)
 - [Wikipedia: hefbrug Waddinxveen](https://nl.wikipedia.org/wiki/Hefbrug_Waddinxveen)
 - [PDOK](https://www.pdok.nl): BAG, BGT en NWB van het Kadaster en Rijkswaterstaat, kerncijfers per buurt van het CBS, 3D Basisvoorziening © Kadaster (CC BY 4.0)
+
+### Geld
+
+- [EIB: Kostenoptimalisatie woningbouw, maart 2026](https://www.eib.nl/wp-content/uploads/2026/03/EIB-eindrapport-kostenoptimalisatie-woningbouwprojecten-maart-2026.pdf) (kosten per woning op oude bedrijventerreinen, tekort per woning, parkeren in het gebouw)
+- [Het Rijk: Handreiking sociale grondprijzen, 2026](https://zoek.officielebekendmakingen.nl/blg-1257069.pdf)
+- [Gemeente Waddinxveen: Nota verevening sociale woningbouw, 2025](https://zoek.officielebekendmakingen.nl/gmb-2025-484564.pdf) (verschil in grondwaarde per soort woning)
+- [Gemeente Waddinxveen: Nota kostenverhaal 2025](https://lokaleregelgeving.overheid.nl/CVDR766950/1) (bijdrage per woning en waarde per soort woning)
+- [Gemeente Waddinxveen: Nota grondbeleid 2026](https://lokaleregelgeving.overheid.nl/CVDR772401) (grondwaarde is de opbrengst min de bouwkosten)
+- [Kengetallentabel bouwkosten, 2026](https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-949/1/bijlage/exb-2026-949.pdf) (€ 1.708 per m² voor appartementen tot zes lagen)
+- [Gemeente Groningen: bouwkosten 2023](https://lokaleregelgeving.overheid.nl/CVDR693021/1) (voor de prijsstijging sinds 2023)
+- Bijkomende kosten van 25 tot 35%: [gemeenteblad 2026, 60710](https://zoek.officielebekendmakingen.nl/gmb-2026-60710.pdf), [CVDR759226](https://lokaleregelgeving.overheid.nl/CVDR759226) en [CVDR760051](https://lokaleregelgeving.overheid.nl/CVDR760051) (ook de grondprijs voor scholen en zorg)
+- [Provincie Noord-Holland: Handreiking business case mobiliteitshubs](https://www.noord-holland.nl/bestanden/pdf/Verkeer_Vervoer/Handreiking%20business%20case%20mobliteitshubs.pdf) (tekort per plek in een hub)
+- [Het Rijk: rekenvoorbeelden kostenverhaal](https://iplo.nl/publish/pages/201310/bijlage-rekenvoorbeelden-bij-handreiking-kostenverhaal-en-financi-le-bijdragen-omgevingswet.pdf) (inrichten van een park, per m²)
+- [RTV Midden-Holland](https://rtvmiddenholland.nl/nieuws/nieuwe-woonwijk-noordkade-komt-steeds-dichterbij) en [Hart van Waddinxveen](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/31245/meer-betaalbare-woningen-voor-noordkade): € 5 miljoen van het Rijk en € 5 miljoen van de gemeente, 2024
+- [RVO: Realisatiestimulans](https://www.rvo.nl/subsidies-financiering/realisatiestimulans) (€ 7.000 per betaalbare woning, niet samen met de Woningbouwimpuls en daarom niet meegeteld)
+- [AD](https://www.ad.nl/waddinxveen/nu-al-grote-zorgen-over-inrichting-toekomstige-nieuwe-wijk-in-waddinxveen~af055f4d) en [CDA Waddinxveen](https://www.cda.nl/zuid-holland/waddinxveen/nieuws/cda-waddinxveen-zet-in-op-bereikbare-groene-en-leefbare-noordkade): voorstel in de raad voor een basishoogte van vijf lagen, december 2026
