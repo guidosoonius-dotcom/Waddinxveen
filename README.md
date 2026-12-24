@@ -15,6 +15,9 @@ een school opengaat, en ziet hoe ver bewoners moeten lopen.
 Een geluidskaart laat per huis zien hoeveel verkeersgeluid erbij komt en wat een knip, een tunnel, 30 km/u of stil
 asfalt scheelt. Klik op een huis en je hoort het verschil. Ook de lucht langs de straat rekent mee.
 
+Voor een groot scherm is er een presentatie: een film van 1850 tot 2045 en een route langs tien haltes. De cijfers komen
+uit dezelfde rekenmodellen als de rest van de maquette. Je opent hem met `#presentatie`.
+
 Dit is een werkende eerste versie met een **plan** voor de volgende stappen. Lees
 [`docs/plan.md`](docs/plan.md) voor de stappen, de aannames en wat nog onzeker is.
 
@@ -26,7 +29,10 @@ Dit is een werkende eerste versie met een **plan** voor de volgende stappen. Lee
 cd maquette && python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>. Er is niets te installeren; three.js komt van een CDN.
+Open <http://localhost:8000>. Er is niets te installeren: three.js en het lettertype staan in `maquette/lib`.
+
+Na één keer openen werkt de maquette ook zonder internet. `maquette/sw.js` bewaart dan alles in de browser. Met internet
+krijg je altijd de nieuwste versie.
 
 Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt de pagina buiten zoekmachines.
 
@@ -47,7 +53,11 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 | `maquette/bouwen.js` | Bouwvelden kiezen en verslepen, varianten, en de tabbladen Geld en Bouwen |
 | `maquette/voorzieningen.js` | Het tabblad Voorzieningen: tijdlijn, looproutes en groen per deelgebied |
 | `maquette/geluid.js` | Het tabblad Geluid: kaart, varianten, het verschil per huis en het geluid zelf |
+| `maquette/film.js` | De openingsfilm in getallen: welk jaar, waar de camera kijkt en welke tekst, per seconde |
+| `maquette/presentatie.js` | De presentatie: film afspelen, de route langs tien haltes en de bediening |
 | `maquette/app.js` | Bediening, tijdlijn, verkeer en losse stukken |
+| `maquette/sw.js` | Laat de maquette ook zonder internet werken |
+| `maquette/lib` | three.js en het lettertype Overpass, met hun licenties |
 | `maquette/data` | Het gebakken datapakket, 5,5 MB |
 | `pipeline` | Van open data naar datapakket, plus de Blender-scripts en de toetsen |
 | `bpy-mcp` | De Blender-MCP. `.mcp.json` start hem in Claude Code |
@@ -75,6 +85,7 @@ node pipeline/toets-simulatie.mjs                # rijdende auto's tegen de wach
 node pipeline/toets-budget.mjs                   # geld en spelregels, plus vergelijking met de nota's, het EIB en het raadsvoorstel
 node pipeline/toets-voorzieningen.mjs            # scholen, zorg, groen en looproutes, plus vergelijking met de gemeente en het CBS
 RUW=ruw node pipeline/toets-geluid.mjs           # geluid en lucht, plus vergelijking met de provincie en het Actieplan geluid (zonder RUW alleen het model)
+node pipeline/toets-presentatie.mjs              # de film: aantallen gebouwen per jaar en een rustige camera
 node pipeline/ijken.mjs                          # het verkeer van nu tegen 19 telpunten (pipeline/tellingen.json)
 node pipeline/bandbreedte.mjs                    # hoe gevoelig de uitkomst is voor de aannames
 ```

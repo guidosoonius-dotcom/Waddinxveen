@@ -34,7 +34,7 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
 
   // ---- ingrepen. Extra lagen van de schuif worden eerst onderdeel van het ontwerp
   const onthoud = () => { vorige.push(JSON.stringify([O.uit(), T.won])); if (vorige.length > 80) vorige.shift(); }, vast = () => { if (T.won > N) O.bak(T.won); }, verder = () => { N = Math.round(bereken(O).won); opnieuw(N); };
-  const doe = (f, inGolf) => { onthoud(); vast(); f(); golf = !!inGolf && !rust; verder(); };
+  const verander = (f, inGolf) => { f(O); golf = !!inGolf && !rust; verder(); }, doe = (f, inGolf) => { onthoud(); vast(); verander(f, inGolf); }; // verander: zonder dat je het ongedaan kunt maken, voor de presentatie
   const ongedaan = () => { if (!vorige.length) return; const [L, won] = JSON.parse(vorige.pop()); O.in(L); golf = !rust; opnieuw(won); };
   const hoog = b => Math.ceil(af.L[b.i] - 1e-6), isPark = v => v.f === 'park';
   function til(L, d) { const v = L[0].V; if (isPark(v) || !L.some(b => tussen(LAAGST, b.l + d, HOOGST) !== b.l)) return; doe(() => { for (const b of L) O.til(b, d); }); }
@@ -143,13 +143,14 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
   // ---- de knop boven het gekozen blok en het bordje bij wat je aanwijst
   const bordjes = {}, tekst = v => { const eigen = bordjes[T.tab]?.(v); if (eigen) return eigen; // een tabblad kan er zijn eigen tekst op zetten
     const u = af.velden.find(q => q.n === v.n); return v.hub ? `Parkeerhub: ${nl(u.hubplek)} plekken` : T.tab === 'geld' ? `Bouwveld ${v.n}: ${mln(u.saldo)}` : isPark(v) ? `Bouwveld ${v.n}: park` : v.f === 'voorziening' ? `Bouwveld ${v.n}: ${nl(rond(u.vz, 10))} m² voorzieningen` : `Bouwveld ${v.n}: ${nl(u.won)} woningen`; };
-  const zet = (e, x, y, z, op) => { const p = W.scherm(x, y, z), w = $('toneel').clientWidth - (innerWidth > 860 ? $('paneel').offsetWidth + 14 : 0), ok = p.voor && p.x > 0 && p.x < w && p.y > 40 && p.y < $('toneel').clientHeight; e.style.visibility = ok ? '' : 'hidden'; if (ok) e.style.transform = `translate(${tussen(6, p.x - e.offsetWidth / 2, w - e.offsetWidth - 6).toFixed(1)}px,${Math.max(6, p.y - e.offsetHeight - op).toFixed(1)}px)`; };
+  const zet = (e, x, y, z, op) => { const p = W.scherm(x, y, z), w = $('toneel').clientWidth - (innerWidth > 860 ? $('paneel').getBoundingClientRect().width + 14 : 0), ok = p.voor && p.x > 0 && p.x < w && p.y > 40 && p.y < $('toneel').clientHeight; e.style.visibility = ok ? '' : 'hidden'; if (ok) e.style.transform = `translate(${tussen(6, p.x - e.offsetWidth / 2, w - e.offsetWidth - 6).toFixed(1)}px,${Math.max(6, p.y - e.offsetHeight - op).toFixed(1)}px)`; };
   const plaats = film => {
     const v = nuVeld(), g = $('greep'), aan = !film && v && !isPark(v) && T.tab === 'bouwen' && !bezet(); g.hidden = !aan; if (aan) { const i = T.kies[1], q = W.wijk[i], t = lagen(hoog(O.B[i])); if ($('g-trek').textContent !== t) $('g-trek').textContent = t; zet(g, q.x, q.y, W.hoogte(i), 12); }
     const t = $('tip'), w = !film && !trek && (wijst && !(aan && wijst === v.n) ? O.veld(wijst) : T.tab === 'geld' && !heel ? v : null); t.hidden = !w; if (w) { const q = W.velden.get(w.n), s = tekst(w); if (t.textContent !== s) t.textContent = s; zet(t, q.x, q.y, Math.max(...w.B.map(b => W.hoogte(b.i))), 10); }
   };
 
   function toon() { beeld(); kpi(); if (T.tab === 'bouwen') { toonVeld(); toonVarianten(); toonRegels(); } else if (T.tab === 'geld') toonGeld(); }
-  return { O, som, toon, deel, woningen, isPark, set kleur(f) { kleurVan = f; }, bordje: (tab, f) => bordjes[tab] = f, get wijst() { return wijst; }, brugPlan: () => brug(plan0), kies, klik, plaats, doe, til, ongedaan, dichtbij, get N() { return N; }, get af() { return af; }, get nu() { return nu; }, get toets() { return toets; }, stand: d => bereken(O, T.won > N ? T.won : 0, T.geld, d),
+  return { O, som, toon, deel, woningen, isPark, set kleur(f) { kleurVan = f; }, bordje: (tab, f) => bordjes[tab] = f, get wijst() { return wijst; }, brugPlan: () => brug(plan0), brug, verander, vulSch, kies, klik, plaats, doe, til, ongedaan, dichtbij, get N() { return N; }, get af() { return af; }, get nu() { return nu; }, get toets() { return toets; }, stand: d => bereken(O, T.won > N ? T.won : 0, T.geld, d),
+    terug: d => { O.in(d?.o); if (d?.k && O.veld(d.k[0])) T.kies = d.k; som(); }, // het ontwerp van daarvoor terugzetten. De bewaarde varianten blijven staan
     uit: () => ({ o: O.uit(), k: T.kies, e: lijst.filter(v => v.eigen).map(v => [v.naam, v.o.uit()]) }), in: d => { if (!d) return; O.in(d.o); for (const [n, u] of d.e || []) { bewaarOntwerp(u, n); teller = Math.max(teller, n.charCodeAt(8) - 64); } if (d.k && O.veld(d.k[0])) T.kies = d.k; } };
 }

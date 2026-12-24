@@ -1,0 +1,189 @@
+// Presentatie voor het grote scherm: een openingsfilm van Waddinxveen door de jaren en een vaste route langs tien haltes.
+// Elk cijfer komt bij het openen uit dezelfde rekenmodellen als het paneel. De scène zit in wereld.js, app.js geeft de toestand T en wat hulpjes mee.
+import { OEVERS, GETELD, GOUDAPPEL_BRUG, AANNAMES, TOTAAL_PLAN } from './verkeer.js';
+import { START, EIND, planning } from './planning.js';
+import { DUUR, JAREN, CAMERA, SCENE, AVOND, SCHIP, OPENINGEN, gebouwen, tekst, tussen, zacht } from './film.js';
+import { GELD, VARIANT, Ontwerp, bereken, regels, band } from './budget.js';
+import { NORM, PLEK, KIND_START } from './behoefte.js';
+import { LOOP, GELUID } from './wereld.js';
+import { VZ } from './voorzieningen.js';
+import { GL } from './geluid.js';
+
+const $ = id => document.getElementById(id);
+
+// ---- de presentatie
+export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond, erbij, KEN, app }) {
+  const rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
+  let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0; // plek: 'start', 'film' of het nummer van een stap
+  const maat = { u: 10, links: 0, onder: 0, breed: true }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50));
+
+  // ---- alle cijfers, met het plan zoals het er ligt: de hele wijk in 2045, geen extra verbinding, geen knip
+  const wacht = ms => new Promise(k => setTimeout(k, ms));
+  async function telAlles() {
+    const c = {}, s = app.stand(), u = s.uitk, ids = Object.values(GETELD).map(g => g.id), straten = () => Object.fromEntries(Object.entries(GETELD).map(([n, g]) => [g.id, app.straat(n)]));
+    c.won = bouw.N; c.inw = rond(u.w * KEN.inw, 50); c.nu = rond(s.basis, 50); c.bij = rond(s.extra, 50); c.straks = rond(s.basis + s.extra, 50); c.pct = s.extra / s.basis * 100; c.aandeel = u.brug / u.tot * 100;
+    c.wachtNu = u.nu.n; c.wacht = u.straks.n; c.herstelNu = u.nu.herstel; c.herstel = u.straks.herstel; c.langer = (u.straks.verlies / u.nu.verlies - 1) * 100;
+    const open = straten(); while (!Object.keys(OEVERS).every(k => app.VAR()[k]?.stand === app.stand().stand)) await wacht(15); // de andere varianten komen er een voor een bij
+    c.over = Object.fromEntries(Object.entries(app.VAR()).filter(([k]) => OEVERS[k]).map(([k, q]) => [k, { dag: rond(s.basis + q.extra, q.o.ruw ? 500 : 50), n: q.rij.n, scheelt: q.extra - s.extra, anders: q.dorp }]));
+    T.over = 'tunnel'; app.reken(true); c.tunnel = rond(app.stand().uitk.nieuw, 500); T.over = 'geen'; T.knip = true; app.reken(true); const dicht = straten(); T.knip = false; app.reken(true); c.knip = ids.map(id => [id, open[id], dicht[id]]);
+    c.school = Math.round(voorz.B.nodig.s1); c.zorg = Math.round(voorz.B.nodig.zorg); c.lln = voorz.B.lln(EIND);
+    const o = new Ontwerp(P); VARIANT.hoger.maak(o); const v = bereken(o, 0, T.geld), p = bouw.af; c.saldo = p.saldo; c.marge = band(p); c.hoger = { won: rond(v.won, 1), bij: rond(bouw.brug(v), 50), saldo: v.saldo }; const telR = (ont, som) => { const L = regels(ont, som).L.filter(r => !r.streven); return [L.filter(r => r.ok).length, L.length]; }; c.regels = telR(bouw.O, p); c.hoger.regels = telR(o, v);
+    try { await Promise.race([geluid.laad(), wacht(12000).then(() => { throw new Error('geluid laadt te traag, de route slaat het over'); })]); const wijk = geluid.tel('geen', false, 'geen'); c.geluid = { alles: wijk.n, wijk, knip: geluid.tel('geen', true, 'geen'), hefbrug: geluid.tel('hefbrug', false, 'geen'), dertig: geluid.tel('geen', false, 'dertig') }; } catch (f) { console.error(f); }
+    return C = c;
+  }
+
+  // ---- beelden voor in de kolom
+  const getal = (b, onder, van) => e('div', { class: 'getal' }, ...(van === undefined ? [] : [e('em', {}, nl(van)), e('i', { 'aria-label': 'wordt' }, '→')]), e('b', {}, b), e('span', {}, onder));
+  const staaf = (naam, deel, waarde, k = '') => { const i = e('i', { class: k }); i.style.setProperty('--b', deel * 100 + '%'); return e('div', { class: 'staaf' }, e('span', {}, naam), e('div', {}, i, e('b', {}, waarde))); };
+  const sleutel = (naam, ...L) => [e('b', {}, naam), ...L.map(([k, t, soort = '']) => { const s = e('span', { class: soort }, t); s.style.setProperty('--k', k); return s; })];
+  const DRUKTE = () => sleutel('Auto’s per dag', ['#ff5a2a', 'drukker', 'lijn'], ['#19b3b0', 'rustiger', 'lijn']), HARD = () => sleutel('Verkeersgeluid', [GELUID.licht.meer[1], 'luider'], [GELUID.licht.minder[1], 'stiller']);
+  const telOp = (el, van, tot, f = nl, na = .5, duur = 1.1) => { if (rust) { el.textContent = f(tot); return; } el.textContent = f(van); tellers.push({ el, van, tot, f, t: -na, duur }); };
+
+  // vergelijking van de verbindingen over de Gouwe: hetzelfde beeld blijft staan, alleen de gekozen rij licht op
+  const KORT = { geen: 'Geen', brug: 'Brug Noordkade', tunnel: 'Tunnel Noordkade', bos: 'Tunnel Gouwebos', hefbrug: 'Tunnel hefbrug' };
+  const OVER = { id: 'over', maak: () => { const top = Math.max(...Object.values(C.over).map(q => q.dag)); return e('div', { class: 'over' }, e('div', { class: 'kop' }, e('span', {}, ''), e('span', {}, 'Auto’s per dag'), e('span', {}, 'Wachtend')), ...Object.entries(OEVERS).map(([k, o]) => { const q = C.over[k], i = e('i'); i.style.setProperty('--b', q.dag / top * 100 + '%'); return e('div', { class: 'rij2', 'data-k': k }, e('span', {}, KORT[k], e('small', {}, o.prijs)), e('div', {}, i, e('b', {}, `${o.ruw ? '± ' : ''}${nl(q.dag)}`)), e('b', {}, nl(q.n))); })); }, zet: (el, k) => { for (const r of el.querySelectorAll('[data-k]')) r.classList.toggle('aan', r.dataset.k === k); el.classList.toggle('kiest', !!k); } };
+  const LAGEN = { id: 'lagen', maak: () => e('dl', { class: 'vier' }, ...[['won', 'woningen'], ['bij', 'auto’s per dag erbij op de hefbrug'], ['geld', 'saldo in deze schatting'], ['regels', 'spelregels gehaald']].map(([k, t]) => e('div', {}, e('dt', {}, t), e('dd', { 'data-k': k })))), zet: (el, h) => { const van = h ? C : C.hoger, naar = h ? C.hoger : C, D = k => el.querySelector(`[data-k=${k}]`), eerst = !el.dataset.stond; el.dataset.stond = 1; telOp(D('won'), eerst ? naar.won : van.won, naar.won, nl, .3, 1.8); telOp(D('bij'), eerst ? naar.bij : van.bij, naar.bij, v => `+${nl(rond(v, 50))}`, .3, 1.8); telOp(D('geld'), eerst ? naar.saldo : van.saldo, naar.saldo, v => `${v < 0 ? '−' : '+'}€ ${nl(Math.abs(v) / 1e6)} mln`, .3, 1.8); D('regels').textContent = `${naar.regels[0]} van ${naar.regels[1]}`; } };
+
+  // ---- de route. stel: hoe de maquette erbij staat. kijk: camera [[x, y, z], richting, hoek, afstand]. borden: welke naambordjes je ziet
+  const NAMEN = /^(Noordkade|Gouwe|N207|Station|Gouweplein|Hefbrug)$/, HALTES = ['De nieuwe wijk', 'Drukte op de hefbrug', 'Een brugopening', 'Een knip', 'Brug of tunnel', 'School en huisarts', 'Geluid', 'Geld', 'Zelf bouwen', 'Slot'];
+  const STAPPEN = [
+    { id: 'wijk', h: 0, kijk: [[1560, 1730, 0], -1.0, 1.1, 1500], borden: NAMEN, kaart: () => ({
+      kop: 'Langs de Gouwe komt een nieuwe wijk: de Noordkade', beeld: () => getal(nl(C.won), 'woningen'),
+      tekst: [`Daar komen ongeveer ${nl(C.inw)} mensen te wonen. De bouw begint in ${START} en kan tot ${EIND} duren.`],
+      bron: `Bron: stedenbouwkundig plan en raadsvoorstel, december 2026. Het aantal inwoners is een aanname: ${nl(NORM.inwoners, 1)} per woning.` }) },
+    { id: 'verkeer', h: 1, stel: { lint: true }, kijk: [[1480, 1230, 0], -.5, .84, 2900], borden: /./, kaart: () => ({
+      kop: `De hefbrug krijgt er ${nl(C.bij)} auto’s per dag bij`, beeld: () => { const d = e('div', { class: 'groei' }, e('b', {}, `+${nl(C.pct)}%`), e('div', {}, e('i', {}, e('span', {}, `Nu ${nl(C.nu)}`)), e('i', { class: 'rood' })), e('p', {}, e('span', {}, `Straks ${nl(C.straks)}`))); d.style.setProperty('--b', C.nu / C.straks * 100 + '%'); return d; },
+      tekst: [`${nl(C.aandeel)}% van de autoritten van en naar de wijk gaat over de hefbrug. De rest rijdt door de straten ten westen van de Gouwe.`], sleutel: DRUKTE,
+      bron: `De ${nl(C.nu)} van nu komt van Goudappel. De groei is berekend in de maquette. Goudappel verwacht in 2040 met de wijk ${nl(GOUDAPPEL_BRUG[0])} per dag.` }) },
+    { id: 'brug', h: 2, stel: { doe: () => sim.open() }, kijk: [[1532, 812, 6], -.66, 1.13, 500], borden: /^$/, extra: ['Nog een schip', () => sim.open()], kaart: () => ({
+      kop: `Bij een open brug wachten er straks ${nl(C.wacht)} auto’s in plaats van ${nl(C.wachtNu)}`, beeld: () => e('div', { class: 'staven' }, staaf('Verkeer op de brug', C.pct / C.langer, `+${nl(C.pct)}%`, 'wit'), staaf('Wachttijd van iedereen samen', 1, `+${nl(C.langer)}%`, 'rood')),
+      tekst: [`Het wachten groeit harder dan het verkeer. Een langere rij lost ook langzamer op: in ${nl(C.herstel, 1)} minuten in plaats van ${nl(C.herstelNu, 1)}.`], sleutel: () => sleutel('Auto’s', ['#ffc21f', 'van of naar de nieuwe wijk'], ['#3f5559', 'ander verkeer']),
+      bron: `Berekend in de maquette, voor één opening van ${nl(AANNAMES.dicht)} minuten in het drukste uur. De brug ging het afgelopen jaar ${nl(OPENINGEN)} keer open (RTV Midden-Holland).` }) },
+    { id: 'knip', h: 3, stel: { knip: true, lint: true }, kijk: [[1330, 1230, 0], -.5, .8, 2300], kaal: true, borden: /^(Oranjelaan|W\. de Zwijgerlaan|J\. van Stolberglaan|Knip|Noordkade)/, kaart: () => ({
+      kop: 'Een knip maakt de Oranjelaan rustig en andere straten drukker', beeld: () => { const top = Math.max(...C.knip.flatMap(q => q.slice(1))); return e('div', { class: 'paren' }, ...C.knip.map(([id, a, b]) => e('div', {}, e('h3', {}, Object.keys(GETELD).find(n => GETELD[n].id === id)), staaf('zonder', a / top, klein(a), 'wit'), staaf('met knip', b / top, klein(b), b < a ? 'turq' : 'rood')))); },
+      tekst: ['Auto’s kunnen dan niet meer van de Noordkade naar de Oranjelaan. Fietsers en hulpdiensten wel.'], sleutel: DRUKTE,
+      bron: `Auto’s per dag, berekend in de maquette. Goudappel verwacht met een knip ${nl(GETELD['Juliana van Stolberglaan'].goudappel[1])} op de Juliana van Stolberglaan en ${nl(GETELD['Willem de Zwijgerlaan'].goudappel[1])} op de Willem de Zwijgerlaan.` }) },
+    ...[
+      ['over', null, [[1560, 1330, 0], -.55, .82, 2700], () => 'Helpt een extra brug of een tunnel?', () => ['Vier manieren om over of onder de Gouwe door te komen, met de hele wijk erbij.']],
+      ['over-brug', 'brug', [[1690, 1690, 0], -.75, 1.02, 900], () => 'Een brug bij de Noordkade vangt het extra verkeer op', () => [`Op de hefbrug wordt het dan ongeveer zo druk als nu. Ook de nieuwe brug gaat open voor schepen.`]],
+      ['over-tunnel', 'tunnel', [[1690, 1690, 0], -.75, 1.02, 900], () => 'Een korte tunnel haalt meer verkeer weg bij de hefbrug', () => [`Door de tunnel rijden zo’n ${nl(C.tunnel)} auto’s per dag. Op de Willem de Zwijgerlaan wordt het drukker.`]],
+      ['over-hefbrug', 'hefbrug', [[1540, 835, 0], -.55, 1.0, 760], () => 'Met een tunnel bij de hefbrug wacht er niemand meer', () => [`Wel rijden er zo’n ${nl(rond(C.over.hefbrug.anders, 500))} auto’s per dag extra langs. Of de hellingen tussen de huizen passen, is niet onderzocht.`]],
+      ['over-bos', 'bos', [[1450, 1500, 0], -.55, .86, 3300], () => `De tunnel bij het Gouwebos scheelt hier ${nl(rond(-C.over.bos.scheelt, 50))} auto’s per dag`, () => ['De tunnel helpt vooral Boskoop: daar scheelt het ruim een kwart van het verkeer. De provincie schrapte dit plan in 2026.']],
+    ].map(([id, k, kijk, kop, tekst]) => ({ id, h: 4, stel: { over: k || 'geen', lint: true }, kijk, borden: /./, kaart: () => ({ kop: kop(), beeld: OVER, zet: k, tekst: tekst(), sleutel: DRUKTE, bron: 'Auto’s op de hefbrug, berekend in de maquette. ± is een grove schatting. Kosten: provincie Zuid-Holland (Gouwebos) en vergelijkbare projecten elders.' }) })),
+    { id: 'school', h: 5, stel: { tab: 'voorzieningen', loop: 'school' }, kijk: [[1430, 1720, 0], -.8, .9, 2000], borden: /./, kaart: () => ({
+      kop: `In ${C.school} is er een basisschool nodig, in ${C.zorg} een huisarts`, beeld: () => { const S = Object.values(PLEK).filter(p => p.soort === 'school').map(p => p.gepland), punt = (j, t, k) => { const q = e('i', { class: k }, e('span', {}, e('b', {}, String(j)), t)); q.style.left = `${(j - START) / (EIND - START) * 100}%`; return q; };
+        return e('div', { class: 'tijd' }, e('p', {}, 'Basisschool'), e('div', {}, ...[...new Set(S)].map(j => punt(j, ['', 'één', 'twee', 'drie'][S.filter(q => q === j).length], 'hol')), punt(C.school, '', 'onder')), e('p', {}, 'Huisarts'), e('div', { class: 'laag' }, punt(C.zorg, '', 'onder')), e('p', { class: 'uitleg' }, e('span', { class: 'hol' }, 'planning van de gemeente'), e('span', {}, 'nodig volgens de maquette'))); },
+      tekst: [`De maquette gaat uit van vooral appartementen, met ${KIND_START} kinderen per 100 woningen. De gemeente rekent met 50.`], sleutel: () => sleutel('Lopen naar een basisschool', ...LOOP.licht.map((k, i) => [k, ['tot 5 minuten', '10', '15', 'verder'][i]])),
+      bron: 'Berekend met cijfers van het CBS over 263 nieuwe buurten. De planning staat in het huisvestingsplan onderwijs. De bouwjaren van de wijk zijn een aanname.' }) },
+    { id: 'geluid', h: 6, nodig: 'geluid', stel: { tab: 'geluid' }, kijk: [[1380, 1420, 0], -.6, .8, 2300], borden: /./, kaart: () => ({
+      kop: 'Op een paar plekken wordt het merkbaar luider door het verkeer', beeld: () => getal(`± ${zo(C.geluid.wijk.meer)}`, `van de ${nl(C.geluid.alles)} doorgerekende woningen`),
+      tekst: ['Merkbaar is 1,5 decibel of meer. Vanaf die grens moet een gemeente kijken of er iets aan te doen is.'], sleutel: HARD,
+      bron: 'Berekend met de officiële rekenregels en vergeleken met hetzelfde jaar zonder de wijk. Met het verkeerscijfer van Goudappel voor de Willem de Zwijgerlaan zijn het er 50.' }) },
+    { id: 'geluid-30', h: 6, nodig: 'geluid', stel: { tab: 'geluid', maat: 'dertig' }, kijk: [[1300, 1350, 0], -.5, .72, 2900], borden: /./, kaart: () => ({
+      kop: `Met 30 kilometer per uur wordt het bij ${zo(C.geluid.dertig.minder)} woningen stiller`, beeld: () => { const L = [['Alleen de wijk', C.geluid.wijk], ['Met een knip', C.geluid.knip], ['Tunnel bij de hefbrug', C.geluid.hefbrug], ['30 km per uur', C.geluid.dertig]], top = Math.max(...L.flatMap(q => [q[1].meer, q[1].minder])); return e('div', { class: 'twee' }, e('div', { class: 'kop' }, e('span', {}, 'Woningen'), e('span', {}, 'stiller'), e('span', {}, 'luider')), ...L.map(([n, t], i) => { const a = e('i', { class: 'turq' }), b = e('i', { class: 'rood' }); a.style.setProperty('--b', t.minder / top); b.style.setProperty('--b', t.meer / top); return e('div', { class: i === 3 ? 'aan' : '' }, e('span', {}, n), e('div', {}, e('b', {}, zo(t.minder)), a), e('div', {}, b, e('b', {}, zo(t.meer)))); })); },
+      tekst: ['Dan geldt 30 op alle straten van de gemeente waar je nu 50 mag. Een knip of een tunnel maakt voor het geluid veel minder uit.'], sleutel: HARD,
+      bron: 'Berekend met de officiële rekenregels, met de hele wijk erbij. Gerekend is met 35 kilometer per uur, omdat niet iedereen zich eraan houdt.' }) },
+    { id: 'geld', h: 7, stel: { tab: 'geld' }, kijk: [[1570, 1750, 0], -.9, .86, 1500], borden: /^$/, kaart: () => ({
+      kop: `In deze schatting ${C.saldo < 0 ? 'kost het plan meer dan het oplevert' : 'levert het plan meer op dan het kost'}`, beeld: () => { const a = C.saldo - C.marge, b = C.saldo + C.marge, lo = Math.min(0, a), hi = Math.max(0, b), x = v => `${(v - lo) / (hi - lo) * 100}%`, tek = v => `${v < 0 ? '−' : '+'}${mln(v)}`, d = e('div', { class: 'marge' }, e('i', { class: 'baan' }), e('i', { class: 'nul' }, e('span', {}, 'quitte')), e('i', { class: 'punt' }), e('span', { class: 'min' }, tek(a)), e('span', { class: 'plus' }, tek(b))); for (const [k, v] of [['a', a], ['b', b], ['m', C.saldo], ['n', 0]]) d.style.setProperty('--' + k, x(v));
+        return e('div', {}, e('div', { class: 'getal half' }, e('b', {}, mln(C.saldo)), e('span', {}, C.saldo < 0 ? 'tekort' : 'over')), d); },
+      tekst: ['De marge is groot, want bouwkosten en huizenprijzen schommelen. Het verschil tussen twee ontwerpen is veel zekerder.'], sleutel: () => sleutel('Per bouwveld', ['#c65f3c', 'kost geld'], ['#5aa9cf', 'levert geld op']),
+      bron: 'Schatting met openbare kengetallen, zonder btw. De grondexploitatie van de gemeente is niet openbaar.' }) },
+    { id: 'bouwen', h: 8, stel: { tab: 'bouwen' }, kijk: [[1575, 1760, 0], -1.02, 1.06, 1250], borden: /^$/, kaart: () => ({
+      kop: 'Wat als elk blok een laag hoger wordt?', beeld: LAGEN, zet: false, tekst: ['Je kunt elk blok optillen en elk bouwveld veranderen in een park of een school. De maquette rekent alles meteen mee.'], bron: 'Dit is het plan van december 2026.' }) },
+    { id: 'bouwen-hoger', h: 8, stel: { tab: 'bouwen', hoger: true }, kijk: [[1575, 1760, 0], -.86, 1.06, 1250], borden: /^$/, kaart: () => ({
+      kop: `Een laag hoger geeft ${nl(C.hoger.won - C.won)} woningen erbij, binnen de spelregels`, beeld: LAGEN, zet: true, tekst: [`Er komt een laag bij op elk blok waar dat volgens het plan mag. Dat scheelt ongeveer ${mln(C.hoger.saldo - C.saldo)}, maar het wordt ook drukker op de hefbrug.`], bron: 'Berekend in de maquette. Volgens het raadsvoorstel is er binnen de spelregels ruimte voor ongeveer 2.000 woningen.' }) },
+    { id: 'slot', h: 9, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Naar het plan met alle bronnen', () => location.hash = '#plan'], kaart: () => ({
+      kop: 'Wat wil je uitproberen?', knop: () => e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'),
+      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Deze maquette is gemaakt met AI, op openbare gegevens: 11.604 gebouwen, 9.043 woningen en het hele wegennet.'], bron: 'Alle bronnen en aannames staan bij het plan.' }) },
+  ];
+  const route = () => STAPPEN.filter(s => !s.nodig || C?.[s.nodig]);
+
+  // ---- de maquette klaarzetten
+  const schemer = u => { W.U.uLamp.value = u; if (u > 0 && u < 1) W.mengStijl('karton', 'avond', u); else app.zetStijl(u ? 'avond' : 'karton'); }; // van dag naar avond, met straatlantaarns
+  const planStand = () => ({ won: TOTAAL_PLAN, jaar: EIND, tab: 'verkeer', stijl: 'karton', over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: planning(P.kamers), a: { ...AANNAMES }, geld: { ...GELD }, vz: VZ(), gl: GL(), ontwerp: { o: [], k: null }, st: [] });
+  function stel({ tab = 'verkeer', over = 'geen', knip = false, jaar = EIND, lint = false, avond = 0, hoger: h = false, loop = 'school', maat: m = 'geen' } = {}) {
+    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
+  }
+  const staand = () => { const v = innerWidth / innerHeight; return v >= 1.3 ? 1 : Math.min(1.9, (1.3 / v) ** .55); }; // op een staand scherm gaat de camera van de film verder weg, anders valt de helft buiten beeld
+  const filmt = t => { const [x, y, z, az, pol, r] = CAMERA(t), s = staand(); return [[x - (s - 1) * 150 * Math.max(0, 1 - t / 8), y, z], az, pol, Math.exp(r) * s]; };
+  const vrijeMaat = () => { const w = innerWidth - maat.links, h = innerHeight; return maat.breed ? Math.max(1, 1.12 / (w / h)) : 1; }; // op een smaller scherm gaat de camera wat verder weg
+  function kijkNaar([p, az, pol, r], duur) { const v = [p, az, pol, r * vrijeMaat()]; W.vlieg(v, rust ? 0 : duur); W.schaduw(3); zweef = rust ? null : { v, t: 0 }; }
+
+  // ---- scherm: kolom, plint en balk
+  const meet = () => { const w = innerWidth, h = innerHeight; maat.breed = w > 860; maat.u = maat.breed ? Math.max(9, Math.min(w / 100, h / 56.25)) : tussen(9, w / 39, 13); lijf.style.setProperty('--u', maat.u + 'px'); const k = !zelf && typeof plek === 'number', p = !zelf && !k; maat.links = k && maat.breed ? kolom.offsetWidth : 0; maat.onder = k && !maat.breed ? kolom.offsetHeight : p ? plint.offsetHeight : 0; };
+  const knop = (t, f, k = '') => e('button', { type: 'button', class: k, onclick: q => { const b = q.currentTarget; f(); if (!b.matches(':focus-visible')) b.blur(); } }, t);
+  function toonBalk() {
+    const k = typeof plek === 'number', s = k ? route()[plek] : null, vol = document.fullscreenEnabled ? [knop(document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm', volledig)] : [];
+    balk.replaceChildren(...(plek === 'film' ? [knop(film?.pauze ? 'Verder' : 'Pauze', pauze), knop('Naar de route', () => naar(0))] : k ? [...(s.extra ? [knop(...s.extra)] : []), knop('Vorige', vorige), knop('Volgende', volgende), knop('Zelf kijken', zelfKijken)] : []), ...vol, knop('Stoppen', stop));
+  }
+  function toonKaart(s) {
+    const K = s.kaart(), B = K.beeld, vast = !!B?.maak, zelfde = vast && vorig?.id === B.id, el = zelfde ? vorig.el : vast ? B.maak() : B?.(); if (vast) B.zet(el, K.zet); vorig = vast ? { id: B.id, el } : null;
+    const L = route(), deel = HALTES.map((naam, h) => { const S = L.filter(q => q.h === h), i = S.indexOf(s); return e('button', { type: 'button', title: naam, 'aria-label': `Naar ${naam}`, class: h < s.h ? 'af' : h === s.h ? 'nu' : '', style: `--d:${h < s.h ? 1 : h > s.h ? 0 : (i + 1) / S.length}`, onclick: q => { q.currentTarget.blur(); naar(L.findIndex(q => q.h === h)); } }, e('i')); });
+    const kaart = e('div', { class: 'kaart' }, e('h2', {}, K.kop), ...(el ? [e('div', { class: zelfde ? 'beeld blijft' : 'beeld' }, el)] : []), e('div', { class: 'tekst' }, ...K.tekst.map(t => e('p', {}, t)), ...(K.knop ? [K.knop()] : [])), e('p', { class: 'bron' }, K.bron)); kolom.replaceChildren(kaart, e('div', { id: 'pr-gang', role: 'group', 'aria-label': 'Haltes' }, ...deel)); kolom.scrollTop = 0; $('pr-sleutel').hidden = !K.sleutel; if (K.sleutel) $('pr-sleutel').replaceChildren(...K.sleutel());
+  }
+  function kleed() { // wat er in beeld staat, hangt af van waar je bent
+    const k = typeof plek === 'number'; lijf.classList.toggle('pres', aan); lijf.classList.toggle('zelf', aan && zelf); huis.hidden = !aan || zelf; huis.dataset.waar = k ? 'route' : plek || ''; $('nav-presentatie').replaceChildren(...(zelf ? ['Verder', e('span', { class: 'lang' }, ' met de presentatie')] : ['Presentatie'])); W.oc.enabled = plek !== 'film' || zelf; app.lettermaat(); meet(); if (aan) toonBalk(); if (!aan || zelf) app.kader();
+  }
+  const hash = h => { try { history.replaceState(null, '', '#presentatie' + (h ? '-' + h : '')); } catch { /* in een ingesloten venster mag dit soms niet */ } };
+
+  // ---- start, film en route
+  function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles().then(() => { if (aan && plek === 'start') W.toonLinten(false); }); }
+  function start() {
+    film = null; plek = 'start'; vorig = null; stel(); kleed(); hash(''); const v = filmt(0); W.vlieg(v, 0); W.schaduw(4); zweef = rust ? null : { v, t: 0, klein: true };
+    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Van 1850 tot 2045'), e('p', {}, 'Een film van twee minuten en daarna een route langs tien haltes')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Naar de route', () => { groot(); naar(0); }, 'dun'), e('p', {}, 'Verder met de spatiebalk, de pijltjes of een klikker. Stoppen met Esc.'))); meet();
+  }
+  async function startFilm() {
+    const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; zelf = false; stel(); T.jaar = 2026; app.reken(true); film = { t: 0, pauze: false, k: 0 }; plek = 'film'; vorig = null; zweef = null; lichtDoel = 0; hash('film'); sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false;
+    plint.replaceChildren(e('p', { class: 'bijschrift', 'aria-live': 'polite' }), e('div', { class: 'jaar' }, e('b', {}, ''), e('span', {}, ''))); kleed(); filmstap(0);
+  }
+  function filmstap(dt) {
+    const f = film; if (!f.pauze) f.t = Math.min(DUUR, f.t + dt); const t = f.t, i = SCENE.findIndex(s => s > t), tc = rust ? i < 0 ? DUUR : (SCENE[i - 1] + SCENE[i]) / 2 : t, j = JAREN(tc)[0], J = Math.round(j);
+    if (j !== f.j) { f.j = j; app.zetJaar(j); W.schaduw(1); const n = j <= START ? 0 : Math.ceil((j - START) / 3); if (n !== f.n && f.n !== undefined && t > 60) app.reken(true); f.n = n; }
+    if (t >= SCHIP && !f.schip) { f.schip = true; T.snel = 16; sim.open(); } if (t > 69 && T.snel !== 10) T.snel = 10;
+    const u = rust ? +(tc > 92) : zacht(...AVOND, t); if (u !== licht) { licht = lichtDoel = u; schemer(u); }
+    const v = filmt(tc); if (t >= DUUR && !rust) { f.na = (f.na || 0) + (f.pauze ? 0 : dt); v[1] += .16 * Math.sin(f.na / 14); } W.vlieg(v, 0);
+    const [b, teller] = plint.lastChild.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? sim.rood || sim.wacht[0] + sim.wacht[1] > 3 ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : 'de rij is weg' : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
+    const q = tekst(C, nl).find(([a, z]) => t >= a && t < z), p = plint.firstChild, s = q ? q[2] : ''; if (p.dataset.t !== s) { p.dataset.t = s; if (s) p.replaceChildren(e('span', {}, s, ...(q[3] ? [e('small', {}, q[3])] : []))); p.classList.toggle('weg', !s); }
+  }
+  async function naar(i) {
+    const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; const L = route(), s = L[tussen(0, i, L.length - 1)], eerst = typeof plek !== 'number'; film = null; plek = L.indexOf(s); tellers = []; if (eerst) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; }
+    stel(s.stel); toonKaart(s); kleed(); kijkNaar(s.kijk, eerst ? 3 : 2.6); hash(s.id); if (s.stel?.doe) s.stel.doe();
+  }
+  const laatste = () => route().length - 1, volgende = () => plek === 'start' ? startFilm() : plek === 'film' ? naar(0) : plek < laatste() && naar(plek + 1), vorige = () => plek === 'film' ? start() : plek === 0 ? startFilm() : typeof plek === 'number' && naar(plek - 1);
+  const pauze = () => { if (!film) return; film.pauze = !film.pauze; toonBalk(); };
+  function zelfKijken() { if (typeof plek !== 'number') return; zelf = true; licht = lichtDoel; schemer(licht); app.zetTab(T.tab); zweef = null; $('pr-zwart').hidden = true; kleed(); }
+  function verder() { if (!zelf) return; zelf = false; app.herstel(planStand()); hoger = false; vorig = null; naar(plek); }
+  function stop() {
+    if (!aan) return; aan = zelf = false; film = null; beurt++; zweef = null; tellers = []; W.U.uLamp.value = 0; $('pr-zwart').hidden = true; const o = oud, cam = o.cam; oud = null; app.herstel(o); if (cam) { W.vlieg([cam[1], 0, 1, 100], 0); W.cam.position.fromArray(cam[0]); W.oc.target.fromArray(cam[1]); } plek = null; kleed(); wekker?.release?.().catch(() => {}); wekker = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (location.hash.startsWith('#presentatie')) { try { history.replaceState(null, '', '#maquette'); } catch { /* zie hash */ } } app.weergave();
+  }
+  function open(h) { if (aan && zelf) { zelf = false; app.herstel(planStand()); hoger = false; vorig = null; } if (!aan) begin(); waker(); const i = STAPPEN.findIndex(s => s.id === h); if (h === 'film') { plek = 'start'; kleed(); startFilm(); } else if (i >= 0) { kleed(); tellen.then(() => naar(Math.max(0, route().indexOf(STAPPEN[i])))); } else start(); }
+
+  // ---- volledig scherm, wakker blijven en de muis verbergen
+  const groot = () => { if (document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, volledig = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : groot();
+  const waker = async () => { try { wekker = await navigator.wakeLock?.request('screen'); } catch { /* geen toestemming of niet mogelijk */ } }; document.addEventListener('visibilitychange', () => { if (aan && !document.hidden) waker(); });
+  document.addEventListener('fullscreenchange', () => { if (aan && !zelf) toonBalk(); });
+  let stil = 0; const beweegt = () => { lijf.classList.remove('stil'); clearTimeout(stil); if (aan && !zelf) stil = setTimeout(() => { if (aan && !zelf && !balk.matches(':hover') && plek !== 'start') lijf.classList.add('stil'); }, 2600); }; addEventListener('pointermove', beweegt); addEventListener('pointerdown', beweegt);
+  $('doek').addEventListener('pointerdown', () => { zweef = null; }); addEventListener('resize', () => { if (aan) meet(); }); { const r = new ResizeObserver(() => { if (aan && !zelf) meet(); }); r.observe(kolom); r.observe(plint); } // ook als het lettertype later binnenkomt
+
+  // ---- toetsen: ook een klikker (PageDown, PageUp, F5, punt) werkt
+  const TOETS = { ArrowRight: volgende, ArrowDown: volgende, PageDown: volgende, Enter: volgende, ' ': () => film ? pauze() : volgende(), ArrowLeft: vorige, ArrowUp: vorige, PageUp: vorige, Home: () => naar(0), End: () => naar(laatste()), Escape: stop, F5: startFilm, b: () => zwart(), '.': () => zwart(), f: volledig }, zwart = () => { $('pr-zwart').hidden = !$('pr-zwart').hidden; };
+  addEventListener('keydown', q => {
+    if (!aan || q.ctrlKey || q.metaKey || q.altKey) return; const op = document.activeElement?.closest?.('#presentatie button')?.matches(':focus-visible'); if (zelf) { if (q.key === 'PageDown' || q.key === 'PageUp') { q.preventDefault(); q.stopImmediatePropagation(); verder(); } return; } if (op && (q.key === 'Enter' || q.key === ' ')) return;
+    const f = TOETS[q.key.length === 1 ? q.key.toLowerCase() : q.key]; if (!f) return; q.preventDefault(); q.stopImmediatePropagation(); if (!$('pr-zwart').hidden && f !== zwart && f !== stop && !/^[b.]$/i.test(q.key)) return zwart(); f();
+  }, true);
+
+  // ---- elk beeld
+  W.lus.push(dt => {
+    if (!aan) return;
+    if (film) filmstap(dt); else if (!zelf) {
+      if (licht !== lichtDoel) { licht = rust ? lichtDoel : lichtDoel > licht ? Math.min(lichtDoel, licht + dt / 1.6) : Math.max(lichtDoel, licht - dt / 1.6); schemer(zacht(0, 1, licht)); }
+      if (zweef && !W.vliegt) { zweef.t += dt; const [p, az, pol, r] = zweef.v, A = zweef.klein ? .05 : .09; W.vlieg([p, az + A * Math.sin(zweef.t / 9), pol, r], 0); }
+    }
+    for (const q of tellers) { q.t += dt; const u = tussen(0, q.t / q.duur, 1), s = q.f(q.van + (q.tot - q.van) * (1 - (1 - u) ** 3)); if (q.el.textContent !== s) q.el.textContent = s; } tellers = tellers.filter(q => q.t < q.duur);
+    if (!zelf) { const x = -maat.links / 2, y = maat.onder / 2, k = W.kader, s = rust ? 1 : Math.min(1, dt * 3.2); k.x = Math.abs(x - k.x) < .5 ? x : k.x + (x - k.x) * s; k.y = Math.abs(y - k.y) < .5 ? y : k.y + (y - k.y) * s; }
+  });
+  $('nav-presentatie').addEventListener('click', q => { if (zelf) { q.preventDefault(); verder(); } });
+
+  return { open, stop, maat, naar, startFilm, zelfKijken, verder, get aan() { return aan; }, get toont() { return aan && !zelf; }, get zelf() { return zelf; }, get plek() { return plek; }, get oud() { return oud; }, get film() { return film; }, get C() { return C; }, get kaal() { return aan && !zelf && typeof plek === 'number' && !!route()[plek].kaal; }, get route() { return route(); }, klaar: () => tellen, filmNaar: t => { film.t = t; filmstap(0); }, bord: L => { if (typeof plek !== 'number') return false; const s = route()[plek]; return s.borden.test(L.e.textContent); } };
+}

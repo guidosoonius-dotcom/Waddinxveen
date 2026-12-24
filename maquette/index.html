@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Maquette Waddinxveen</title>
-<meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de Noordkade van 0 tot 2.150 woningen volgens het stedenbouwkundig plan van december 2026, laat een schip door de hefbrug en ziet de wachtrij groeien, zet een knip in de Noordkade en vergelijkt een brug en drie tunnels op kosten en effect. Je verandert elk bouwveld zelf: hoger, lager, een park of sociale huur. De maquette rekent grondprijs, bouwkosten, opbrengst, saldo en de spelregels mee en zet varianten naast elkaar. Per deelgebied zie je wanneer scholen, huisartsen en groen er moeten zijn en hoe ver het lopen is. Een geluidskaart laat per huis zien hoeveel verkeersgeluid erbij komt, wat een knip, een tunnel, 30 km/u of stil asfalt scheelt en hoe dat klinkt. Ook de lucht langs de straat rekent mee. De verkeerscijfers staan naast die van Goudappel en de provincie. Ook het bouwplan voor de volledige maquette staat erin. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel, mock-up.">
+<meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de nieuwe wijk Noordkade, laat een schip door de hefbrug en vergelijkt een knip, een brug en drie tunnels. Je ziet meteen wat dat doet met verkeer, wachtrij, geluid, scholen, zorg, geld en spelregels. Een presentatie voor het grote scherm toont een film van 1850 tot 2045 en een route langs tien haltes. Op de pagina Plan staat bij elk cijfer de bron. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="preload" href="lib/overpass/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stijl.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
+<link rel="modulepreload" href="lib/three/three.module.min.js"><link rel="modulepreload" href="lib/three/three.core.min.js">
 </head>
 <body>
 <header>
   <h1>Maquette Waddinxveen</h1>
-  <nav aria-label="Weergave"><a href="#maquette" id="nav-maquette">Maquette</a><a href="#plan" id="nav-plan">Plan</a></nav>
+  <nav aria-label="Weergave"><a href="#maquette" id="nav-maquette">Maquette</a><a href="#presentatie" id="nav-presentatie">Presentatie</a><a href="#plan" id="nav-plan">Plan</a></nav>
 </header>
 
 <main id="maquette">
@@ -29,6 +29,13 @@
     <div id="tip" hidden></div>
     <div id="greep" hidden><button type="button" id="g-lager" aria-label="Dit blok een laag lager">−</button><button type="button" id="g-trek" aria-label="Hoogte van dit blok. Sleep omhoog of omlaag, of gebruik de pijltjes."></button><button type="button" id="g-hoger" aria-label="Dit blok een laag hoger">+</button></div>
     <div id="melding" role="status" hidden></div>
+    <div id="presentatie" hidden>
+      <section id="pr-kolom" aria-label="Uitleg bij deze halte" aria-live="polite"></section>
+      <section id="pr-plint" aria-label="Film"></section>
+      <p id="pr-sleutel" hidden></p>
+      <div id="pr-balk" role="group" aria-label="Bediening van de presentatie"></div>
+      <div id="pr-zwart" hidden></div>
+    </div>
     <div id="onder">
       <div class="rij" id="standen" role="group" aria-label="Kijkpunt"></div>
       <div id="tijd"><button id="speel" type="button" aria-label="Speel de groei van Waddinxveen af"></button><label for="jaar"><b id="jaarnu">2045</b><span id="jaaruitleg"></span></label><input id="jaar" type="range" min="0" max="1000" value="1000" step="1"></div>
@@ -180,7 +187,7 @@
   <div>
     <h2>Bouw Waddinxveen en zie meteen wat het doet</h2>
     <p>De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, het geluid, de voorzieningen, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.</p>
-    <p><a class="knop" href="#maquette">Open de maquette</a> <a class="knop dun" href="#fasen">Naar de volgende stappen</a></p>
+    <p><a class="knop" href="#maquette">Open de maquette</a> <a class="knop dun" href="#presentatie">Start de presentatie</a> <a class="knop dun" href="#fasen">Naar de volgende stappen</a></p>
   </div>
   <img src="beeld/wijk.jpg" width="1800" height="1150" alt="Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt">
 </section>
@@ -328,7 +335,7 @@
       <tr><td>Een knip en 30&nbsp;km/u</td><td data-k="Merkbaar harder">0</td><td data-k="Merkbaar stiller">1.280</td><td data-k="Boven 60 dB">440</td><td>Nergens merkbaar harder</td></tr>
     </tbody>
   </table></div>
-  <p class="klein" style="margin:14px 0 28px">In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.675 woningen. Merkbaar is 1,5&nbsp;dB of meer. Boven 60&nbsp;dB vraagt het Actieplan geluid van de gemeente extra aandacht. Zonder de wijk zijn dat 630 woningen. Op de Willem de Zwijgerlaan rekent de maquette met meer verkeer dan Goudappel. Met het cijfer van Goudappel zijn het 50 woningen in plaats van 100, en met een knip 200 in plaats van 210.</p>
+  <p class="klein" style="margin:14px 0 28px">In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 van de 9.043 woningen. Van de andere staat het gebouw niet in de 3D-gegevens. Merkbaar is 1,5&nbsp;dB of meer. Boven 60&nbsp;dB vraagt het Actieplan geluid van de gemeente extra aandacht. Zonder de wijk zijn dat 630 woningen. Op de Willem de Zwijgerlaan rekent de maquette met meer verkeer dan Goudappel. Met het cijfer van Goudappel zijn het 50 woningen in plaats van 100, en met een knip 200 in plaats van 210.</p>
   <div class="beelden los">
     <figure><img src="beeld/geluid-knip.jpg" width="1400" height="894" loading="lazy" alt="Waddinxveen van bovenaf, met rode huizen langs de Willem de Zwijgerlaan en de Juliana van Stolberglaan en turquoise huizen langs de Oranjelaan en de Noordkade"><figcaption>Met een knip verschuift het geluid. Rood wordt harder, turquoise wordt stiller.</figcaption></figure>
     <figure><img src="beeld/geluid-30.jpg" width="1400" height="894" loading="lazy" alt="Dezelfde kaart met turquoise huizen langs alle hoofdwegen en alleen de Oranjelaan in rood"><figcaption>Zonder knip, maar met 30&nbsp;km/u waar je nu 50 mag. Alleen bij de Oranjelaan wordt het nog merkbaar harder.</figcaption></figure>
@@ -348,22 +355,31 @@
   <figure><img src="beeld/kleur.jpg" width="1600" height="1022" loading="lazy" alt="Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden"><figcaption>Dezelfde stad in de stijl Kleur, rechtstreeks uit de maquette.</figcaption></figure>
 </div>
 
-<section class="band" id="fasen">
-  <h2>De volgende stap: een film en een vaste route voor het grote scherm</h2>
+<section class="band" id="tonen">
+  <h2>Voor het grote scherm is er een film en een route langs tien haltes</h2>
+  <div class="kol">
+    <div><h3>De film</h3><p>In twee minuten zie je Waddinxveen groeien van 1850 tot nu, en daarna de Noordkade tot 2045. Elk gebouw verschijnt in zijn eigen bouwjaar.</p></div>
+    <div><h3>De route</h3><p>Je loopt langs de wijk, de drukte op de hefbrug, een brugopening, een knip, een brug of tunnel, de scholen, het geluid, het geld en zelf bouwen. Onder elk cijfer staat waar het vandaan komt.</p></div>
+    <div><h3>De bediening</h3><p>Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette, daarna ga je verder waar je was.</p></div>
+  </div>
+  <p style="margin-top:22px"><a class="knop" href="#presentatie">Start de presentatie</a></p>
+</section>
+
+<section class="band wit" id="fasen">
+  <h2>Nog twee stappen: heel Waddinxveen en geld door de jaren</h2>
   <ol class="fasen">
-    <li><b>1. Klaar voor het grote scherm</b><span>Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst.</span><em>Nodig: niets.</em></li>
-    <li><b>2. Verkeer voor heel Waddinxveen</b><span>Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn.</span><em>Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.</em></li>
-    <li><b>3. Geld door de jaren</b><span>Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting?</span><em>Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.</em></li>
+    <li><b>1. Verkeer voor heel Waddinxveen</b><span>Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn.</span><em>Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.</em></li>
+    <li><b>2. Geld door de jaren</b><span>Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting?</span><em>Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.</em></li>
   </ol>
 </section>
 
-<section class="band wit" id="keuzes">
+<section class="band" id="keuzes">
   <h2>Dit zijn de keuzes die je hebt gemaakt</h2>
   <div class="kol">
     <div><h3>Cijfers en aannames voorop</h3><p>Vergelijken is belangrijker dan spelen, en bij elk getal staat de herkomst. De toon blijft neutraal, zonder oordeel over het plan.</p></div>
     <div><h3>Alle tunnels naast elkaar</h3><p>De brug, de korte tunnel, de tunnel van de provincie en een tunnel op de plek van de hefbrug. Elke variant kun je ook met een knip bekijken.</p></div>
     <div><h3>Karton als basis</h3><p>De bestaande stad is wit, wat nieuw is krijgt hout, wat drukker wordt kleurt rood en wat rustiger wordt turquoise. Avond en Kleur blijven beschikbaar.</p></div>
-    <div><h3>Laptop met groot scherm</h3><p>Je bedient de maquette met de muis, terwijl de zaal meekijkt.</p></div>
+    <div><h3>Laptop met groot scherm</h3><p>Je bedient de maquette met de muis, terwijl de zaal meekijkt. De presentatie gaat met toetsen of een klikker.</p></div>
     <div><h3>Bouwen met regels en budget</h3><p>Met grondprijs, bouwkosten, opbrengst en verplichte sociale huur. Dat zit er nu in, per bouwveld.</p></div>
     <div><h3>Alleen openbare bronnen</h3><p>Ook de vier raadsstukken van december 2026 zijn openbaar.</p></div>
   </div>
@@ -405,7 +421,7 @@
       <tr><td>Grenzen voor geluid</td><td>Nieuwe woningen: 53 dB langs straten van de gemeente en 50 dB langs de N207, met een uiterste grens van 70 en 60. Bestaande woningen: merkbaar vanaf 1,5 dB, extra aandacht vanaf 60 dB.</td><td><span class="bron">Bron</span>: Besluit kwaliteit leefomgeving en Actieplan geluid 2024-2029. De wet vergelijkt met een vast jaar, uiterlijk 2026. De maquette vergelijkt met hetzelfde jaar zonder de wijk</td></tr>
       <tr><td>30 km/u en stil asfalt</td><td>Op alle straten van de gemeente waar je nu 50 mag. 30 km/u scheelt ongeveer 4 dB, stil asfalt bijna 3 dB zolang het nieuw is.</td><td><span class="bron">Bron</span>: dezelfde rekenregels, en CROW voor stil asfalt. <span class="aanname">Aanname</span>: men rijdt dan gemiddeld 35 km/u, stil asfalt helpt niet bij vrachtwagens, en niemand kiest een andere weg</td></tr>
       <tr><td>Lucht</td><td>Stikstofdioxide van het verkeer in de straat zelf, bij de dichtste huizen</td><td><span class="bron">Bron</span>: standaardrekenmethode 1 voor stadswegen, uitstoot per kilometer van TNO, en het luchtonderzoek van de provincie voor wat er van verder weg komt. <span class="aanname">Aanname</span>: wind, ozon en hoe open de straat is</td></tr>
-      <tr><td>Gebouwen en bouwjaren</td><td>11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen</td><td><span class="bron">Bron</span>: BAG en 3D Basisvoorziening (PDOK)</td></tr>
+      <tr><td>Gebouwen en bouwjaren</td><td>11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen. De film laat alleen zien wat er nu nog staat, met het water en de straten van nu.</td><td><span class="bron">Bron</span>: BAG en 3D Basisvoorziening (PDOK)</td></tr>
       <tr><td>Wegen, water, groen</td><td>Echte vlakken in de uitsnede en een echt wegennet voor de hele gemeente. De snelheid per weg is geschat.</td><td><span class="bron">Bron</span>: BGT en NWB (PDOK)</td></tr>
       <tr><td>Hefbrug</td><td>45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie.</td><td><span class="bron">Bron</span>: maten van Wikipedia</td></tr>
     </tbody>

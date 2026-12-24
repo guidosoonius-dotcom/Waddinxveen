@@ -3,6 +3,7 @@ import { laad, maakWereld } from './wereld.js';
 import { maakBouwen } from './bouwen.js';
 import { maakVoorzieningen, VZ } from './voorzieningen.js';
 import { maakGeluid, GL } from './geluid.js';
+import { maakPresentatie } from './presentatie.js';
 import { GELD } from './budget.js';
 import { START, EIND, planning } from './planning.js';
 import { NORM, KIND_START } from './behoefte.js';
@@ -29,7 +30,7 @@ const STUK = {
 
 // ---- toestand
 const T = { won: TOTAAL_PLAN, jaar: 2045, tab: 'verkeer', stijl: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'avond' : 'karton', a: { ...AANNAMES }, geld: { ...GELD }, kies: null, stukken: [], over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: null, vz: VZ(), gl: GL() }; // jaren: per deelgebied [begin bouw, klaar]
-let W, D, bouw, voorz, geluid, net, sim, hand = null, hoek = 0, live = [], begonnen = false, extraBrug = 0, basis = BRUG_NU;
+let W, D, bouw, voorz, geluid, pres = null, net, sim, hand = null, hoek = 0, live = [], begonnen = false, extraBrug = 0, basis = BRUG_NU;
 const naarJaar = v => v <= 640 ? 1850 + Math.pow(v / 640, .8) * 176 : 2026 + (v - 640) / 360 * (EIND - 2026), vanJaar = j => j <= 2026 ? Math.pow((j - 1850) / 176, 1.25) * 640 : 640 + (j - 2026) / (EIND - 2026) * 360;
 const deelNu = () => bouw.deel(T.jaar), opKaart = () => voorz.beeld(deelNu()), wonNu = () => bouw.woningen(T.jaar); // hoe ver elk deelgebied is, en hoeveel woningen dat zijn
 
@@ -71,14 +72,18 @@ const OVERTEKST = {
   bos: () => 'Raming van de provincie: 580 tot 1.083 miljoen. Samen met een vrachtverbod gaat er 5% van deze hefbrug af (in 2040 van 15.900 naar 15.100 per dag) en ruim een kwart van die in Boskoop.',
 };
 const zetOverKnop = k => { for (const b of $('over').children) b.setAttribute('aria-pressed', b.dataset.k === k); };
-function zetOver(k, vlieg) { T.over = k; W.brug2.visible = k === 'brug'; W.tunnel.visible = k === 'tunnel'; W.tunnelHef.visible = k === 'hefbrug'; reken(); W.schaduw(3); if (vlieg && k !== 'geen') W.vlieg(k === 'bos' ? 'overzicht' : k === 'hefbrug' ? 'hefbrug' : 'noordkade', rust ? 0 : 1.6); bewaar(); }
-function zetVariant(k, knip) { T.knip = W.paaltjes.visible = knip; zetOver(k); }
-function zetKnip(aan, vlieg) { T.knip = aan; W.paaltjes.visible = aan; reken(); W.schaduw(3); if (vlieg && aan) W.vlieg('knip', rust ? 0 : 1.6); bewaar(); }
+const toonOver = () => { W.brug2.visible = T.over === 'brug'; W.tunnel.visible = T.over === 'tunnel'; W.tunnelHef.visible = T.over === 'hefbrug'; W.paaltjes.visible = T.knip; };
+function zetOver(k, vlieg) { T.over = k; toonOver(); reken(); W.schaduw(3); if (vlieg && k !== 'geen') W.vlieg(k === 'bos' ? 'overzicht' : k === 'hefbrug' ? 'hefbrug' : 'noordkade', rust ? 0 : 1.6); bewaar(); }
+function zetVariant(k, knip) { T.knip = knip; zetOver(k); }
+// een paar keuzes tegelijk, en dan één keer rekenen. De wijk groeit of krimpt vloeiend mee
+function zetAlles(q) { stopFilm(); Object.assign(T, q); toonOver(); toonTab(T.tab); zetJaar(T.jaar, 'glijd'); reken(); W.schaduw(3); }
+function zetKnip(aan, vlieg) { T.knip = aan; toonOver(); reken(); W.schaduw(3); if (vlieg && aan) W.vlieg('knip', rust ? 0 : 1.6); bewaar(); }
 // alleen in de situatie die Goudappel doorrekende: 2040, rond 1.500 woningen, geen extra verbinding en geen eigen stukken
 const alsGoudappel = () => T.over === 'geen' && T.groei === 'gelijk' && T.jaar >= 2040 && Math.abs(uitk.w - 1500) < 60 && !T.stukken.length && !bouw.O.gewijzigd;
+const straat = n => { const g = GETELD[n]; return (g.nu + (T.jaar >= 2030 ? g.randweg || 0 : 0)) * uitk.g + straal(uitk.F, g.id); }; // auto's per dag in deze straat, met jouw keuzes
 function straten() {
   const u = uitk, naast = alsGoudappel(), L = STRATEN.map(n => { const g = GETELD[n]; let d = 0; if (g) d = straal(u.F, g.id); else u.F.forEach((f, i) => { if (net.v[i].n === n && Math.abs(f) > Math.abs(d)) d = f; }); return { n, g, d }; }).sort((a, b) => !!b.g - !!a.g || Math.abs(b.d) - Math.abs(a.d));
-  $('straten').replaceChildren(...L.map(({ n, g, d }) => maak('div', {}, maak('dt', {}, n === 'Wadde' ? 'De Wadde' : n), maak('dd', {}, g ? `${nl(g.nu)} → ${klein((g.nu + (T.jaar >= 2030 ? g.randweg || 0 : 0)) * u.g + d)}` : Math.abs(d) < 25 ? 'vrijwel gelijk' : erbij(d), ...(g && naast ? [maak('small', {}, `Goudappel: ${klein(g.goudappel[+T.knip])}`)] : [])))));
+  $('straten').replaceChildren(...L.map(({ n, g, d }) => maak('div', {}, maak('dt', {}, n === 'Wadde' ? 'De Wadde' : n), maak('dd', {}, g ? `${nl(g.nu)} → ${klein(straat(n))}` : Math.abs(d) < 25 ? 'vrijwel gelijk' : erbij(d), ...(g && naast ? [maak('small', {}, `Goudappel: ${klein(g.goudappel[+T.knip])}`)] : [])))));
 }
 function toon() {
   const u = uitk, B = u.straks, N = u.nu, tot = basis + extraBrug, ov = OEVERS[T.over], S = ov.ruw ? 500 : 50, om = ov.ruw ? 'zo’n ' : '', stil = Math.abs(extraBrug) < Math.max(60, S / 2); $('wonuit').textContent = nl(T.won); if (T.jaar >= EIND) $('jaaruitleg').textContent = nl(T.won) + ' woningen';
@@ -120,26 +125,44 @@ function lijst() { $('lijst').replaceChildren(...T.stukken.slice().reverse().map
 let mt; const meld = (t, ms = 6500) => { $('melding').textContent = t; $('melding').hidden = false; clearTimeout(mt); mt = setTimeout(() => $('melding').hidden = true, ms); };
 const LAB = []; const label = (t, x, y, z, k = '', van = 0) => { const e = maak('span', k ? { class: k } : {}, t); $('labels').append(e); const L = { e, x, y, z, van, rang: k === 'route' ? -1 : k ? 1 : van ? 0 : 2 }; LAB.push(L); LAB.sort((a, b) => a.rang - b.rang); return L; };
 const lb = {}; function labels() { // het grootste getal per straat, op de plek waar het rijdt
-  const zet = (k, kort, naam, tekst) => { let m = 0, p = null; uitk.F.forEach((f, i) => { const e = net.v[i]; if (e.n === naam && e.p && Math.abs(f) > Math.abs(m)) { const h = (e.p.length >> 2) * 2, x = e.p[h], y = e.p[h + 1]; if (x > 60 && y > 60 && x < 2440 && y < 2540) { m = f; p = [x, y]; } } }); const L = lb[k] ??= label('', 0, 0, 6, 'extra'); L.aan = Math.abs(m) > 90; if (p) { [L.x, L.y] = p; L.e.textContent = tekst ? tekst() : `${kort} ${erbij(m)}`; L.e.className = m < 0 ? 'extra min' : 'extra'; } L.b = 0; };
+  const zet = (k, kort, naam, tekst) => { let m = 0, p = null; uitk.F.forEach((f, i) => { const e = net.v[i]; if (e.n === naam && e.p && Math.abs(f) > Math.abs(m)) { const h = (e.p.length >> 2) * 2, x = e.p[h], y = e.p[h + 1]; if (x > 60 && y > 60 && x < 2440 && y < 2540) { m = f; p = [x, y]; } } }); const L = lb[k] ??= label('', 0, 0, 6, 'extra'); L.aan = Math.abs(m) > 90; if (p) { [L.x, L.y] = p; L.e.textContent = tekst ? tekst() : pres?.kaal ? kort : `${kort} ${erbij(m)}`; L.e.className = m < 0 ? 'extra min' : 'extra'; } L.b = 0; };
   zet('ok', 'Oranjelaan', 'Oranjelaan'); zet('wz', 'W. de Zwijgerlaan', 'Willem de Zwijgerlaan'); zet('js', 'J. van Stolberglaan', 'Juliana van Stolberglaan'); zet('kw', 'Kanaalstraat', 'Kanaalstraat'); zet('n2', 'N207', 'Henegouwerweg'); zet('b2', '', 'Nieuwe verbinding', () => `${T.over === 'tunnel' ? 'Tunnel' : 'Nieuwe brug'}: ± ${nl(rond(uitk.nieuw, 500))} per dag`); (lb.bos ??= label('Tunnel Gouwebos: 300 m verderop', 1400, 2570, 10, 'extra')).aan = T.over === 'bos'; (lb.knip ??= label('Knip', 1528, 1190, 18, 'zwart')).aan = T.knip; hefLabel.e.textContent = T.jaar < 2026 || T.tab === 'voorzieningen' || T.tab === 'geluid' ? 'Hefbrug' : `${T.over === 'hefbrug' ? 'Tunnel' : 'Hefbrug'}: ${OEVERS[T.over].ruw ? '± ' : ''}${nl(rond(basis + extraBrug, OEVERS[T.over].ruw ? 500 : 50))} per dag`; hefLabel.b = 0; }
 let hefLabel, vrijOnder = 90;
-function plaatsLabels() { const w = $('toneel').clientWidth, h = $('toneel').clientHeight, stil = !LINT.includes(T.tab), lg = $({ geld: 'legenda-geld', voorzieningen: 'legenda-loop', geluid: 'legenda-geluid' }[T.tab] || 'legenda'), vol = lg.offsetWidth ? [0, lg.offsetHeight - 28].map(d => [lg.offsetLeft + lg.offsetWidth / 2, lg.offsetTop + d, lg.offsetWidth]) : [], pan = innerWidth > 860 ? $('paneel').offsetWidth + 14 : 0; for (const L of LAB) { const p = W.scherm(L.x, L.y, L.z), b = L.b ||= L.e.offsetWidth, x = p.x - (L.e.offsetWidth || b) / 2, y = p.y - 48, ok = L.aan !== false && !(stil && L.e.className.startsWith('extra')) && !L.of?.ok && T.jaar >= L.van && !$('jaargroot').offsetParent && p.voor && x > 4 && y > 4 && x + b < w - pan - 4 && y < h - vrijOnder && !vol.some(q => Math.abs(q[0] - p.x) < (q[2] + b) / 2 + 4 && Math.abs(q[1] - y) < 30); L.ok = ok; L.e.style.display = ok ? '' : 'none'; if (ok) { vol.push([p.x, y, b]); L.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } }
+// in de presentatie zijn de bordjes groter en kiest elke halte welke er staan. De maten horen bij die in stijl.css
+const maatVan = e => e.getBoundingClientRect(); // de echte maat op het scherm, ook als het paneel vergroot is (presentatie, zelf kijken)
+function plaatsLabels() { const w = $('toneel').clientWidth, h = $('toneel').clientHeight, pr = pres?.toont ? pres.maat : null, op = pr ? pr.u * 4.3 : 48, ruim = pr ? pr.u * 3.1 : 30, rand = pr ? pr.links : 0, bodem = pr ? pr.onder + pr.u * 3.4 : vrijOnder, stil = !LINT.includes(T.tab), lg = $(pr ? 'pr-sleutel' : { geld: 'legenda-geld', voorzieningen: 'legenda-loop', geluid: 'legenda-geluid' }[T.tab] || 'legenda'), lr = maatVan(lg), tr = maatVan($('toneel')), vol = lr.width ? [0, lr.height - 28].map(d => [lr.left - tr.left + lr.width / 2, lr.top - tr.top + d, lr.width]) : [], pan = !pr && innerWidth > 860 ? maatVan($('paneel')).width + 14 : 0; for (const L of LAB) {
+    const p = W.scherm(L.x, L.y, L.z), b = L.b ||= (L.e.style.display = '', L.e.offsetWidth), y = p.y - op, mag = L.aan !== false && (!pr || pres.bord(L)) && !(stil && L.e.className.startsWith('extra')) && !L.of?.ok && T.jaar >= L.van && !$('jaargroot').offsetParent && p.voor && y > 4 && y < h - bodem;
+    // een bordje staat midden op zijn paaltje. In de presentatie mag het ook naar rechts of links, zodat het geen ander bordje of paaltje afdekt
+    const midden = s => p.x + s * Math.max(0, b / 2 - op * .32), past = s => { const m = midden(s), x = m - b / 2; return x > rand + 4 && x + b < w - pan - 4 && !vol.some(q => Math.abs(q[0] - m) < (q[2] + b) / 2 + 4 && Math.abs(q[1] - y) < ruim || pr && (Math.abs(q[3] - m) < b / 2 + 5 && y > q[1] - 2 && y < q[1] + op - 2 || Math.abs(q[0] - p.x) < q[2] / 2 + 5 && q[1] > y - 2 && q[1] < y + op - 2)); };
+    const s = mag ? (pr ? [L.s ?? L.kant ?? 0, L.kant ?? 0, 0, 1, -1] : [0]).find(past) : undefined; L.ok = s !== undefined; L.e.style.display = L.ok ? '' : 'none';
+    L.s = s; if (L.ok) { const m = midden(s), paal = `${(50 - 100 * (m - p.x) / b).toFixed(1)}%`; vol.push([m, y, b, p.x]); if (L.paal !== paal) L.e.style.setProperty('--paal', L.paal = paal); L.e.style.transform = `translate(${(m - b / 2).toFixed(1)}px,${y.toFixed(1)}px)`; }
+  } }
 const TABS = ['verkeer', 'voorzieningen', 'geluid', 'geld', 'bouwen'], LINT = ['verkeer', 'bouwen'], /* tabs waar de linten met extra verkeer te zien zijn */ kiesTab = t => { zetTab(t); if (t === 'geld' || t === 'bouwen') { stopFilm(); bouw.dichtbij(); } if (t === 'geluid') { stopFilm(); if (T.jaar < 2026) { zetJaar(EIND); reken(); } geluid.dichtbij(); } };
-function zetTab(t) { T.tab = t; for (const k of TABS) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); } if (W) { doelF = t === 'voorzieningen' ? 1 : 0; W.toonLinten(LINT.includes(t)); $('legenda').hidden = !LINT.includes(t); $('legenda-geld').hidden = t !== 'geld'; $('legenda-loop').hidden = true; if (t !== 'bouwen' && hand) neem(hand); if (t === 'verkeer') grafiek(); if (uitk) { labels(); voorz.toon(); geluid.toon(); bouw.toon(); } } bewaar(); }
+function toonTab(t) { T.tab = t; for (const k of TABS) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); } if (W) { doelF = t === 'voorzieningen' ? 1 : 0; W.toonLinten(LINT.includes(t)); $('legenda').hidden = !LINT.includes(t); $('legenda-geld').hidden = t !== 'geld'; $('legenda-loop').hidden = true; if (t !== 'bouwen' && hand) neem(hand); } }
+function zetTab(t) { toonTab(t); if (W && t === 'verkeer') grafiek(); if (W && uitk) { labels(); voorz.toon(); geluid.toon(); bouw.toon(); } bewaar(); }
 let doelF = 0, pGroei = () => {}, pKnip = () => {};
 const knoppen = (id, L, zet) => { const e = $(id); e.replaceChildren(...L.map(([k, n]) => maak('button', { type: 'button', 'data-k': k, onclick: () => zet(k) }, n))); return k => { for (const b of e.children) b.setAttribute('aria-pressed', b.dataset.k === String(k)); }; };
 const vulspoor = e => e.style.setProperty('--p', (e.value - e.min) / (e.max - e.min) * 100 + '%');
 
 // ---- tijd
 const ICO = { speel: '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="currentColor"/></svg>', stop: '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="currentColor"/></svg>' };
-let film = null; function zetJaar(j, van) { T.jaar = j; const w = wonNu(); W.zetJaar(Math.min(j, 2028)); W.zetDeel(opKaart()); $('jaarnu').textContent = Math.round(j); $('jaaruitleg').textContent = j < 2026.5 ? 'echte bouwjaren' : w < 1 ? 'vooruitblik' : `${nl(j >= EIND ? w : rond(w, 10))} woningen`; if (van !== 'balk') $('jaar').value = vanJaar(j); vulspoor($('jaar')); }
+let film = null; function zetJaar(j, van) { T.jaar = j; const w = wonNu(); W.zetJaar(Math.min(j, 2028)); if (van !== 'glijd') W.zetDeel(opKaart()); $('jaarnu').textContent = Math.round(j); $('jaaruitleg').textContent = j < 2026.5 ? 'echte bouwjaren' : w < 1 ? 'vooruitblik' : `${nl(j >= EIND ? w : rond(w, 10))} woningen`; if (van !== 'balk') $('jaar').value = vanJaar(j); vulspoor($('jaar')); }
 // de schuif past zich aan je ontwerp aan. Na elke ingreep staat hij op het nieuwe aantal, met de tijdlijn op het eind
 const zetSchuif = () => { const e = $('won'), m = Math.max(2150, Math.ceil(Math.max(bouw.N, T.won) / 50) * 50); e.max = m; e.value = T.won; vulspoor(e); $('maatplan').style.left = TOTAAL_PLAN / m * 100 + '%'; $('maatmax').textContent = nl(m); }, opnieuw = won => { stopFilm(); T.won = won; zetSchuif(); if (T.jaar < EIND) zetJaar(EIND); reken(true); bewaar(); };
 function speelFilm(van, tot, sec, klaar) { film = { t: 0, van: vanJaar(van), tot: vanJaar(tot), sec, klaar }; $('speel').innerHTML = ICO.stop; $('speel').setAttribute('aria-label', 'Pauzeer'); }
 function stopFilm(af) { if (!film) return; const k = film.klaar; film = null; $('speel').innerHTML = ICO.speel; $('speel').setAttribute('aria-label', 'Speel de groei van Waddinxveen af'); $('jaargroot').hidden = true; W.schaduw(3); reken(); if (af || k) k?.(); }
 
 // ---- bewaren bij verversen van de pagina
-const bewaar = () => window.claude?.hot?.snapshot?.(toestand); const toestand = () => ({ won: T.won, jaar: T.jaar, tab: T.tab, stijl: T.stijl, a: T.a, over: T.over, knip: T.knip, groei: T.groei, snel: T.snel, geld: T.geld, jaren: T.jaren, vz: T.vz, gl: T.gl, ontwerp: bouw?.uit(), st: T.stukken.map(({ t, x, y, h }) => [t, x, y, h]), cam: W && [W.cam.position.toArray(), W.oc.target.toArray()], gezien: begonnen });
+const bewaar = () => window.claude?.hot?.snapshot?.(toestand); const toestand = () => pres?.oud || ({ won: T.won, jaar: T.jaar, tab: T.tab, stijl: T.stijl, a: T.a, over: T.over, knip: T.knip, groei: T.groei, snel: T.snel, geld: T.geld, jaren: T.jaren, vz: T.vz, gl: T.gl, ontwerp: bouw?.uit(), st: T.stukken.map(({ t, x, y, h }) => [t, x, y, h]), cam: W && [W.cam.position.toArray(), W.oc.target.toArray()], gezien: begonnen });
+
+// een hele toestand terugzetten zonder de pagina te verversen, voor en na de presentatie
+let vulSch = () => {}, pSnel = () => {}, zetStijl = () => {};
+function herstel(o) {
+  stopFilm(); if (hand) neem(hand); while (T.stukken.length) W.stukken.remove(T.stukken.pop().o); W.bereik.visible = false;
+  for (const k of ['won', 'jaar', 'stijl', 'over', 'knip', 'groei', 'snel', 'jaren']) T[k] = o[k]; Object.assign(T.vz, o.vz); Object.assign(T.gl, o.gl); Object.assign(T.a, o.a); Object.assign(T.geld, o.geld); T.kies = null; bouw.terug(o.ontwerp); for (const [t, x, y, h] of o.st) plaats(t, x, y, h, true);
+  vulSch(); bouw.vulSch(); pSnel(T.snel); zetStijl(T.stijl); zetAlles({ tab: o.tab }); zetSchuif(); bewaar();
+}
+const lettermaat = () => { for (const L of LAB) L.b = L.hoog = 0; }, zetKader = () => { if (!W || pres?.toont) return; const breed = innerWidth > 860; W.kader.x = breed ? Math.round((maatVan($('paneel')).width + 14) / 2) : 0; W.kader.y = breed ? 34 : 20; vrijOnder = maatVan($('onder')).height + 46; if (uitk) grafiek(); };
 
 async function begin(oud) {
   if (oud && typeof oud === 'object') { for (const k of ['won', 'jaar', 'tab', 'stijl', 'over', 'knip', 'groei', 'snel', 'jaren']) if (oud[k] != null) T[k] = oud[k]; Object.assign(T.vz, oud.vz); Object.assign(T.gl, oud.gl); Object.assign(T.a, oud.a); Object.assign(T.geld, oud.geld); }
@@ -147,7 +170,7 @@ async function begin(oud) {
   $('laadtekst').textContent = 'De maquette wordt opgebouwd'; await new Promise(r => setTimeout(r, 30));
   { const v = D.woningen, n = new Uint32Array(v, 0, 1)[0], x = new Uint16Array(v, 4, n), y = new Uint16Array(v, 4 + 2 * n, n), q = D.plan.q, s = D.plan.shift; D.wx = Float32Array.from(x, a => (a - s) * q); D.wy = Float32Array.from(y, a => (a - s) * q); }
   W = await maakWereld($('doek'), D); net = new Net(D.wegennet); W.P.kamers.forEach(k => { k.knoop = net.wijk[k.n]; k.knoopNu = net.knoopBij(...midden(k.p), 'Noordkade'); }); sim = new Simulatie(net, W.HB.x, W.HB.y);
-  bouw = maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor, meld, opnieuw, zetTab, bewaar, hef: () => HEF, bezet: () => !!hand }); T.jaren ??= planning(W.P.kamers); bouw.in(oud?.ontwerp); bouw.som();
+  bouw = maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor, meld, opnieuw, zetTab, bewaar, hef: () => HEF, bezet: () => !!hand || pres?.toont }); T.jaren ??= planning(W.P.kamers); bouw.in(oud?.ontwerp); bouw.som();
   voorz = maakVoorzieningen({ W, T, D, KEN, STUK, bouw, maak, nl, rond, knoppen, bewaar, reken, meld, label, jaar: j => { stopFilm(); zetJaar(j); W.schaduw(2); reken(true); bewaar(); }, neem: t => { zetTab('bouwen'); $('los').open = true; neem(t); $('los').scrollIntoView({ block: 'start' }); } });
   geluid = maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar, stroom, zetVariant, label, uitk: () => uitk });
   { // brug en tunnel bij de Noordkade: zelfde plek, tussen de Noordkade en de N207
@@ -165,9 +188,9 @@ async function begin(oud) {
     g.position.set((a + c) / 2, (b + d) / 2, .4); g.rotation.z = Math.atan2(d - b, c - a); }
 
   // bediening
-  const pStijl = knoppen('stijlen', [['karton', 'Karton'], ['avond', 'Avond'], ['kleur', 'Kleur']], k => zetStijl(k)), zetStijl = k => { T.stijl = k; W.zetStijl(k); pStijl(k); if (uitk && T.tab === 'geluid') geluid.toon(); bewaar(); };
+  const pStijl = knoppen('stijlen', [['karton', 'Karton'], ['avond', 'Avond'], ['kleur', 'Kleur']], k => zetStijl(k)); zetStijl = k => { T.stijl = k; W.zetStijl(k); pStijl(k); if (uitk && T.tab === 'geluid') geluid.toon(); bewaar(); };
   knoppen('standen', [['overzicht', 'Overzicht'], ['noordkade', 'Noordkade'], ['hefbrug', 'Hefbrug'], ['centrum', 'Centrum']], k => { stopFilm(); W.vlieg(k, rust ? 0 : 1.8); });
-  const pSnel = knoppen('snelheid', [[1, '1×'], [10, '10×'], [30, '30×']], k => { T.snel = k; pSnel(k); bewaar(); }); pSnel(T.snel); $('snelheid').querySelectorAll('button').forEach(b => b.setAttribute('aria-label', b.textContent.replace('×', ' keer echte snelheid')));
+  pSnel = knoppen('snelheid', [[1, '1×'], [10, '10×'], [30, '30×']], k => { T.snel = k; pSnel(k); bewaar(); }); pSnel(T.snel); $('snelheid').querySelectorAll('button').forEach(b => b.setAttribute('aria-label', b.textContent.replace('×', ' keer echte snelheid')));
   for (const k of TABS) $('tab-' + k).onclick = () => kiesTab(k); for (const k of ['verkeer', 'geld', 'bouwen']) $('k-' + k).parentElement.onclick = () => kiesTab(k);
   $('tabs').onkeydown = e => { const i = TABS.indexOf(T.tab), n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? TABS.length - 1 : 0; if (n) { zetTab(TABS[(i + n) % TABS.length]); $('tab-' + T.tab).focus(); } };
   zetSchuif(); $('won').oninput = e => { stopFilm(); const v = +e.target.value; T.won = [bouw.N, TOTAAL_PLAN].find(n => Math.abs(v - n) < 13) ?? rond(v, 10); vulspoor(e.target); if (T.jaar < EIND) zetJaar(EIND); reken(true); bewaar(); };
@@ -177,20 +200,20 @@ async function begin(oud) {
   $('over').replaceChildren(...Object.entries(OEVERS).map(([k, o]) => maak('button', { type: 'button', 'data-k': k, onclick: () => zetOver(k, true) }, maak('b', {}, o.naam), maak('i', {}, o.prijs), maak('span'), maak('span'))));
   pKnip = knoppen('knip', [['open', 'Open voor auto’s'], ['knip', 'Knip']], k => zetKnip(k === 'knip', true)); pGroei = knoppen('groei', Object.entries(GROEI).map(([k, g]) => [k, g.naam]), k => { T.groei = k; reken(); bewaar(); });
   const SCH = [['ritten', 'Autoritten per woning per dag', 2.5, 7, .1, v => nl(v, 1)], ['mijden', 'Omrijden om de brug te mijden', 0, 8, .5, v => nl(v, 1) + ' min'], ['functies', 'Ritten naar scholen, zorg en werk per dag', 0, 6000, 50, v => nl(v)], ['dicht', 'De weg is dicht per opening', 3, 12, .5, v => nl(v, 1) + ' min'], ['spits', 'Drukste uur, deel van de dag', 6, 11, .5, v => nl(v, 1) + '%'], ['afrij', 'Auto’s die per uur wegrijden na opening', 1000, 1900, 50, v => nl(v)]];
-  const vulSch = () => $('schuiven').replaceChildren(...SCH.map(([k, n, a, b, s, f]) => { const u = maak('b', {}, f(T.a[k])), i = maak('input', { type: 'range', id: 'a-' + k, min: a, max: b, step: s, value: T.a[k] }); i.oninput = () => { T.a[k] = +i.value; u.textContent = f(T.a[k]); vulspoor(i); reken(true); bewaar(); }; vulspoor(i); return maak('label', { for: 'a-' + k }, n, u, i); })); vulSch(); $('herstel').onclick = () => { Object.assign(T.a, AANNAMES); vulSch(); reken(); bewaar(); };
+  vulSch = () => $('schuiven').replaceChildren(...SCH.map(([k, n, a, b, s, f]) => { const u = maak('b', {}, f(T.a[k])), i = maak('input', { type: 'range', id: 'a-' + k, min: a, max: b, step: s, value: T.a[k] }); i.oninput = () => { T.a[k] = +i.value; u.textContent = f(T.a[k]); vulspoor(i); reken(true); bewaar(); }; vulspoor(i); return maak('label', { for: 'a-' + k }, n, u, i); })); vulSch(); $('herstel').onclick = () => { Object.assign(T.a, AANNAMES); vulSch(); reken(); bewaar(); };
   for (const [t, d] of Object.entries(STUK)) { const b = maak('button', { type: 'button', 'data-t': t, 'aria-pressed': false, onclick: () => neem(t) }); b.innerHTML = iso(d); b.append(maak('b', {}, d.naam), maak('span', {}, d.sub)); $('doos').append(b); }
   const draai = () => { hoek += Math.PI / 12; if (hand) { W.geest.clear(); W.geest.add(W.stukMesh(STUK[hand], 0, 0, hoek, true)); } }; $('draai').onclick = draai; $('terug').onclick = () => T.stukken.length && haalWeg(T.stukken.at(-1).id); $('leeg').onclick = () => { while (T.stukken.length) W.stukken.remove(T.stukken.pop().o); W.bereik.visible = false; W.schaduw(4); reken(); bewaar(); };
   addEventListener('keydown', e => { if (e.target.matches?.('input')) return; if (e.key === 'r' || e.key === 'R') draai(); if (e.key === 'Escape' && hand) neem(hand); });
   const doek = $('doek'); let neer = null; doek.addEventListener('pointerdown', e => { neer = e.button ? null : [e.clientX, e.clientY]; if (film) stopFilm(); $('jaargroot').hidden = true; }); const wijs = e => { if (!hand) return null; const p = W.prik(e.clientX, e.clientY); W.geest.visible = !!p; if (p) { W.geest.position.set(p.x, p.y, 0); const b = STUK[hand].bereik; W.bereik.visible = !!b; if (b) { W.bereik.position.set(p.x, p.y, 2); W.bereik.scale.setScalar(b); } } return p; };
-  doek.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') wijs(e); }); doek.addEventListener('pointerup', e => { if (!neer || Math.hypot(e.clientX - neer[0], e.clientY - neer[1]) > 7) return; if (!hand) return T.tab === 'voorzieningen' ? voorz.klik(e) : T.tab === 'geluid' ? geluid.klik(e) : bouw.klik(e); const p = wijs(e); if (p && hand) { plaats(hand, p.x, p.y, hoek); if (e.pointerType === 'touch') neem(hand); } });
+  doek.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') wijs(e); }); doek.addEventListener('pointerup', e => { if (!neer || pres?.toont || Math.hypot(e.clientX - neer[0], e.clientY - neer[1]) > 7) return; if (!hand) return T.tab === 'voorzieningen' ? voorz.klik(e) : T.tab === 'geluid' ? geluid.klik(e) : bouw.klik(e); const p = wijs(e); if (p && hand) { plaats(hand, p.x, p.y, hoek); if (e.pointerType === 'touch') neem(hand); } });
   // toetsenbord: pijlen schuiven, plus en min zoomen
   doek.addEventListener('keydown', e => { const d = W.cam.position.distanceTo(W.oc.target) * .06, k = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }[e.key]; if (k) { const az = W.oc.getAzimuthalAngle(), v = new W.THREE.Vector3(k[0] * Math.cos(az) - k[1] * Math.sin(az), k[0] * Math.sin(az) + k[1] * Math.cos(az), 0); W.oc.target.add(v); W.cam.position.add(v); e.preventDefault(); } else if (e.key === '+' || e.key === '=' || e.key === '-') W.cam.position.lerp(W.oc.target, e.key === '-' ? -.12 : .12); else if (e.key === 'Enter' && hand) { plaats(hand, W.oc.target.x, W.oc.target.y, hoek); } });
 
-  hefLabel = label('Hefbrug', W.HB.x, W.HB.y, 48, '', 1936); label('Noordkade', 1560, 1790, 34); label('Station', 880, 905, 22); label('Gouweplein', 983, 581, 26); label('Gouwe', 1465, 160, 6); { const L = label('N207', 1690, 1480, 8); setTimeout(() => L.of = lb.n2); }
+  hefLabel = label('Hefbrug', W.HB.x, W.HB.y, 48, '', 1936); hefLabel.kant = 1; /* aan de polderkant, dan blijft het dorp vrij */ label('Noordkade', 1560, 1790, 34); label('Station', 880, 905, 22); label('Gouweplein', 983, 581, 26); label('Gouwe', 1465, 160, 6); { const L = label('N207', 1690, 1480, 8); setTimeout(() => L.of = lb.n2); }
   for (const [t, x, y, h] of oud?.st || []) if (STUK[t]) plaats(t, x, y, h, true);
   zetStijl(T.stijl); zetTab(T.tab); zetJaar(2045); T.groei = GROEI[T.groei] ? T.groei : 'gelijk'; T.knip = !!T.knip; W.paaltjes.visible = T.knip; zetOver(OEVERS[T.over] ? T.over : 'geen'); for (let i = 0; i < 900; i++) sim.stap(.25); // vier minuten vooraf, zodat er meteen verkeer rijdt
-  new ResizeObserver(() => { const breed = innerWidth > 860; W.kader.x = breed ? Math.round(($('paneel').offsetWidth + 14) / 2) : 0; W.kader.y = breed ? 34 : 20; vrijOnder = $('onder').offsetHeight + 46; if (uitk) grafiek(); }).observe($('toneel'));
-  W.kader.x = innerWidth > 860 ? Math.round(($('paneel').offsetWidth + 14) / 2) : 0; W.kader.y = innerWidth > 860 ? 34 : 20;
+  new ResizeObserver(zetKader).observe($('toneel')); zetKader();
+  pres = maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond, erbij, KEN, app: { reken, zetAlles, zetJaar, zetTab, zetStijl, herstel, toestand, straat, lettermaat, kader: zetKader, weergave, VAR: () => VAR, stand: () => ({ uitk, basis, extra: extraBrug, stand }) } });
 
   let gf = 0, tick = 1; W.lus.push(dt => {
     if (film) { film.t += dt / film.sec; const u = Math.min(1, film.t), v = film.van + (film.tot - film.van) * u, j = naarJaar(v); zetJaar(j); W.schaduw(1); if (j < START + .5 ? !film.nul : tick - (film.r || 0) > .3) { film.nul = film.r = tick || 1; reken(true); } $('jaargroot').hidden = false; $('jaargroot').textContent = Math.round(j); if (u >= 1) stopFilm(true); }
@@ -200,12 +223,22 @@ async function begin(oud) {
       if (q.t / 60 < 31 && (!live.length || q.t / 60 - live.at(-1)[0] > .15)) { live.push([q.t / 60, sim.wacht[0] + sim.wacht[1]]); if (T.tab === 'verkeer' && tick - gf > .12) { gf = tick; grafiek(); } }
       const w = sim.wacht[0] + sim.wacht[1]; $('v-live').textContent = sim.rood ? `${nl(w)} auto’s wachten` : q.t < q.duur + 900 && w > 3 ? `Rij lost op: nog ${nl(w)}` : 'De rij is weg'; const kan = !sim.rood && w <= 3; if (kan || q.t > q.duur + 1200) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; } $('schip').disabled = !!sim.fase; $('schip').textContent = sim.rood ? 'Er vaart een schip door' : sim.fase ? 'De rij lost op' : 'Laat nog een schip door'; }
     plaatsLabels(); bouw.plaats(!!film); if (tick - (W.laatst || 0) > 2) { W.laatst = tick; bewaar(); } });
-  $('laden').hidden = true; W.start(); begonnen = true; window.mq = { W, T, bouw, voorz, geluid, sim, net, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
-  if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetDeel(opKaart()); W.schaduw(4); }); }
+  $('laden').hidden = true; W.start(); begonnen = true; window.mq = { W, T, bouw, voorz, geluid, pres, sim, net, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
+  const plek = /^#presentatie-?(.*)/.exec(location.hash); if (plek) { if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); } else W.vlieg('overzicht', 0); weergave(); } else if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetDeel(opKaart()); W.schaduw(4); }); }
+  setTimeout(() => bewaarVoorStraks().catch(() => {}), 3000);
+}
+
+// ---- ook te gebruiken als het internet wegvalt: sw.js bewaart wat je opent. De eerste keer slaan we alles op wat al geladen is. In een ingesloten venster kan dit niet
+async function bewaarVoorStraks() {
+  if (self !== top || !isSecureContext || !navigator.serviceWorker) return; const eerst = !navigator.serviceWorker.controller; await navigator.serviceWorker.register('sw.js'); if (!eerst) return;
+  const hier = new URL('.', location.href).href, L = new Set([hier, ...['data/geluid.json'].map(f => hier + f), ...performance.getEntriesByType('resource').map(r => r.name.split(/[?#]/)[0]), ...[...document.images].map(i => i.src)].filter(u => u.startsWith(hier))), bak = await caches.open('maquette'); for (const u of L) await bak.add(u).catch(() => {});
 }
 
 // ---- maquette of plan
-function weergave() { const doel = document.getElementById(location.hash.slice(1) || 'maquette'), p = !!doel?.closest('#plan'); if (p && $('plan').hidden) { $('plan').hidden = false; doel.scrollIntoView(); } $('plan').hidden = !p; $('maquette').style.display = p ? 'none' : ''; $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p); W?.zetActief(!p); }
+function weergave() {
+  const plek = /^#presentatie-?(.*)/.exec(location.hash), doel = plek ? $('maquette') : document.getElementById(location.hash.slice(1) || 'maquette'), p = !!doel?.closest('#plan'); if (!plek) pres?.stop(); if (p && $('plan').hidden) { $('plan').hidden = false; doel.scrollIntoView(); } $('plan').hidden = !p; $('maquette').style.display = p ? 'none' : '';
+  $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p && !pres?.aan); $('nav-presentatie').toggleAttribute('aria-current', !!pres?.aan); W?.zetActief(!p); if (plek && begonnen) pres.open(plek[1]);
+}
 addEventListener('hashchange', weergave); weergave();
 const fout = e => { console.error(e); $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). Het plan is wel te lezen via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
 const h = window.claude?.hot; h?.ready ? h.ready(d => begin(d).catch(fout)) : begin(h?.data).catch(fout);

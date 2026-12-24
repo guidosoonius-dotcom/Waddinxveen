@@ -138,5 +138,5 @@ export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar
   }
   // vanaf ver weg is er weinig te zien: dan vliegt de camera naar de straten rond de Noordkade
   const dichtbij = () => { if (W.cam.position.distanceTo(W.oc.target) > 3300) W.vlieg([[1330, 1300, 0], -.62, .84, 2300], rust ? 0 : 1.8); };
-  return { toon, klik, dichtbij, get G() { return G; }, get nu() { return nu; }, get rijen() { return rijen; }, laad: () => laadt ??= laad() };
+  return { toon, klik, dichtbij, tel: (k, knip, maat) => som(k, knip, maat).tel, get G() { return G; }, get nu() { return nu; }, get rijen() { return rijen; }, laad: () => laadt ??= laad() };
 }

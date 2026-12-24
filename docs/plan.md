@@ -142,7 +142,7 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 | Stil asfalt waar je nu 50 mag | 30 | 1.140 | 540 | Stiller langs alle hoofdwegen, harder bij de Oranjelaan |
 | Een knip en 30 km/u | 0 | 1.280 | 440 | Nergens merkbaar harder |
 
-In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.675 woningen. Merkbaar is 1,5 dB of meer. Boven 60 dB vraagt het Actieplan geluid van de gemeente extra aandacht. Zonder de wijk zijn dat 630 woningen. Op de Willem de Zwijgerlaan rekent de maquette met meer verkeer dan Goudappel. Met het cijfer van Goudappel zijn het 50 woningen in plaats van 100, en met een knip 200 in plaats van 210.
+In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 van de 9.043 woningen. Van de andere staat het gebouw niet in de 3D-gegevens. Merkbaar is 1,5 dB of meer. Boven 60 dB vraagt het Actieplan geluid van de gemeente extra aandacht. Zonder de wijk zijn dat 630 woningen. Op de Willem de Zwijgerlaan rekent de maquette met meer verkeer dan Goudappel. Met het cijfer van Goudappel zijn het 50 woningen in plaats van 100, en met een knip 200 in plaats van 210.
 
 ![Waddinxveen van bovenaf, met rode huizen langs de Willem de Zwijgerlaan en de Juliana van Stolberglaan en turquoise huizen langs de Oranjelaan en de Noordkade](../maquette/beeld/geluid-knip.jpg)
 
@@ -164,11 +164,18 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.67
 
 ![Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden](../maquette/beeld/kleur.jpg)
 
-## De volgende stap: een film en een vaste route voor het grote scherm
+## Voor het grote scherm is er een film en een route langs tien haltes
 
-1. **Klaar voor het grote scherm.** Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst. *Nodig: niets.*
-2. **Verkeer voor heel Waddinxveen.** Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn. *Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.*
-3. **Geld door de jaren.** Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting? *Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.*
+**De film.** In twee minuten zie je Waddinxveen groeien van 1850 tot nu, en daarna de Noordkade tot 2045. Elk gebouw verschijnt in zijn eigen bouwjaar.
+
+**De route.** Je loopt langs de wijk, de drukte op de hefbrug, een brugopening, een knip, een brug of tunnel, de scholen, het geluid, het geld en zelf bouwen. Onder elk cijfer staat waar het vandaan komt.
+
+**De bediening.** Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette, daarna ga je verder waar je was.
+
+## Nog twee stappen: heel Waddinxveen en geld door de jaren
+
+1. **Verkeer voor heel Waddinxveen.** Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn. *Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.*
+2. **Geld door de jaren.** Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting? *Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.*
 
 ## Dit zijn de keuzes die je hebt gemaakt
 
@@ -178,7 +185,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.67
 
 **Karton als basis.** De bestaande stad is wit, wat nieuw is krijgt hout, wat drukker wordt kleurt rood en wat rustiger wordt turquoise. Avond en Kleur blijven beschikbaar.
 
-**Laptop met groot scherm.** Je bedient de maquette met de muis, terwijl de zaal meekijkt.
+**Laptop met groot scherm.** Je bedient de maquette met de muis, terwijl de zaal meekijkt. De presentatie gaat met toetsen of een klikker.
 
 **Bouwen met regels en budget.** Met grondprijs, bouwkosten, opbrengst en verplichte sociale huur. Dat zit er nu in, per bouwveld.
 
@@ -219,7 +226,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. In de maquette staan 8.67
 | Grenzen voor geluid | Nieuwe woningen: 53 dB langs straten van de gemeente en 50 dB langs de N207, met een uiterste grens van 70 en 60. Bestaande woningen: merkbaar vanaf 1,5 dB, extra aandacht vanaf 60 dB. | **Bron**: Besluit kwaliteit leefomgeving en Actieplan geluid 2024-2029. De wet vergelijkt met een vast jaar, uiterlijk 2026. De maquette vergelijkt met hetzelfde jaar zonder de wijk |
 | 30 km/u en stil asfalt | Op alle straten van de gemeente waar je nu 50 mag. 30 km/u scheelt ongeveer 4 dB, stil asfalt bijna 3 dB zolang het nieuw is. | **Bron**: dezelfde rekenregels, en CROW voor stil asfalt. **Aanname**: men rijdt dan gemiddeld 35 km/u, stil asfalt helpt niet bij vrachtwagens, en niemand kiest een andere weg |
 | Lucht | Stikstofdioxide van het verkeer in de straat zelf, bij de dichtste huizen | **Bron**: standaardrekenmethode 1 voor stadswegen, uitstoot per kilometer van TNO, en het luchtonderzoek van de provincie voor wat er van verder weg komt. **Aanname**: wind, ozon en hoe open de straat is |
-| Gebouwen en bouwjaren | 11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen | **Bron**: BAG en 3D Basisvoorziening (PDOK) |
+| Gebouwen en bouwjaren | 11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen. De film laat alleen zien wat er nu nog staat, met het water en de straten van nu. | **Bron**: BAG en 3D Basisvoorziening (PDOK) |
 | Wegen, water, groen | Echte vlakken in de uitsnede en een echt wegennet voor de hele gemeente. De snelheid per weg is geschat. | **Bron**: BGT en NWB (PDOK) |
 | Hefbrug | 45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie. | **Bron**: maten van Wikipedia |
 
