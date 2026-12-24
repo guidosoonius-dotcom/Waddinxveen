@@ -5,10 +5,10 @@
 <title>Maquette Waddinxveen</title>
 <meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de nieuwe wijk Noordkade, laat een schip door de hefbrug en vergelijkt een knip, een brug en drie tunnels. Je ziet meteen wat dat doet met verkeer, wachtrij, geluid, scholen, zorg, geld en spelregels. Een presentatie voor het grote scherm toont een film van 1850 tot 2045 en een route langs tien haltes. Op de pagina Plan staat bij elk cijfer de bron. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preload" href="lib/overpass/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="lib/overpass-5.3.1/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stijl.css">
-<script type="importmap">{"imports":{"three":"./lib/three/three.module.min.js","three/addons/":"./lib/three/addons/"}}</script>
-<link rel="modulepreload" href="lib/three/three.module.min.js"><link rel="modulepreload" href="lib/three/three.core.min.js">
+<script type="importmap">{"imports":{"three":"./lib/three-0.180.0/three.module.min.js","three/addons/":"./lib/three-0.180.0/addons/"}}</script>
+<link rel="modulepreload" href="lib/three-0.180.0/three.module.min.js"><link rel="modulepreload" href="lib/three-0.180.0/three.core.min.js">
 </head>
 <body>
 <header>
@@ -536,6 +536,14 @@
   </ul>
 </section>
 </article>
-<script type="module" src="app.js"></script>
+<script>
+// komt een bestand niet door, bijvoorbeeld omdat het heel druk is, dan probeert de pagina het zelf nog twee keer
+function opnieuw() {
+  var n; try { if (self !== top) return false; n = +sessionStorage.getItem('opnieuw') || 0; if (n > 1) { sessionStorage.removeItem('opnieuw'); return false; } sessionStorage.setItem('opnieuw', n + 1); } catch (e) { return false; }
+  document.getElementById('laadtekst').textContent = 'Het laden hapert. Nog een keer proberen'; setTimeout(function () { location.reload(); }, 2500 * (n + 1)); return true;
+}
+function mislukt() { if (opnieuw()) return; document.getElementById('laadtekst').textContent = 'De maquette kon niet laden'; document.getElementById('laadbytes').textContent = 'Ververs de pagina om het opnieuw te proberen.'; }
+</script>
+<script type="module" src="app.js" onerror="mislukt()"></script>
 </body>
 </html>

@@ -223,7 +223,7 @@ async function begin(oud) {
       if (q.t / 60 < 31 && (!live.length || q.t / 60 - live.at(-1)[0] > .15)) { live.push([q.t / 60, sim.wacht[0] + sim.wacht[1]]); if (T.tab === 'verkeer' && tick - gf > .12) { gf = tick; grafiek(); } }
       const w = sim.wacht[0] + sim.wacht[1]; $('v-live').textContent = sim.rood ? `${nl(w)} auto’s wachten` : q.t < q.duur + 900 && w > 3 ? `Rij lost op: nog ${nl(w)}` : 'De rij is weg'; const kan = !sim.rood && w <= 3; if (kan || q.t > q.duur + 1200) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; } $('schip').disabled = !!sim.fase; $('schip').textContent = sim.rood ? 'Er vaart een schip door' : sim.fase ? 'De rij lost op' : 'Laat nog een schip door'; }
     plaatsLabels(); bouw.plaats(!!film); if (tick - (W.laatst || 0) > 2) { W.laatst = tick; bewaar(); } });
-  $('laden').hidden = true; W.start(); begonnen = true; window.mq = { W, T, bouw, voorz, geluid, pres, sim, net, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
+  $('laden').hidden = true; W.start(); begonnen = true; try { sessionStorage.removeItem('opnieuw'); } catch { /* geen opslag */ } window.mq = { W, T, bouw, voorz, geluid, pres, sim, net, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
   const plek = /^#presentatie-?(.*)/.exec(location.hash); if (plek) { if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); } else W.vlieg('overzicht', 0); weergave(); } else if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetDeel(opKaart()); W.schaduw(4); }); }
   setTimeout(() => bewaarVoorStraks().catch(() => {}), 3000);
 }
@@ -231,7 +231,8 @@ async function begin(oud) {
 // ---- ook te gebruiken als het internet wegvalt: sw.js bewaart wat je opent. De eerste keer slaan we alles op wat al geladen is. In een ingesloten venster kan dit niet
 async function bewaarVoorStraks() {
   if (self !== top || !isSecureContext || !navigator.serviceWorker) return; const eerst = !navigator.serviceWorker.controller; await navigator.serviceWorker.register('sw.js'); if (!eerst) return;
-  const hier = new URL('.', location.href).href, L = new Set([hier, ...['data/geluid.json'].map(f => hier + f), ...performance.getEntriesByType('resource').map(r => r.name.split(/[?#]/)[0]), ...[...document.images].map(i => i.src)].filter(u => u.startsWith(hier))), bak = await caches.open('maquette'); for (const u of L) await bak.add(u).catch(() => {});
+  const hier = new URL('.', location.href).href, L = new Set([hier, ...['data/geluid.json'].map(f => hier + f), ...performance.getEntriesByType('resource').map(r => r.name.split(/[?#]/)[0]), ...[...document.images].map(i => i.src)].filter(u => u.startsWith(hier))), bak = await caches.open('maquette');
+  for (const u of L) { const nieuw = !performance.getEntriesByName(u).length, r = await fetch(u, { cache: 'force-cache' }).catch(() => null); if (r?.ok) await bak.put(u, r).catch(() => {}); if (nieuw) await new Promise(k => setTimeout(k, 700)); } // wat de browser al heeft, halen we niet nog eens op. De rest rustig, een voor een
 }
 
 // ---- maquette of plan
@@ -240,5 +241,5 @@ function weergave() {
   $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p && !pres?.aan); $('nav-presentatie').toggleAttribute('aria-current', !!pres?.aan); W?.zetActief(!p); if (plek && begonnen) pres.open(plek[1]);
 }
 addEventListener('hashchange', weergave); weergave();
-const fout = e => { console.error(e); $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). Het plan is wel te lezen via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
+const fout = e => { console.error(e); if (!/WebGL|context/i.test(e.message) && window.opnieuw?.()) return; $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). Het plan is wel te lezen via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
 const h = window.claude?.hot; h?.ready ? h.ready(d => begin(d).catch(fout)) : begin(h?.data).catch(fout);

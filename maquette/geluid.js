@@ -16,7 +16,7 @@ const MAATTEKST = {
 };
 
 export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar, stroom, zetVariant, label, uitk }) {
-  const P = W.P, V = T.gl, BRUG2 = net.extras.noordkade, rust = matchMedia('(prefers-reduced-motion: reduce)').matches; let G = null, laadt = null, nu = null, wacht = 0, kies = null; const blokken = new Map(); // per nieuw blok dat er staat: de hardste en de stilste gevel
+  const P = W.P, V = T.gl, BRUG2 = net.extras.noordkade, rust = matchMedia('(prefers-reduced-motion: reduce)').matches; let G = null, laadt = null, hangt = false, nu = null, wacht = 0, kies = null; const blokken = new Map(); // per nieuw blok dat er staat: de hardste en de stilste gevel
   const zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), Zo = n => n < 1 ? 'Geen' : n < 20 ? nl(n) : `Zo’n ${nl(rond(n, 10))}`, won = n => n === 1 ? 'woning' : 'woningen', db = d => `${d < 0 ? '−' : '+'}${nl(Math.abs(d), 1)} dB`, en = L => L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} en ${L.at(-1)}`;
   const straat = i => i === BRUG2 ? 'Nieuwe brug' : net.v[i]?.n || 'andere straten', metDe = n => n === 'Nieuwe brug' ? 'de nieuwe brug' : n === 'Buurtontsluiting' ? 'de straten in de nieuwe wijk' : /(laan|weg|straat|kade|dijk|singel|dreef|gracht|brug|baan|ring|wadde)(-oost|-west| [an]\d+)?$/i.test(n) ? `de ${n}` : /(plein|pad|park|einde|plantsoen)$/i.test(n) ? `het ${n}` : n, kort = n => n.replace('Willem de', 'W. de').replace('Juliana van', 'J. van').replace('Koningin', 'Kon.');
 
@@ -27,6 +27,7 @@ export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar
     let q = []; for (let i = 0; i < G.huizen; i++) { if (G.sloop[i]) continue; const c = Math.floor(G.y[i] / STIP) * SB + Math.floor(G.x[i] / STIP); if (naast[c] < 0) { naast[c] = i; q.push(c); } } // per vak van 5 meter het dichtste huis (of school of zorggebouw), tot 30 meter
     for (let k = 0; k < 6; k++) { const v = []; for (const c of q) for (const o of [1, -1, SB, -SB]) { const e = c + o; if (e < 0 || e >= naast.length || naast[e] >= 0) continue; naast[e] = naast[c]; v.push(e); } q = v; }
   }
+  const haal = () => laadt ??= laad().catch(e => { laadt = null; throw e; }); // mislukt het, dan mag het later nog eens
 
   // ---- rekenen: het verkeer zonder en met de keuzes, en dan het geluid op elke gevel. Zonder: hetzelfde jaar, zonder wijk en met de straten zoals ze zijn
   const straks = () => T.jaar >= 2030, stilVak = k => k === 'tunnel' ? [BRUG2] : OEVERS[k].vrij ? [net.brug] : [];
@@ -131,12 +132,12 @@ export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar
   function toon() {
     const aan = T.tab === 'geluid'; $('legenda-geluid').hidden = !aan; clearTimeout(wacht); if (!aan) { W.zetGeluid(null); for (const q of [...borden, huisbord]) q.aan = false; if (hoort) hoor(null); tip.hidden = true; return; }
     pKaart(V.kaart); pMaat(V.maat); legenda(); $('h-maatuit').textContent = MAATTEKST[V.maat];
-    if (!G) { $('p-geluid').classList.add('laadt'); $('h-kop').textContent = 'Het geluid wordt uitgepakt'; laadt ??= laad().then(() => { $('p-geluid').classList.remove('laadt'); toon(); }, e => { console.error(e); laadt = null; $('h-kop').textContent = 'De geluidskaart kon niet laden'; $('h-tekst').textContent = 'Open het tabblad opnieuw om het nog eens te proberen.'; }); return; }
+    if (!G) { $('p-geluid').classList.add('laadt'); $('h-kop').textContent = 'Het geluid wordt uitgepakt'; if (!hangt) { hangt = true; haal().then(() => { hangt = false; $('p-geluid').classList.remove('laadt'); toon(); }, e => { console.error(e); hangt = false; $('h-kop').textContent = 'De geluidskaart kon niet laden'; $('h-tekst').textContent = 'Open het tabblad opnieuw om het nog eens te proberen.'; }); } return; }
     if (!uitk()) return; const vroeg = T.jaar < 2026; $('p-geluid').classList.toggle('leeg', vroeg); if (vroeg) { nu = null; $('h-kop').textContent = 'Het geluid is berekend vanaf 2026'; $('h-tekst').textContent = 'Schuif de tijdlijn naar 2026 of later.'; zetKaart(); zetBorden({}); toonKeuze(); return; }
     nu = som(T.over, T.knip, V.maat); nu.niets = nu.F.met.every((q, i) => Math.abs(q - nu.F.zonder[i]) < 1); const S = perStraat(nu); zetKaart(); tekst(S); zetBorden(S); toonKeuze(); balken();
     const rest = rijen.slice(0, -1), verder = () => { const r = rest.shift(); if (!r) return; r.tel = som(r.k, r.knip, r.maat).tel; balken(); wacht = setTimeout(verder, 15); }; wacht = setTimeout(verder, 140);
   }
   // vanaf ver weg is er weinig te zien: dan vliegt de camera naar de straten rond de Noordkade
   const dichtbij = () => { if (W.cam.position.distanceTo(W.oc.target) > 3300) W.vlieg([[1330, 1300, 0], -.62, .84, 2300], rust ? 0 : 1.8); };
-  return { toon, klik, dichtbij, tel: (k, knip, maat) => som(k, knip, maat).tel, get G() { return G; }, get nu() { return nu; }, get rijen() { return rijen; }, laad: () => laadt ??= laad() };
+  return { toon, klik, dichtbij, tel: (k, knip, maat) => som(k, knip, maat).tel, get G() { return G; }, get nu() { return nu; }, get rijen() { return rijen; }, laad: haal };
 }

@@ -1,4 +1,4 @@
-@font-face{font-family:Overpass;font-style:normal;font-weight:100 900;font-display:swap;src:url(lib/overpass/overpass-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-style:normal;font-weight:100 900;font-display:swap;src:url(lib/overpass-5.3.1/overpass-latin-wght-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--diep:#0f4345;--vel:light-dark(#ffffff,#0d3033);--ink:light-dark(#0d2b2d,#eaf2f0);--zacht:light-dark(#4d6667,#a3bdbb);--lijn:light-dark(#d5dcda,#24494b);--vlak:light-dark(#eef1ef,#143c3e);--rood:#e63a0e;--roodt:light-dark(#c22f08,#ff7a52);--hout:#d9a866}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
