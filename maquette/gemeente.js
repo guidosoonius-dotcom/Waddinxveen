@@ -94,12 +94,12 @@ export async function maakGemeente({ W, T, D, maak, nl, rond, erbij, knoppen, vu
 
   function reken() { A = stand(); toon(); if (G.deel !== 'kruispunten') return; }
   const scen = await maakScenario({ W, T, D, G, S, P, net, om, beeld, maak, nl, rond, erbij, knoppen, bewaar, meld, app, stand, nuStand, KL, merk, sec, paneel, vanaf, legenda: () => legenda() }); voortgang(1);
-  function zetDeel(k, vlieg) { const oud = G.deel; G.deel = k; if (prik) zetPrik(false); for (const [d] of DELEN) { $('g-' + d).hidden = d !== k; $('gtab-' + d).setAttribute('aria-selected', d === k); } $('legenda-gemeente').kr = 0; scen.wissel(k, oud); reken(); if (vlieg) { paneel.parentElement.scrollTop = 0; W.vlieg(k === 'kruispunten' ? 'gemeente' : scen.plek(), app.rust ? 0 : 2); } bewaar(); }
+  function zetDeel(k, vlieg) { const oud = G.deel; G.deel = k; blokken.visible = k === 'kruispunten'; if (prik) zetPrik(false); for (const [d] of DELEN) { $('g-' + d).hidden = d !== k; $('gtab-' + d).setAttribute('aria-selected', d === k); } $('legenda-gemeente').kr = 0; scen.wissel(k, oud); reken(); if (vlieg) { paneel.parentElement.scrollTop = 0; W.vlieg(k === 'kruispunten' ? 'gemeente' : scen.plek(), app.rust ? 0 : 2); } bewaar(); }
 
   let aan = false; const api = {
     get licht() { return G.deel === 'kruispunten' ? G.kaart === 'druk' : G.kijk !== 'wat'; }, // lichte auto's op de paarse linten
     P, S, beeld, om, scen, get L() { return L; }, get A() { return A; }, stand, kies, maat, reken: () => { if (aan) reken(); }, klik, zetDeel, nuStand,
-    open(vlieg = true) { aan = true; scen.open(); W.toonOmgeving(true, app.rust); beeld.toon(true); $('pinnen').hidden = false; blokken.visible = true; zetDeel(G.deel); if (vlieg) W.vlieg(G.deel === 'kruispunten' ? 'gemeente' : scen.plek(), app.rust ? 0 : 2.4); },
+    open(vlieg = true) { aan = true; scen.open(); W.toonOmgeving(true, app.rust); beeld.toon(true); $('pinnen').hidden = false; zetDeel(G.deel); if (vlieg) W.vlieg(G.deel === 'kruispunten' ? 'gemeente' : scen.plek(), app.rust ? 0 : 2.4); },
     sluit() { if (!aan) return; aan = false; scen.sluit(); if (prik) zetPrik(false); W.toonOmgeving(false); beeld.toon(false); $('pinnen').hidden = true; $('legenda-gemeente').hidden = true; blokken.visible = false; }, get aan() { return aan; },
     stijl() { beeld.stijl({ nacht: W.stijl === 'avond' ? 1 : 0 }); if (aan) toon(); },
     // elk beeld: auto's, knoppen op hun plek. Geeft de auto's terug voor de 3D-wereld
