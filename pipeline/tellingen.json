@@ -1,0 +1,21 @@
+[
+{"id":"hefbrug","naam":"Hefbrug (Kerkweg-Oost)","straten":["Kerkweg-Oost"],"lijn":[[1539,700],[1539,950]],"aantal":10500,"gewicht":4,"bron":"Goudappel 2024/2025"},
+{"id":"oranjelaan","naam":"Oranjelaan","straten":["Oranjelaan"],"lijn":[[1250,900],[1450,900]],"aantal":2500,"gewicht":3,"bron":"Goudappel 2024/2025"},
+{"id":"noordkade_zuid","naam":"Noordkade, zuidelijk deel","straten":["Noordkade"],"lijn":[[1440,1200],[1620,1200]],"aantal":2500,"gewicht":1.5,"bron":"Goudappel 2024/2025"},
+{"id":"stolberglaan","naam":"Juliana van Stolberglaan","straten":["Juliana van Stolberglaan"],"lijn":[[1050,1250],[1300,1250]],"aantal":10500,"gewicht":2,"bron":"Goudappel 2024/2025"},
+{"id":"zwijgerlaan","naam":"Willem de Zwijgerlaan, bij de Noordkade","straten":["Willem de Zwijgerlaan"],"lijn":[[1400,1300],[1400,1600]],"aantal":2500,"gewicht":1.5,"bron":"Goudappel 2024/2025"},
+{"id":"souburghlaan","naam":"Souburghlaan","straten":["Souburghlaan"],"lijn":[[1300,950],[1300,1150]],"aantal":750,"gewicht":0.5,"bron":"Goudappel 2024/2025"},
+{"id":"zwijgerlaan_spoor","naam":"Willem de Zwijgerlaan, bij het spoor","straten":["Willem de Zwijgerlaan"],"lijn":[[880,1300],[880,1550]],"aantal":7900,"gewicht":1,"bron":"Verkeersvisie 2006, telling 2003"},
+{"id":"kanaalstraat","naam":"Kanaalstraat","straten":["Kanaalstraat"],"lijn":[[1050,800],[1250,800]],"aantal":13500,"gewicht":1,"bron":"Verkeersvisie 2006, telling 2003"},
+{"id":"noordkade_noord","naam":"Noordkade, noordelijk deel","straten":["Noordkade"],"lijn":[[1500,2300],[1800,2300]],"aantal":5300,"gewicht":0.3,"bron":"RVMH 3.1, 2017, met doorgaand verkeer van en naar Boskoop: telt licht mee"},
+{"id":"noordeinde_noord","naam":"Noordeinde, noordelijk deel","straten":["Noordeinde"],"lijn":[[-200,3000],[500,3000]],"aantal":9400,"gewicht":0.3,"bron":"RVMH 3.1, 2017, met doorgaand verkeer van en naar Boskoop: telt licht mee"},
+{"id":"noordeinde_zuid","naam":"Noordeinde, zuidelijk deel","straten":["Noordeinde"],"lijn":[[100,1700],[600,1700]],"aantal":8500,"gewicht":0.3,"bron":"RVMH 3.1, 2017, met doorgaand verkeer van en naar Boskoop: telt licht mee"},
+{"id":"wadde","naam":"De Wadde","straten":["Wadde"],"lijn":[[460,1850],[460,2150]],"aantal":2600,"gewicht":0.7,"bron":"RVMH 3.1, 2017"},
+{"id":"beethovenlaan","naam":"Beethovenlaan","straten":["Beethovenlaan"],"lijn":[[515,1350],[515,1700]],"aantal":8000,"gewicht":1.2,"bron":"RVMH 3.1, 2017"},
+{"id":"chopinlaan","naam":"Chopinlaan","straten":["Chopinlaan"],"lijn":[[500,1200],[900,1200]],"aantal":11400,"gewicht":1,"bron":"RVMH 3.1, 2017"},
+{"id":"dreef","naam":"Dreef","straten":["Dreef"],"lijn":[[500,120],[800,200]],"aantal":10400,"gewicht":1,"bron":"RVMH 3.1, 2017"},
+{"id":"beijerincklaan","naam":"Beijerincklaan","straten":["Beijerincklaan"],"lijn":[[-600,-700],[200,-700]],"aantal":15600,"gewicht":1,"bron":"RVMH 3.1, 2017"},
+{"id":"n207_noord","naam":"N207 ten noorden van de brug","straten":["Henegouwerweg"],"lijn":[[1500,2000],[2000,2000]],"aantal":12000,"gewicht":0,"bron":"RVMH 3.1, 2017, met veel doorgaand verkeer Gouda–Alphen: telt niet mee in de ijking"},
+{"id":"n207_zuid","naam":"N207 ten zuiden van de brug","straten":["Henegouwerweg"],"lijn":[[1350,300],[1700,300]],"aantal":16900,"gewicht":0,"bron":"RVMH 3.1, 2017, met veel doorgaand verkeer Gouda–Alphen: telt niet mee in de ijking"},
+{"id":"coenecoopbrug","naam":"Coenecoopbrug","straten":["Coenecoopbrug"],"lijn":[[2002,-1700],[2002,-1100]],"aantal":15300,"gewicht":0,"bron":"RVMH 3.1, 2017, met veel doorgaand verkeer Gouda–Alphen: telt niet mee in de ijking"}
+]

@@ -16,6 +16,7 @@ printf '%s\n' waterdeel wegdeel begroeidterreindeel onbegroeidterreindeel overbr
 seq 0 1000 14000 | xargs -P 4 -I{} bash -c "haal vbo/{}.json 'https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=bag:verblijfsobject&outputFormat=application/json&count=1000&startIndex={}&srsName=EPSG:28992&bbox=$VAK,EPSG:28992'"
 seq 0 1000 7000 | xargs -P 4 -I{} bash -c "haal nwb/{}.json 'https://service.pdok.nl/rws/nationaal-wegenbestand-wegen/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&typeNames=nwbwegen:wegvakken&srsName=EPSG:28992&outputFormat=application/json&count=1000&startIndex={}&bbox=100300,447200,108400,454700,EPSG:28992'"
 python3 -I -c "import json,glob; S={q['properties']['wvkId']:q for f in sorted(glob.glob('nwb/*.json')) for q in json.load(open(f))['features']}; json.dump(list(S.values()),open('nwb_all.json','w')); print('  wegvakken',len(S))"
+haal buurten.json 'https://service.pdok.nl/cbs/wijkenbuurten/2024/wfs/v1_0?service=WFS&version=2.0.0&request=GetFeature&typeName=wijkenbuurten:buurten&outputFormat=application/json&srsName=EPSG:28992&count=1000&bbox=99000,445000,111000,458500,urn:ogc:def:crs:EPSG::28992'
 echo "gebouwen"
 haal ts.json https://api.pdok.nl/kadaster/3d-basisvoorziening/ogc/v1/collections/gebouwen/3dtiles
 python3 "$H/voorbewerk/gebouwen_tegels.py" ${VAK//,/ }

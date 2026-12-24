@@ -23,7 +23,7 @@ rnd = np.random.default_rng(2741)
 STAP = set(sys.argv[1:]) or {'basis', 'grond', 'bomen', 'schaduw', 'net'}
 TUSSEN = f'{RUW}/tussen.pkl'
 K = box(X0, Y0, X1, Y1)
-KN = ['S zuid', 'M zuid', 'L', 'M noord', 'S noord']  # volgorde van bouwen in de mockup: aanname, van de hefbrug af
+KN = ['S zuid', 'M zuid', 'L', 'M noord', 'S noord']  # van zuid naar noord; in welke volgorde ze gebouwd worden, staat in maquette/verkeer.js
 
 
 def schrijf(naam, *delen):
@@ -267,7 +267,7 @@ if 'schaduw' in STAP:
 if 'net' in STAP:
     # ---------------------------------------------------------------- wegennet (NWB, hele gemeente en omgeving)
     print('wegennet'); exec(open(os.path.join(os.path.dirname(__file__), 'wegennet.py')).read())
-    NET = wegennet(f'{RUW}/nwb_all.json', X0, Y0, X1, Y1, pickle.load(open(f'{RUW}/dosp.pkl', 'rb'))['straten'])
+    NET = wegennet(f'{RUW}/nwb_all.json', X0, Y0, X1, Y1, pickle.load(open(f'{RUW}/dosp.pkl', 'rb'))['straten'], f'{RUW}/buurten.json', os.path.join(os.path.dirname(__file__), 'tellingen.json'))
     json.dump(NET, open(f'{UIT}/wegennet.json', 'w'), separators=(',', ':'), ensure_ascii=False); print('  wegennet.json', os.path.getsize(f'{UIT}/wegennet.json') / 1e6, 'MB')
 
 

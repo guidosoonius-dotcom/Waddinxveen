@@ -1,12 +1,16 @@
 // Verkeer: routes over het echte wegennet (NWB) en de wachtrij bij de hefbrug.
 // Alles hier is rekenwerk zonder beeld, zodat het los te toetsen is (zie pipeline/toets-verkeer.mjs).
 
-export const BRUG_NU = 15900;          // motorvoertuigen per etmaal zonder de wijk, referentie in het verkeersmodel van de provincie (2026, vermoedelijk voor 2040)
+export const BRUG_NU = 10500;          // motorvoertuigen per etmaal over de hefbrug, 2024/2025 (Goudappel, in de Gebiedsvisie Sleutelkwartier Noord). Past bij oudere tellingen: 10.100 in 2003, 11.000 rond 2012
+export const GROEI = {                 // al het andere verkeer op de hefbrug in 2040, dus zonder de wijk
+  gelijk: { naam: 'Blijft gelijk', brug: BRUG_NU },    // Goudappel komt in 2040 mét de wijk op 12.700. Min de wijk is dat ongeveer het verkeer van nu
+  hoog: { naam: 'Groeit hard', brug: 14000 },          // provincie, regionaal verkeersmodel RVMH 5.0, 2040 met hoge groei: 15.900 inclusief nieuwbouw in Waddinxveen, hier min de 1.900 van de wijk
+};
 export const AANNAMES = {              // startwaarden; elk schuifje in de maquette verandert deze
   // ritten en functies samen geven precies de prognose van Goudappel (27 oktober 2025, in de raadsmemo van 4 december 2026): 9.500 per etmaal bij 1.500 woningen, 11.900 bij 2.150
   ritten: 3.7,                         // autoritten per woning per etmaal
   functies: 3950,                      // ritten per etmaal van en naar scholen, zorg en werk in de wijk, als die af is
-  mijden: 2,                           // minuten die mensen willen omrijden om de brug te mijden
+  mijden: 3.5,                         // minuten die mensen willen omrijden om de brug te mijden
   spits: 8.5,                          // % van het etmaal in het drukste uur
   richting: 55,                        // % in de drukste richting
   afrij: 1450,                         // voertuigen per uur per richting die na opening wegrijden
@@ -16,36 +20,65 @@ export const AANNAMES = {              // startwaarden; elk schuifje in de maque
 export const BEDRIJF_NU = 2700;        // ritten van en naar het gebied zoals het nu is (Goudappel)
 export const TOTAAL_PLAN = 1544;       // woningen in de proefverkaveling van het stedenbouwkundig plan, november 2026
 
-// Verkeersvraag bij een aantal woningen: per kamer de nieuwe ritten en de ritten van bedrijven die vertrekken.
+// Straten met een cijfer van Goudappel (Gebiedsvisie Sleutelkwartier Noord, p. 49): nu, en in 2040 met de wijk zonder en met knip. De maquette rekent zelf en laat dat ernaast zien.
+// randweg: wat de Verlengde Bentwoudlaan vanaf 2030 weghaalt. Zo gekozen dat de maquette met de wijk op de 7.500 van Goudappel uitkomt.
+export const GETELD = {
+  'Oranjelaan': { id: 'oranjelaan', nu: 2500, goudappel: [5000, 500] },
+  'Juliana van Stolberglaan': { id: 'stolberglaan', nu: 10500, randweg: -3900, goudappel: [7500, 11000] },
+  'Willem de Zwijgerlaan': { id: 'zwijgerlaan', nu: 2500, goudappel: [3500, 5100] },
+};
+export const GOUDAPPEL_BRUG = [12700, 12100]; // hefbrug in 2040 met de wijk, zonder en met knip
+
+// Volgorde van bouwen. S noord begint, in 2028 (gemeentepagina Noordkade, december 2026), en aan S zuid wordt ook al gewerkt (raadsvoorstel december 2026). De rest is een AANNAME.
+export const VOLGORDE = ['S noord', 'S zuid', 'M noord', 'L', 'M zuid'];
+export const begin = kamers => kamers.map(k => VOLGORDE.slice(0, VOLGORDE.indexOf(k.n)).reduce((s, n) => s + kamers.find(q => q.n === n).won, 0)); // hoeveel woningen er staan als een kamer begint
+
+// Verkeersvraag bij een aantal woningen: per kamer de nieuwe ritten, de ritten van bedrijven die vertrekken en die van bedrijven die er nog zitten.
 export function vraag(kamers, won, a) {
-  let cum = 0; const deel = kamers.map(k => { const f = Math.max(0, Math.min(1, (won - cum) / k.won)); cum += k.won; return f; }), vz = kamers.map((k, i) => k.vz * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500);
-  return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: k.won * deel[i] * Math.max(1, won / cum) * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })) };
+  const b0 = begin(kamers), cum = kamers.reduce((s, k) => s + k.won, 0), deel = kamers.map((k, i) => Math.max(0, Math.min(1, (won - b0[i]) / k.won))), vz = kamers.map((k, i) => k.vz * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500);
+  return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: k.won * deel[i] * Math.max(1, won / cum) * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })), blijft: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.max(0, 1 - deel[i] * 12) })) };
 }
 
-// Extra verbinding over de Gouwe. Kosten in miljoenen euro's: [midden, laag, hoog].
+// Extra verbinding over de Gouwe. rem: welk deel van 'mijden' je op die route nog merkt. Een brug gaat ook open (1). In een tunnel wacht je nooit, maar rotondes en 30 km/u blijven (AANNAME: de helft).
+// band: laagste en hoogste uitkomst op de hefbrug bij andere aannames over de routekeuze, als deel van de uitkomst hier (pipeline/bandbreedte.mjs).
+// Kosten in miljoenen euro's: [midden, laag, hoog]. Hoe het huidige verkeer zich verplaatst, staat in data/dorp.json (pipeline/dorp.mjs), behalve bij het Gouwebos: daar heeft de provincie het berekend.
 export const OEVERS = {
-  geen: { naam: 'Geen', prijs: 'zoals nu', plek: 'geen', brug: 0 },
-  brug: { naam: 'Brug Noordkade', prijs: '± €40 miljoen', plek: 'noordkade', brug: 0, kosten: [40] },                       // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
-  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± €70 miljoen', plek: 'noordkade', brug: 0, kosten: [68, 51, 85] },     // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
-  bos: { naam: 'Tunnel Gouwebos', prijs: '€774 miljoen', plek: 'bos', brug: -800, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100, inclusief vrachtverbod en lagere snelheid
-  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€70 tot 320 miljoen', plek: 'geen', brug: 0, vrij: true, kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
+  geen: { naam: 'Geen', prijs: 'zoals nu', plek: 'geen' },
+  brug: { naam: 'Brug Noordkade', prijs: '± €40 miljoen', plek: 'noordkade', rem: 1, ruw: true, band: [.94, 1.07], kosten: [40] },             // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
+  tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± €70 miljoen', plek: 'noordkade', rem: .5, ruw: true, band: [.8, 1.21], kosten: [68, 51, 85] },   // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
+  bos: { naam: 'Tunnel Gouwebos', prijs: '€774 miljoen', plek: 'bos', deel: -.05, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100 (5% minder), inclusief vrachtverbod en lagere snelheid
+  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€70 tot 320 miljoen', plek: 'geen', rem: .5, vrij: true, ruw: true, band: [.71, 1.33], kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
 };
-export const GEEN_RIJ = { uur: 0, per: [], n: 0, herstel: 0, staart: 0, over: () => 0, verlies: 0 };
+// [minuten op de nieuwe verbinding, minuten op de hefbrug] die mensen willen omrijden om die route te mijden
+export const weerstand = (o, mijden) => o.vrij ? [0, mijden * o.rem] : [mijden * (o.rem || 0), mijden];
+export const GEEN_RIJ = { uur: 0, per: [], n: 0, herstel: 0, over: () => 0, verlies: 0 };
+
+// Routekeuze. Niet iedereen neemt dezelfde weg: er zijn twaalf soorten automobilisten, elk met een eigen voorkeur per straat. Per soort is er een snelste route met en een zonder de hefbrug,
+// en daartussen verdeelt het verkeer zich naar reistijd plus 'mijden'. De waarden passen bij de tellingen en bij wat Goudappel voor de knip berekende (pipeline/ijken.mjs en toets-verkeer.mjs).
+export const KEUZE = { soorten: 12, voorkeur: .2, spreiding: 2 }; // voorkeur: spreiding in de reistijd per straat (.2 is zo'n 20%); spreiding: minuten
+// deel dat over de hefbrug gaat, bij t0 minuten zonder en t1 minuten met de brug. Een route die veel langer is dan de andere telt niet mee.
+export const kans = (t0, t1, mijden) => !(t1 <= 1.4 * t0 + 3) ? 0 : !(t0 <= 1.4 * t1 + 3) ? 1 : 1 / (1 + Math.exp((t1 + mijden - t0) / KEUZE.spreiding));
+const toeval = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 export class Net {
   constructor(d) {
-    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug; this.wijk = d.wijk;
+    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug; this.wijk = d.wijk; this.meet = d.meet; this.knip = d.knip; this.buurten = d.buurten; this.gepland = d.gepland; this.straks = true; // straks: met de wegen die er in 2030 liggen
+    this.trek = d.buurten.flatMap(([, inw, banen, K]) => K.map(([k, w]) => [k, (inw * .6 + banen * 2) * w])); this.intern = 1 - d.poorten.reduce((s, p) => s + p[3], 0); // ritten die in het dorp blijven, naar inwoners en werk
     this.scc = new Set(d.scc);
-    this.v = d.vakken.map(([a, b, t, r, n, p]) => ({ a, b, t: t / 60, r, n: d.namen[n], p }));
-    this.extra = -1; this.bouw(); this.oever('geen');
+    this.v = d.vakken.map(([a, b, t, r, n, p]) => ({ a, b, t: t / 60, r, s: n, n: d.namen[n], p })); this.soorten();
+    this.oever('geen');
   }
-  bouw() {                             // uit[k] = [knoop, vak, minuten], in[k] = omgekeerd
+  soorten() {                          // per soort een factor per straat, in paren die elkaar opheffen
+    const r = toeval(27); this.smaak = []; for (let i = 0; i < KEUZE.soorten; i += 2) { const z = this.namen.map(() => KEUZE.voorkeur * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())); this.smaak.push(z.map(Math.exp), z.map(q => Math.exp(-q))); }
+  }
+  bouw() {                             // uit[k] = [knoop, vak], in[k] = omgekeerd; T = minuten per vak voor elke soort automobilist
     const N = this.k.length; this.uit = Array.from({ length: N }, () => []); this.in = Array.from({ length: N }, () => []);
     this.v.forEach((e, i) => {
       if (e.uit) return;
-      if (e.r !== 2) { this.uit[e.a].push([e.b, i, e.t]); this.in[e.b].push([e.a, i, e.t]); }
-      if (e.r !== 1) { this.uit[e.b].push([e.a, i, e.t]); this.in[e.a].push([e.b, i, e.t]); }
+      if (e.r !== 2) { this.uit[e.a].push([e.b, i]); this.in[e.b].push([e.a, i]); }
+      if (e.r !== 1) { this.uit[e.b].push([e.a, i]); this.in[e.a].push([e.b, i]); }
     });
+    this.T0 = Float64Array.from(this.v, e => e.t); this.T = this.smaak.map(z => Float64Array.from(this.v, e => e.t * (z[e.s] ?? 1)));
   }
   knoopBij(x, y, naam) {
     let m = 1e18, b = -1; const ok = naam && new Set(this.v.flatMap(e => e.n === naam ? [e.a, e.b] : []));
@@ -56,52 +89,58 @@ export class Net {
     const a = this.knoopBij(x, y, m), b = this.knoopBij(u, w, n), [p, q] = [this.k[a], this.k[b]];
     return this.v.push({ a, b, t: Math.hypot(p[0] - q[0], p[1] - q[1]) / 1000 / km * 60 + .25, r: 0, n: naam, p: zichtbaar && [...p, ...q], uit: true }) - 1;
   }
-  oever(plek) {                        // extra verbinding over de Gouwe: 'geen', 'noordkade' of 'bos'
+  // stand van het net: extra verbinding over de Gouwe ('geen', 'noordkade' of 'bos'), wel of geen knip, en minuten wachttijd op die verbinding
+  oever(plek, knip = false, straf = 0) {
     this.extras ??= {
       noordkade: this.vakErbij([1640, 1640, 'Noordkade'], [1700, 1660, 'Henegouwerweg'], 40, 'Nieuwe verbinding', true),
-      bos: this.vakErbij([127, 2964, 'Noordeinde'], [1660, 2890, 'Gouwedreef'], 60, 'Tunnel Gouwebos', false),  // westkant geschat: de Verlengde Bentwoudlaan staat nog niet in het NWB
+      bos: this.vakErbij([-349, 2930, 'Verlengde Bentwoudlaan'], [1660, 2890, 'Gouwedreef'], 60, 'Tunnel Gouwebos', false),
     };
-    for (const k in this.extras) this.v[this.extras[k]].uit = k !== plek;
-    this.extra = this.extras[plek] ?? -1; this.bouw(); this.caches ??= {}; this.cache = this.caches[plek] ??= new Map();
+    for (const k in this.extras) { const e = this.v[this.extras[k]]; e.t0 ??= e.t; e.t = e.t0 + straf; e.uit = k !== plek; } this.v[this.knip].uit = knip; for (const i of this.gepland) this.v[i].uit = !this.straks;
+    const s = [plek, knip, straf, this.straks].join(), K = this.caches ??= new Map(); this.extra = this.extras[plek] ?? -1;
+    if (!K.has(s)) { this.bouw(); if (K.size > 9) K.delete(K.keys().next().value); K.set(s, { uit: this.uit, in: this.in, T0: this.T0, T: this.T, cache: new Map() }); } Object.assign(this, K.get(s)); this.stand = s;
   }
-  // kortste paden vanaf s; zonder = vakken die dicht zijn
-  dijkstra(s, buren, zonder) {
-    const N = this.k.length, D = new Float64Array(N).fill(Infinity), V = new Int32Array(N).fill(-1), W = new Int32Array(N).fill(-1), H = [[0, s]]; D[s] = 0;
+  // kortste paden vanaf s zonder de hefbrug: D minuten, V vorige knoop, W vak ernaartoe, O de volgorde waarin de knopen zijn bereikt
+  boom(s, buren, T = this.T0) {
+    const N = this.k.length, D = new Float32Array(N).fill(Infinity), V = new Int16Array(N).fill(-1), W = new Int16Array(N).fill(-1), O = new Int16Array(N), H = [[0, s]], klaar = new Uint8Array(N); let n = 0; D[s] = 0;
     const op = x => { let i = H.push(x) - 1; while (i) { const p = (i - 1) >> 1; if (H[p][0] <= x[0]) break; H[i] = H[p]; i = p; } H[i] = x; };
     const af = () => { const t = H[0], x = H.pop(); if (H.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= x[0]) break; H[i] = H[c]; i = c; } H[i] = x; } return t; };
-    while (H.length) { const [d, u] = af(); if (d > D[u]) continue; for (const [v, e, t] of buren[u]) { if (zonder.has(e)) continue; const n = d + t; if (n < D[v]) { D[v] = n; V[v] = u; W[v] = e; op([n, v]); } } }
-    return { D, V, W };
+    while (H.length) { const [d, u] = af(); if (klaar[u]) continue; klaar[u] = 1; O[n++] = u; for (const [v, e] of buren[u]) { if (e === this.brug) continue; const q = d + T[e]; if (q < D[v]) { D[v] = q; V[v] = u; W[v] = e; op([q, v]); } } }
+    return { D, V, W, O, n };
   }
-  pad(R, t) { const L = []; let g = 0; while (R.V[t] >= 0 && g++ < 5000) { L.push(R.W[t]); t = R.V[t]; } return L; }
-  // alle routes vanaf een plek naar de poorten, met en zonder hefbrug
-  routes(s) {
-    if (this.cache.has(s)) return this.cache.get(s);
-    const B = new Set([this.brug]), leeg = new Set(), u0 = this.dijkstra(s, this.uit, leeg), u1 = this.dijkstra(s, this.uit, B), i0 = this.dijkstra(s, this.in, leeg), i1 = this.dijkstra(s, this.in, B);
-    const L = []; this.poorten.forEach(([naam, uit, inn, w], g) => { for (const [A, C, t] of [[u0, u1, uit], [i0, i1, inn]]) L.push({ g, naam, w: w / 2, heen: A === u0, t0: A.D[t], t1: C.D[t], p0: this.pad(A, t), p1: isFinite(C.D[t]) ? this.pad(C, t) : null }); });
-    this.cache.set(s, L); return L;
+  pad(B, t) { const L = []; let g = 0; while (B.V[t] >= 0 && g++ < 5000) { L.push(B.W[t]); t = B.V[t]; } return L; }
+  // bomen vanaf beide kanten van de hefbrug, per richting (0 heen, 1 terug) en soort
+  brugbomen() { const e = this.v[this.brug]; if (!this.cache.has('brug')) this.cache.set('brug', [this.uit, this.in].map(b => this.T.map(T => [this.boom(e.a, b, T), this.boom(e.b, b, T)]))); return this.cache.get('brug'); }
+  // kortste tijd mét de hefbrug: [minuten, aan welke kant je de brug op gaat (0 west, 1 oost)], gezien vanaf de bron
+  over(B, r, z, t) { const e = this.v[this.brug], G = this.brugbomen()[r][z], w = B.D[e.a] + G[1].D[t], o = B.D[e.b] + G[0].D[t], b = this.T[z][this.brug]; return w <= o ? [w + b, 0] : [o + b, 1]; }
+  // alles wat bij één bron hoort: bomen per richting en soort, en de bestemmingen met hun aandeel
+  bron(s) {
+    if (this.cache.has(s)) return this.cache.get(s); const R = [this.uit, this.in].map(b => this.T.map(T => this.boom(s, b, T)));
+    const dorp = this.trek.map(([k, a]) => { let t = 0; R[0].forEach((B, z) => t += Math.min(B.D[k], this.over(B, 0, z, k)[0]) / this.T.length); return { u: k, i: k, g: -1, w: k === s || !isFinite(t) ? 0 : a * Math.exp(-.15 * t) * (1 - Math.exp(-((t / 2.5) ** 2))) }; }), som = dorp.reduce((t, q) => t + q.w, 0); // dichterbij telt zwaarder, maar heel korte ritten gaan lopend of met de fiets
+    for (const q of dorp) q.w *= this.intern / som; const B = { R, doel: [...this.poorten.map(([, u, i, w], g) => ({ u, i, g, w })), ...dorp.filter(q => q.w)] }; this.cache.set(s, B); return B;
+  }
+  // loopt alle ritten langs: per(ritten, richting, soort, bestemming, kant), met kant -1 zonder de hefbrug, 0 als je hem vanaf het westen op gaat en 1 vanaf het oosten (gezien vanaf de bron)
+  ritten({ knoop, ritten }, mijden, per) {
+    const { R, doel } = this.bron(knoop); R.forEach((S, r) => S.forEach((B, z) => { for (const d of doel) { const t = r ? d.i : d.u, [t1, kant] = this.over(B, r, z, t), t0 = B.D[t]; if (t0 === Infinity && t1 === Infinity) continue; const q = ritten * d.w / 2 / R[0].length, p = kans(t0, t1, mijden); if (p < 1) per(q * (1 - p), r, z, d, -1, B); if (p > 0) per(q * p, r, z, d, kant, B); } }));
   }
   // verdeelt ritten vanaf bronnen [{knoop, ritten}] over het net -> ritten per vak, en het deel over de hefbrug
-  verdeel(bronnen, mijden) {
-    const F = new Float64Array(this.v.length); let brug = 0, tot = 0;
-    for (const { knoop, ritten } of bronnen) {
-      if (!ritten) continue; tot += ritten;
-      for (const r of this.routes(knoop)) {
-        if (!isFinite(r.t0)) continue; const over = r.p0.includes(this.brug), q = ritten * r.w;
-        // keuze tussen route met en zonder brug: logit op reistijd plus het 'mijden'-gewicht
-        const p = !over ? 0 : r.p1 ? 1 / (1 + Math.exp((r.t0 + mijden - r.t1) / 1.2)) : 1;
-        if (over) { for (const e of r.p0) F[e] += q * p; brug += q * p; if (p < 1) for (const e of r.p1) F[e] += q * (1 - p); }
-        else for (const e of r.p0) F[e] += q;
-      }
-    }
-    return { F, brug, tot };
+  verdeel(bronnen, mijden, mee) {
+    const F = new Float64Array(this.v.length), N = this.k.length, e = this.v[this.brug], G = this.brugbomen(), na = new Map(), A = new Float64Array(N); let tot = 0;
+    const duw = (A, B) => { for (let i = B.n - 1; i > 0; i--) { const k = B.O[i], q = A[k]; if (q) { F[B.W[k]] += q; A[B.V[k]] += q; } } A.fill(0); };
+    for (const b of bronnen) if (b.ritten) { tot += b.ritten; let vorig = null; this.ritten(b, mijden, (q, r, z, d, kant, B) => { if (mee && !(q *= mee(d))) return; if (vorig !== B) { if (vorig) duw(A, vorig); vorig = B; } const t = r ? d.i : d.u; if (kant < 0) { A[t] += q; return; }
+      F[this.brug] += q; A[kant ? e.b : e.a] += q; const boom = G[r][z][1 - kant]; if (!na.has(boom)) na.set(boom, new Float64Array(N)); na.get(boom)[t] += q; }); if (vorig) duw(A, vorig); }
+    for (const [B, A] of na) duw(A, B); return { F, brug: F[this.brug], tot };
+  }
+  // de route van één rit, als vakken in rijrichting en de knoop waar hij begint
+  route(knoop, r, z, d, kant) {
+    const { R } = this.bron(knoop), e = this.v[this.brug], t = r ? d.i : d.u, B = R[r][z], P = kant < 0 ? this.pad(B, t) : [...this.pad(this.brugbomen()[r][z][1 - kant], t), this.brug, ...this.pad(B, kant ? e.b : e.a)]; return r ? [P, d.i] : [P.reverse(), knoop];
   }
 }
 
 // Wachtrij bij één opening in de spits (deterministische wachtrij, per richting)
 export function wachtrij(etmaal, a) {
   const uur = etmaal * a.spits / 100, r = [uur * a.richting / 100, uur * (1 - a.richting / 100)];
-  const per = r.map(q => { const vast = q >= a.afrij * .985, leeg = vast ? Infinity : q * a.dicht / (a.afrij - q); return { q, n: q * a.dicht / 60, leeg, staart: vast ? Infinity : q * (a.dicht + leeg) / 60 * 7.5 }; });
+  const per = r.map(q => { const vast = q >= a.afrij * .985, leeg = vast ? Infinity : q * a.dicht / (a.afrij - q); return { q, n: q * a.dicht / 60, leeg }; });
   const over = t => per.reduce((s, p) => s + (t <= a.dicht ? p.q * t / 60 : Math.max(0, p.n - (a.afrij - p.q) * (t - a.dicht) / 60)), 0);
-  return { uur, per, n: per[0].n + per[1].n, herstel: Math.max(per[0].leeg, per[1].leeg), staart: Math.max(per[0].staart, per[1].staart), over,
+  return { uur, per, n: per[0].n + per[1].n, herstel: Math.max(per[0].leeg, per[1].leeg), over,
     verlies: per.reduce((s, p) => s + (isFinite(p.leeg) ? p.n * (a.dicht + p.leeg) / 2 / 60 : NaN), 0) };
 }
