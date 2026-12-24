@@ -28,6 +28,8 @@ cd maquette && python3 -m http.server 8000
 
 Open <http://localhost:8000>. Er is niets te installeren; three.js komt van een CDN.
 
+Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt de pagina buiten zoekmachines.
+
 ## Wat staat waar
 
 | Map | Wat |
