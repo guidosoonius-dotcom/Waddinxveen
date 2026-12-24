@@ -1,5 +1,6 @@
 // Verkeer: routes over het echte wegennet (NWB) en de wachtrij bij de hefbrug.
 // Alles hier is rekenwerk zonder beeld, zodat het los te toetsen is (zie pipeline/toets-verkeer.mjs).
+import { VOLGORDE } from './planning.js';
 
 export const BRUG_NU = 10500;          // motorvoertuigen per etmaal over de hefbrug, 2024/2025 (Goudappel, in de Gebiedsvisie Sleutelkwartier Noord). Past bij oudere tellingen: 10.100 in 2003, 11.000 rond 2012
 export const GROEI = {                 // al het andere verkeer op de hefbrug in 2040, dus zonder de wijk
@@ -29,17 +30,17 @@ export const GETELD = {
 };
 export const GOUDAPPEL_BRUG = [12700, 12100]; // hefbrug in 2040 met de wijk, zonder en met knip
 
-// Volgorde van bouwen. S noord begint, in 2028 (gemeentepagina Noordkade, december 2026), en aan S zuid wordt ook al gewerkt (raadsvoorstel december 2026). De rest is een AANNAME.
-export const VOLGORDE = ['S noord', 'S zuid', 'M noord', 'L', 'M zuid'];
-export const begin = kamers => kamers.map(k => VOLGORDE.slice(0, VOLGORDE.indexOf(k.n)).reduce((s, n) => s + kamers.find(q => q.n === n).won, 0)); // hoeveel woningen er staan als een kamer begint
-
-// welk deel van elke kamer er staat bij een aantal woningen
+// hoeveel woningen er staan als een kamer begint, bij bouwen in de vaste volgorde
+export const begin = kamers => kamers.map(k => VOLGORDE.slice(0, VOLGORDE.indexOf(k.n)).reduce((s, n) => s + kamers.find(q => q.n === n).won, 0));
+// welk deel van elke kamer er dan staat bij een aantal woningen
 export const klaar = (kamers, won) => { const b0 = begin(kamers); return kamers.map((k, i) => Math.max(0, Math.min(1, (won - b0[i]) / k.won))); };
 
-// Verkeersvraag bij een aantal woningen: per kamer de nieuwe ritten, de ritten van bedrijven die vertrekken en die van bedrijven die er nog zitten.
-// Verandert de gebruiker het ontwerp, dan staat in k.nu het aantal woningen per kamer (gewogen naar parkeernorm: minder parkeerplekken, minder ritten) en in k.vzNu de m2 voorzieningen (zie budget.js). won telt dan nog steeds in woningen van het plan
-export function vraag(kamers, won, a) {
-  const cum = kamers.reduce((s, k) => s + k.won, 0), deel = klaar(kamers, won), M = kamers.map(k => k.vzNu ?? k.vz), vz = M.map((m, i) => m * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500) * M.reduce((s, m) => s + m, 0) / kamers.reduce((s, k) => s + k.vz, 0);
+// Verkeersvraag: per kamer de nieuwe ritten, de ritten van bedrijven die vertrekken en die van bedrijven die er nog zitten.
+// stand: per kamer welk deel er staat (0 tot 1, zie planning.js), of een aantal woningen in de vaste volgorde
+// Verandert de gebruiker het ontwerp, dan staat in k.nu het aantal woningen per kamer (gewogen naar parkeernorm: minder parkeerplekken, minder ritten) en in k.vzNu de m2 voorzieningen (zie budget.js)
+export function vraag(kamers, stand, a) {
+  const cum = kamers.reduce((s, k) => s + k.won, 0), los = Array.isArray(stand), deel = los ? stand : klaar(kamers, stand), won = los ? kamers.reduce((s, k, i) => s + k.won * deel[i], 0) : stand;
+  const M = kamers.map(k => k.vzNu ?? k.vz), vz = M.map((m, i) => m * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500) * M.reduce((s, m) => s + m, 0) / kamers.reduce((s, k) => s + k.vz, 0);
   return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: (k.nu ?? k.won * Math.max(1, won / cum)) * deel[i] * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })), blijft: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.max(0, 1 - deel[i] * 12) })) };
 }
 

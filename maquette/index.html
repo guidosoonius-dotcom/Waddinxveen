@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Maquette Waddinxveen</title>
-<meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de Noordkade van 0 tot 2.150 woningen volgens het stedenbouwkundig plan van december 2026, laat een schip door de hefbrug en ziet de wachtrij groeien, zet een knip in de Noordkade en vergelijkt een brug en drie tunnels op kosten en effect. Je verandert elk bouwveld zelf: hoger, lager, een park of sociale huur. De maquette rekent grondprijs, bouwkosten, opbrengst, saldo en de spelregels mee en zet varianten naast elkaar. De verkeerscijfers staan naast die van Goudappel en de provincie. Ook het bouwplan voor de volledige maquette staat erin. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel, mock-up.">
+<meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de Noordkade van 0 tot 2.150 woningen volgens het stedenbouwkundig plan van december 2026, laat een schip door de hefbrug en ziet de wachtrij groeien, zet een knip in de Noordkade en vergelijkt een brug en drie tunnels op kosten en effect. Je verandert elk bouwveld zelf: hoger, lager, een park of sociale huur. De maquette rekent grondprijs, bouwkosten, opbrengst, saldo en de spelregels mee en zet varianten naast elkaar. Per deelgebied zie je wanneer scholen, huisartsen en groen er moeten zijn en hoe ver het lopen is. De verkeerscijfers staan naast die van Goudappel en de provincie. Ook het bouwplan voor de volledige maquette staat erin. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel, mock-up.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
@@ -24,6 +24,7 @@
     <p id="jaargroot" hidden></p>
     <p id="legenda" class="legenda"><b>Auto’s per dag door jouw keuzes:</b> <span class="druk">drukker</span> <span class="rustig">rustiger</span></p>
     <p id="legenda-geld" class="legenda" hidden><b>Saldo per bouwveld:</b> kost geld <i></i> levert geld op</p>
+    <div id="legenda-loop" hidden><b id="z-loop-l">Lopen naar</b><div class="rij" id="z-loop" role="group" aria-labelledby="z-loop-l"></div><p id="l-loop"><span>tot 5 minuten</span><span>10</span><span>15</span><span>verder</span></p></div>
     <div id="tip" hidden></div>
     <div id="greep" hidden><button type="button" id="g-lager" aria-label="Dit blok een laag lager">−</button><button type="button" id="g-trek" aria-label="Hoogte van dit blok. Sleep omhoog of omlaag, of gebruik de pijltjes."></button><button type="button" id="g-hoger" aria-label="Dit blok een laag hoger">+</button></div>
     <div id="melding" role="status" hidden></div>
@@ -71,9 +72,35 @@
 
     <div role="tabpanel" id="p-voorzieningen" aria-labelledby="tab-voorzieningen">
       <h2 id="z-kop"></h2>
+      <p id="z-tekst"></p>
+      <h3>Wanneer moet het er zijn?</h3>
+      <div id="z-tl" role="group" aria-label="Tijdlijn per deelgebied en per voorziening"></div>
+      <p class="klein sleutel"><span class="s-bouw">bouw</span><span class="s-open">gaat open</span><span class="s-nodig">nodig vanaf</span></p>
+      <p class="klein">Sleep een balk of een rondje om het jaar te veranderen. Klik op een naam voor uitleg.</p>
+      <div id="z-plek" class="vak" hidden>
+        <div class="tussen"><b id="z-plekkop"></b><button type="button" id="z-plekdicht" class="stil">Sluit</button></div>
+        <div class="stel"><span>Gaat open in</span><button type="button" id="z-eerder" aria-label="Een jaar eerder open">−</button><b id="z-open"></b><button type="button" id="z-later" aria-label="Een jaar later open">+</button></div>
+        <div class="tussen"><select id="z-veld" aria-label="Plek van deze voorziening"></select><button type="button" id="z-verplaats" class="stil" aria-pressed="false">Wijs aan</button></div>
+        <p id="z-pleknoot" class="klein"></p>
+      </div>
+      <div id="z-deel" class="vak" hidden><b id="z-deelkop"></b><dl id="z-deeldl"></dl></div>
+      <p id="z-tijduit"></p>
+      <div class="keus"><span id="z-eind-l">Hele wijk klaar in</span><span class="rij" id="z-eind" role="group" aria-labelledby="z-eind-l"></span></div>
+      <div class="keus"><span id="z-wijze-l">Gaat open</span><span class="rij" id="z-wijze" role="group" aria-labelledby="z-wijze-l"></span></div>
+      <div class="keus"><span id="z-kind-l">Kinderen per 100 woningen</span><span class="rij" id="z-kind" role="group" aria-labelledby="z-kind-l"></span></div>
+      <p id="z-kinduit" class="klein"></p>
+      <h3>Leerlingen in de wijk en plekken op school</h3>
+      <svg id="z-grafiek" role="img" aria-labelledby="z-lees"></svg>
+      <p class="klein sleutel"><span class="s-lln">leerlingen</span><span class="s-plek">plekken</span><span class="s-prog">prognose gemeente</span></p>
+      <p id="z-lees" aria-live="off"></p>
+      <h3 id="z-tabelkop"></h3>
+      <p id="z-loopuit"></p>
+      <div id="z-tabel"><div class="klein zkop"><span>Deelgebied</span><span>Lopen naar school</span><span>Lopen naar huisarts</span><span>Groen per woning</span></div></div>
+      <p id="z-groen" class="klein"></p>
+      <h3>Ook nodig</h3>
       <div id="balansen"></div>
       <p id="groencijfer"></p>
-      <p class="klein">Bestaande scholen (geel), zorg (turquoise), winkels (grijsgroen) en sport (blauw) lichten op in de maquette, uit de BAG. Hoeveel ruimte daar nog is, weet de gemeente. Daarom telt de balans alleen wat er voor de nieuwe bewoners bij moet.</p>
+      <p class="klein">Hoeveel kinderen er komen, hangt af van wie er gaat wonen. De plek van de scholen en het gezondheidscentrum staat nog niet vast. Kinderen uit andere wijken tellen niet mee. De bouwjaren zijn een aanname: S noord begint volgens de gemeente in 2028 en de hele wijk kan tot 2045 duren. <a href="#zorgbron">Bronnen bij deze cijfers</a></p>
     </div>
 
     <div role="tabpanel" id="p-geld" aria-labelledby="tab-geld">
@@ -124,7 +151,7 @@
 <section class="held">
   <div>
     <h2>Bouw Waddinxveen en zie meteen wat het doet</h2>
-    <p>De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.</p>
+    <p>De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, de voorzieningen, het geld en de spelregels. Hier lees je wat eruit komt, hoe zeker dat is en wat er nog bij komt.</p>
     <p><a class="knop" href="#maquette">Open de maquette</a> <a class="knop dun" href="#fasen">Naar de volgende stappen</a></p>
   </div>
   <img src="beeld/wijk.jpg" width="1800" height="1150" alt="Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt">
@@ -218,19 +245,58 @@
   </div>
 </section>
 
+<section class="band" id="scholen">
+  <h2>Met vooral appartementen is er één nieuwe basisschool nodig, rond 2032. Een tweede en derde pas als er veel gezinnen komen</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Wie er komt wonen</th><th>Leerlingen in 2045</th><th>Eerste school nodig</th><th>Tweede school nodig</th><th>Derde school nodig</th></tr></thead>
+    <tbody>
+      <tr><td>Bijna alleen appartementen: 8 kinderen per 100 woningen</td><td data-k="Leerlingen in 2045">117</td><td data-k="Eerste school nodig">2037</td><td data-k="Tweede school nodig">niet</td><td data-k="Derde school nodig">niet</td></tr>
+      <tr><td>Vooral appartementen: 17 kinderen. Hier begint de maquette mee</td><td data-k="Leerlingen in 2045">249</td><td data-k="Eerste school nodig">2032</td><td data-k="Tweede school nodig">niet</td><td data-k="Derde school nodig">niet</td></tr>
+      <tr><td>Appartementen en eengezinswoningen door elkaar: 30 kinderen</td><td data-k="Leerlingen in 2045">440</td><td data-k="Eerste school nodig">2030</td><td data-k="Tweede school nodig">2038</td><td data-k="Derde school nodig">niet</td></tr>
+      <tr><td>De rekenregel van de gemeente: 50 kinderen</td><td data-k="Leerlingen in 2045">733</td><td data-k="Eerste school nodig">2029</td><td data-k="Tweede school nodig">2034</td><td data-k="Derde school nodig">2039</td></tr>
+      <tr><td>Dezelfde 50 kinderen, met een wijk die al in 2036 klaar is</td><td data-k="Leerlingen in 2045">733</td><td data-k="Eerste school nodig">2029</td><td data-k="Tweede school nodig">2032</td><td data-k="Derde school nodig">2034</td></tr>
+      <tr><td>Ter vergelijking: de planning van de gemeente</td><td data-k="Leerlingen op de piek">734 in 2036</td><td data-k="Eerste school open">2030</td><td data-k="Tweede school open">2030</td><td data-k="Derde school open">2035</td></tr>
+    </tbody>
+  </table></div>
+  <p class="klein" style="margin:14px 0 28px">Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodra De Kleurrijk vol is, de dichtstbijzijnde school, met nog plek voor ongeveer 60 leerlingen. De volgende is nodig zodra de vorige vol is, met 250 leerlingen. De maquette laat de wijk in 2045 klaar zijn, omdat het raadsvoorstel rekent op 15 tot 20 jaar bouwen. De prognose van de gemeente past bij een wijk die in 2036 klaar is.</p>
+  <h3>Per deelgebied, met 17 kinderen per 100 woningen</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Deelgebied</th><th>Bouw</th><th>Tijdens de bouw nodig</th><th>Lopen naar een basisschool</th><th>Lopen naar een huisarts</th><th>Openbaar groen per woning</th></tr></thead>
+    <tbody>
+      <tr><td>S noord</td><td data-k="Bouw">2028 tot 2030</td><td data-k="Nodig">Niets extra</td><td data-k="Naar een basisschool">7 minuten, straks 3</td><td data-k="Naar een huisarts">16 minuten, straks 4</td><td data-k="Groen per woning">45 m²</td></tr>
+      <tr><td>S zuid</td><td data-k="Bouw">2030 tot 2034</td><td data-k="Nodig">Eerste school (2032) en huisartsen (2034)</td><td data-k="Naar een basisschool">8 minuten, straks 1</td><td data-k="Naar een huisarts">4 minuten</td><td data-k="Groen per woning">28 m²</td></tr>
+      <tr><td>M noord</td><td data-k="Bouw">2034 tot 2039</td><td data-k="Nodig">Niets extra</td><td data-k="Naar een basisschool">7 minuten, straks 3</td><td data-k="Naar een huisarts">14 minuten, straks 4</td><td data-k="Groen per woning">37 m²</td></tr>
+      <tr><td>L</td><td data-k="Bouw">2039 tot 2042</td><td data-k="Nodig">Niets extra</td><td data-k="Naar een basisschool">7 minuten, straks 5</td><td data-k="Naar een huisarts">9 minuten, straks 8</td><td data-k="Groen per woning">48 m²</td></tr>
+      <tr><td>M zuid</td><td data-k="Bouw">2042 tot 2045</td><td data-k="Nodig">Niets extra</td><td data-k="Naar een basisschool">7 minuten, straks 2</td><td data-k="Naar een huisarts">7 minuten</td><td data-k="Groen per woning">26 m²</td></tr>
+    </tbody>
+  </table></div>
+  <p class="klein" style="margin:14px 0 28px">‘Straks’ betekent: de drie scholen en het gezondheidscentrum uit het plan staan er allemaal. De bouwjaren zijn mijn aanname. Van de gemeente is alleen bekend dat S noord in 2028 begint.</p>
+  <div class="beelden los">
+    <figure><img src="beeld/huisarts-nu.jpg" width="1400" height="894" loading="lazy" alt="De wijk van bovenaf, met donkerblauwe blokken in het noorden"><figcaption>Lopen naar een huisarts zonder gezondheidscentrum in de wijk. Hoe donkerder, hoe verder.</figcaption></figure>
+    <figure><img src="beeld/huisarts-straks.jpg" width="1400" height="894" loading="lazy" alt="Dezelfde wijk met een gezondheidscentrum in het noorden en overal lichtere blokken"><figcaption>Met een gezondheidscentrum in M noord. Van S noord is het dan 4 minuten in plaats van 16.</figcaption></figure>
+  </div>
+  <div class="kol">
+    <div><h3>Waarom het aantal kinderen zoveel uitmaakt</h3><p>De gemeente rekent met 50 kinderen per 100 woningen, op basis van nieuwe wijken in de regio. Dat past bij nieuwe buurten met bijna alleen eengezinswoningen: daar wonen er gemiddeld 48. Waar 70 tot 85% van de woningen een appartement is, zijn het er 16,5. Dat komt uit maar tien buurten, dus het is een ruwe maat. In het centrum van Waddinxveen zijn het er 16. Hoeveel appartementen de Noordkade krijgt, staat niet in het plan. Op haar website schrijft de gemeente dat er veel komen.</p></div>
+    <div><h3>Als de scholen volgens planning opengaan</h3><p>Met 17 kinderen per 100 woningen wonen er in 2030 nog maar 33 leerlingen in de wijk. Pas vanaf 2038 zijn het er 145, het aantal waarmee een school in Waddinxveen kan blijven bestaan. Tot die tijd moeten er kinderen uit andere wijken komen. De gemeente schrijft zelf dat het tempo meegaat met de bouw, en dat de nieuwe scholen ook kleine tekorten van drie andere scholen kunnen opvangen.</p></div>
+    <div><h3>In het eerste deelgebied is geen plek voor een school</h3><p>S noord begint volgens de gemeente in 2028. Op de kaart van het plan staat daar geen plek voor een school, wel in S zuid, M noord en M zuid. Een school die in 2030 opengaat, moet dus in een later deelgebied vooruit gebouwd worden. De maquette zet de eerste twee in S zuid en de derde in M noord. Dat is mijn keuze, en je kunt ze verplaatsen.</p></div>
+    <div><h3>Huisartsen: genoeg patiënten rond 2034</h3><p>Volgens de huisartsen hadden ongeveer 1.000 inwoners van Waddinxveen in 2025 geen huisarts. Komen de nieuwe bewoners daarbij, dan zijn er rond 2034 genoeg patiënten voor één huisarts en in 2045 voor twee. In het plan is in de eerste fase ruimte voor ongeveer drie, zonder jaartal. De gemeente onderzoekt ook een gezondheidscentrum op sportpark De Sniep en aan het Zuiveringspad. Komt dat er eerder, dan kan dit later.</p></div>
+    <div><h3>Groen is dichtbij, per woning is het minder dan het richtgetal</h3><p>Nieuwe bewoners lopen gemiddeld 2 minuten naar een park van minstens een halve hectare, en hoogstens 5. Per woning is er ongeveer 37 m² openbaar groen. Een veelgebruikt richtgetal is 75 m², maar dat is geen wet. Met de binnentuinen erbij is het 55 m².</p></div>
+    <div><h3>Zo meet ik de afstand</h3><p>De maquette zoekt de kortste route te voet, over echte straten, paden en bruggen, met 80 meter per minuut. Nieuwe straten en bruggen tellen mee zodra daar woningen staan. Ik heb twintig routes naast het landelijke wegenbestand gelegd: gemiddeld 1% verschil, per route hoogstens 6%. Klik op een huis en je ziet de route.</p></div>
+  </div>
+</section>
+
 <div class="beelden">
   <figure><img src="beeld/hefbrug.jpg" width="1800" height="1150" loading="lazy" alt="De hefbrug van Waddinxveen als schaalmodel, met de val omhoog en rode linten op de wegen ernaartoe"><figcaption>De hefbrug, gemodelleerd en gerenderd in Blender. In de maquette gaat hij echt omhoog.</figcaption></figure>
   <figure><img src="beeld/kleur.jpg" width="1600" height="1022" loading="lazy" alt="Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden"><figcaption>Dezelfde stad in de stijl Kleur, rechtstreeks uit de maquette.</figcaption></figure>
 </div>
 
 <section class="band" id="fasen">
-  <h2>De volgende stap: zien wanneer de scholen, de huisarts en het groen er moeten zijn</h2>
+  <h2>De volgende stap: zien welke huizen meer geluid en uitlaatgas krijgen</h2>
   <ol class="fasen">
-    <li><b>1. Groen, scholen en zorg</b><span>Per deelgebied zie je hoeveel groen er op loopafstand is, en in welk jaar de scholen en het gezondheidscentrum er moeten staan.</span><em>Welkom: leerlingenprognose en capaciteit per school.</em></li>
-    <li><b>2. Geluid en lucht</b><span>Welke gevels krijgen meer geluid en uitlaatgas door het extra verkeer, en wat scheelt een knip of een tunnel?</span><em>Nodig: rekenregels van het RIVM.</em></li>
-    <li><b>3. Verkeer voor heel Waddinxveen</b><span>Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn.</span><em>Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.</em></li>
-    <li><b>4. Geld door de jaren</b><span>Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting?</span><em>Welkom: eigen cijfers van de gemeente.</em></li>
-    <li><b>5. Klaar voor het grote scherm</b><span>Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst.</span><em>Nodig: niets.</em></li>
+    <li><b>1. Geluid en lucht</b><span>Welke gevels krijgen meer geluid en uitlaatgas door het extra verkeer, en wat scheelt een knip of een tunnel?</span><em>Nodig: rekenregels van het RIVM.</em></li>
+    <li><b>2. Verkeer voor heel Waddinxveen</b><span>Van een uitsnede van 2,5 bij 2,6 km naar de hele gemeente, met de spits per kruispunt en de andere bouwplannen op dezelfde tijdlijn.</span><em>Welkom: het onderzoek van Goudappel en het Mobiliteitsplan.</em></li>
+    <li><b>3. Geld door de jaren</b><span>Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting?</span><em>Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.</em></li>
+    <li><b>4. Klaar voor het grote scherm</b><span>Een openingsfilm van een paar minuten, een vaste route langs de varianten en bij elk getal de herkomst.</span><em>Nodig: niets.</em></li>
   </ol>
 </section>
 
@@ -251,7 +317,8 @@
   <div class="scroll"><table>
     <thead><tr><th>Onderdeel</th><th>In de maquette</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Noordkade</td><td>Vijf kamers met blokken, hoven, sloten, straten en vier parkeerhubs, overgetrokken van de proefverkaveling. Per kamer wijkt het vloeroppervlak minder dan 2% af.</td><td><span class="bron">Bron</span>: DOSP november 2026, pagina 36, 48 en 119. <span class="aanname">Aanname</span>: het aantal lagen per blok en de volgorde van bouwen. S noord gaat volgens de gemeente als eerste, in 2028</td></tr>
+      <tr><td>Noordkade</td><td>Vijf kamers met blokken, hoven, sloten, straten en vier parkeerhubs, overgetrokken van de proefverkaveling. Per kamer wijkt het vloeroppervlak minder dan 2% af.</td><td><span class="bron">Bron</span>: DOSP november 2026, pagina 36, 48 en 119. <span class="aanname">Aanname</span>: het aantal lagen per blok</td></tr>
+      <tr><td>Bouwjaren</td><td>S noord 2028 tot 2030, S zuid tot 2034, M noord tot 2039, L tot 2042 en M zuid tot 2045. Dat zijn ongeveer 90 woningen per jaar. Je kunt elk jaar verslepen.</td><td><span class="bron">Bron</span>: gemeente (S noord begint in 2028) en raadsvoorstel (15 tot 20 jaar bouwen). <span class="aanname">Aanname</span>: de volgorde daarna en het tempo</td></tr>
       <tr><td>Wat blijft staan</td><td>Matse, de Dobbelmannmuur, de schoorsteen, de watertoren en de andere panden die het plan bewaart</td><td><span class="bron">Bron</span>: DOSP november 2026 en BAG</td></tr>
       <tr><td>Ritten van de wijk</td><td>9.500 per dag bij 1.500 woningen en 11.900 bij 2.150, nu 2.700</td><td><span class="bron">Bron</span>: Goudappel, 27 oktober 2025, in de memo aan de raad. <span class="aanname">Aanname</span>: 3,7 ritten per woning en 3.950 ritten voor de andere functies, afgeleid uit die twee punten</td></tr>
       <tr><td>Bestemmingen</td><td>35% van de ritten blijft in het dorp. De rest gaat naar acht richtingen, waaronder Gouda, Rotterdam en Den Haag. 28% gaat over de hefbrug.</td><td><span class="bron">Bron</span>: het verkeersmodel van de gemeente (2021) en een meting van de provincie met TomTom-gegevens. <span class="aanname">Aanname</span>: de 35% en de verdeling over de wegen</td></tr>
@@ -271,8 +338,11 @@
       <tr><td>Panden kopen, slopen, saneren en de wijk aanleggen</td><td>€ 94 miljoen voor de hele Noordkade. Extra lagen maken dat niet duurder.</td><td><span class="bron">Bron</span>: EIB, gemiddelde van 26 oude bedrijventerreinen, € 63.600 per woning bij 62 woningen per hectare in 2023. <span class="aanname">Aanname</span>: de Noordkade is gemiddeld, en 8% prijsstijging sindsdien</td></tr>
       <tr><td>Parkeren in geld</td><td>€ 10.000 tekort per plek in een hub en € 17.000 onder een binnentuin</td><td><span class="bron">Bron</span>: rekenvoorbeeld van de provincie Noord-Holland en EIB. <span class="aanname">Aanname</span>: dat dit ook voor deze hubs geldt</td></tr>
       <tr><td>Bijdragen</td><td>€ 5 miljoen van het Rijk en € 5 miljoen van de gemeente. Per woning gaat er € 1.850 tot 5.130 naar voorzieningen buiten de wijk, behalve bij sociale huur.</td><td><span class="bron">Bron</span>: Woningbouwimpuls, raadsbesluit van oktober 2024 en Nota kostenverhaal 2025</td></tr>
-      <tr><td>Scholen en zorg</td><td>Drie basisscholen, een kindcentrum, een gezondheidscentrum en een buurtcentrum. Per woning 2,1 inwoner en 0,17 leerling.</td><td><span class="bron">Bron</span>: DOSP. <span class="aanname">Aanname</span>: inwoners en leerlingen per woning</td></tr>
-      <tr><td>Groen</td><td>Van 4% naar 38%, waarvan 26% openbaar. Eén nieuwe boom per huishouden.</td><td><span class="bron">Bron</span>: DOSP, pagina 122, en een motie van de raad. <span class="aanname">Aanname</span>: de plek van elke boom</td></tr>
+      <tr><td>Leerlingen</td><td>17 per 100 woningen. Daarvan gaat 95% in de wijk naar school. Met de knoppen kies je 8, 30 of 50.</td><td><span class="bron">Bron</span>: 263 nieuwe buurten in de cijfers van het CBS over 2024, en het huisvestingsplan van de gemeente (50 per 100 en 95%). De gemeente schrijft op haar website dat er veel appartementen komen. <span class="aanname">Aanname</span>: dat het er zoveel zijn als in de buurten met 70 tot 85% appartementen</td></tr>
+      <tr><td>Scholen</td><td>Drie nieuwe scholen met samen plek voor 750 leerlingen, in bouwveld 32, 33 en 9. De jaren 2030, 2030 en 2035 komen van de gemeente.</td><td><span class="bron">Bron</span>: DOSP november 2026, pagina 11 en 88, en het huisvestingsplan. Dat plan houdt 2030 tot 2035 aan voor de eerste twee en 2035 tot 2040 voor de derde. <span class="aanname">Aanname</span>: welk bouwveld het wordt</td></tr>
+      <tr><td>Huisartsen</td><td>Eén huisarts per 2.095 patiënten en 2,1 inwoner per woning. Het gezondheidscentrum van 600 m² staat in bouwveld 12 en heeft plek voor ongeveer drie huisartsen.</td><td><span class="bron">Bron</span>: Nederlandse Zorgautoriteit, Landelijke Huisartsen Vereniging (190 m² per praktijk) en DOSP, pagina 11. <span class="aanname">Aanname</span>: het bouwveld, het aantal inwoners, en dat de inwoners zonder huisarts meetellen</td></tr>
+      <tr><td>Looptijd</td><td>80 meter per minuut, naar de twaalf plekken met een basisschool en de zes met huisartsen die er nu zijn, plus de nieuwe.</td><td><span class="bron">Bron</span>: BGT en BAG, met de adressen van de scholen en praktijken zelf. <span class="aanname">Aanname</span>: de loopsnelheid en waar een blok zijn deur heeft</td></tr>
+      <tr><td>Groen</td><td>Van 4% naar 38%, waarvan 26% openbaar. Per woning 26 tot 48 m² openbaar groen, afhankelijk van het deelgebied. Eén nieuwe boom per huishouden.</td><td><span class="bron">Bron</span>: DOSP, pagina 121 en 122, en een motie van de raad. Het richtgetal van 75 m² komt van Natuur &amp; Milieu. <span class="aanname">Aanname</span>: de plek van elke boom</td></tr>
       <tr><td>Gebouwen en bouwjaren</td><td>11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen</td><td><span class="bron">Bron</span>: BAG en 3D Basisvoorziening (PDOK)</td></tr>
       <tr><td>Wegen, water, groen</td><td>Echte vlakken in de uitsnede en een echt wegennet voor de hele gemeente. De snelheid per weg is geschat.</td><td><span class="bron">Bron</span>: BGT en NWB (PDOK)</td></tr>
       <tr><td>Hefbrug</td><td>45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie.</td><td><span class="bron">Bron</span>: maten van Wikipedia</td></tr>
@@ -287,6 +357,8 @@
     <div><h3>Wat mensen doen als er een nieuwe verbinding ligt</h3><p>Naar een brug of tunnel bij de Noordkade of de hefbrug is geen openbaar onderzoek gedaan. De maquette geeft daar een grove schatting met een ondergrens en een bovengrens.</p></div>
     <div><h3>Hoe de wijk er precies uitziet</h3><p>De proefverkaveling is volgens het plan indicatief. De parkeerhub in M-Noord staat op pagina 36 ten westen van de hoofdstraat en op pagina 79 ten oosten ervan. De maquette volgt pagina 36.</p></div>
     <div><h3>Wat een tunnel bij de hefbrug kost</h3><p>Er is geen raming en geen ontwerp. De bandbreedte laat alleen zien wat vergelijkbare tunnels elders kosten.</p></div>
+    <div><h3>Hoeveel kinderen er komen wonen</h3><p>Dat hangt af van het soort woningen en van wie ze koopt of huurt. Een verdeling in appartementen en eengezinswoningen maakt dit veel zekerder. In een nieuwe wijk daalt het aantal leerlingen na een tijd ook weer. De gemeente rekent op 734 in 2036 en 613 in 2044. De maquette houdt het gelijk.</p></div>
+    <div><h3>Wanneer welk deelgebied aan de beurt is</h3><p>Van de gemeente is alleen het begin van S noord bekend. Ook S zuid wordt al uitgewerkt. Het oude pand van Matse in M noord wordt verbouwd tot 66 appartementen, los van de volgorde in de maquette.</p></div>
     <div><h3>Wat de gemeente zelf rekent</h3><p>De grondexploitatie van de Noordkade is niet openbaar. Een deel van de grond is van anderen. Een tekort of overschot daar komt dus niet bij de gemeente terecht. Hoe dat verdeeld is, weet ik niet.</p></div>
     <div><h3>Of een hoger blok op die plek past</h3><p>Hoger dan de basishoogte mag alleen in het midden van het plangebied, niet aan de randen. Dat toetst de maquette niet. Zon, wind, de lengte van gevels en de opening naar de binnentuin ook niet.</p></div>
     <div><h3>Dit vervangt geen onderzoek</h3><p>De maquette laat zien hoe het werkt en waar het knelt. Een besluit hoort op de verkeersstudie en de grondexploitatie van de gemeente te rusten.</p></div>
@@ -296,9 +368,9 @@
 <section class="band">
   <h2>Zo is het gemaakt</h2>
   <div class="kol">
-    <div><h3>Van dronegame naar maquette</h3><p>Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele maquette is samen 3,9 MB aan kaartdata.</p></div>
+    <div><h3>Van dronegame naar maquette</h3><p>Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele maquette is samen 4,0 MB aan kaartdata.</p></div>
     <div><h3>Blender doet mee</h3><p>De Blender-MCP uit je Gouda-project staat ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in Blender gerenderd, uit het datapakket van de maquette.</p></div>
-    <div><h3>Rekenen zonder zwarte doos</h3><p>Verkeer, wachtrij en geld staan in drie korte bestanden met eigen toetsen. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.</p></div>
+    <div><h3>Rekenen zonder zwarte doos</h3><p>Verkeer, wachtrij, geld, voorzieningen en looproutes staan elk in een kort bestand met een eigen toets. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.</p></div>
   </div>
 </section>
 
@@ -347,6 +419,21 @@
     <li><a href="https://rtvmiddenholland.nl/nieuws/nieuwe-woonwijk-noordkade-komt-steeds-dichterbij">RTV Midden-Holland</a> en <a href="https://www.hartvanwaddinxveen.nl/nieuws/algemeen/31245/meer-betaalbare-woningen-voor-noordkade">Hart van Waddinxveen</a>: € 5 miljoen van het Rijk en € 5 miljoen van de gemeente, 2024</li>
     <li><a href="https://www.rvo.nl/subsidies-financiering/realisatiestimulans">RVO: Realisatiestimulans</a> (€ 7.000 per betaalbare woning, niet samen met de Woningbouwimpuls en daarom niet meegeteld)</li>
     <li><a href="https://www.ad.nl/waddinxveen/nu-al-grote-zorgen-over-inrichting-toekomstige-nieuwe-wijk-in-waddinxveen~af055f4d">AD</a> en <a href="https://www.cda.nl/zuid-holland/waddinxveen/nieuws/cda-waddinxveen-zet-in-op-bereikbare-groene-en-leefbare-noordkade">CDA Waddinxveen</a>: voorstel in de raad voor een basishoogte van vijf lagen, december 2026</li>
+  </ul>
+  <h3 id="zorgbron">Scholen, zorg en groen</h3>
+  <ul class="bronnen">
+    <li><a href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-13620/1/bijlage/exb-2026-13620.pdf">Gemeente Waddinxveen: Integraal Huisvestingsplan Onderwijs 2025-2029</a> (leerlingenprognose, ruimte per school, 50 kinderen per 100 woningen en de planning, pagina 17 tot 26)</li>
+    <li><a href="https://zoek.officielebekendmakingen.nl/stcrt-2022-28567.html">Staatscourant 2022, 28567</a> (een basisschool in Waddinxveen heeft op den duur minstens 145 leerlingen nodig, 2023 tot 2028)</li>
+    <li><a href="https://service.pdok.nl/cbs/wijkenbuurten/2024/wfs/v1_0?request=GetCapabilities&amp;service=WFS">CBS: kerncijfers wijken en buurten 2024, via PDOK</a> (leerlingen en appartementen per buurt, zelf doorgerekend)</li>
+    <li><a href="https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten/noordkade">Gemeente Waddinxveen: Noordkade</a> (S noord begint in 2028, en er komen veel appartementen)</li>
+    <li><a href="https://www.hartvanwaddinxveen.nl/nieuws/algemeen/27747/nieuwe-woonwijk-noordkade-mogelijk-pas-in-2045-klaar">Hart van Waddinxveen: nieuwe woonwijk mogelijk pas in 2045 klaar</a></li>
+    <li><a href="https://www.wonen360.nl/article/9888290/voormalige-meubelfabriek-matse-maakt-plaats-voor-66-appartementen">Wonen360: 66 appartementen in de voormalige meubelfabriek Matse</a></li>
+    <li><a href="https://www.waddinxveen.nl/maatschappelijke-voorzieningen-waddinxveen/obs-de-gouwe">Gemeente Waddinxveen: OBS De Gouwe</a> en <a href="https://www.waddinxveen.nl/maatschappelijke-voorzieningen-waddinxveen/project-sportpark-de-sniep">sportpark De Sniep</a> (de school verhuist volgens planning in 2031)</li>
+    <li><a href="https://www.waddinxveen.nl/huisartsen-en-gezondheidscentra/">Gemeente Waddinxveen: huisartsen en gezondheidscentra</a> (waar een nieuw gezondheidscentrum kan komen)</li>
+    <li><a href="https://www.hartvanwaddinxveen.nl/nieuws/algemeen/28549/waddinxveen-ambitieus-bezig-met-plannen-voor-extra-buurthuis-">Hart van Waddinxveen: raadsvergadering van april 2025</a> (ongeveer 1.000 inwoners zonder huisarts)</li>
+    <li><a href="https://www.lhv.nl/uw-beroep/over-de-huisarts/kerncijfers-huisartsenzorg">Landelijke Huisartsen Vereniging: kerncijfers</a> (2.095 patiënten per huisarts) en <a href="https://bouwstenen.nl/Nijpend_ruimtetekort_voor_huisartsen">Bouwstenen</a> (190 m² per praktijk)</li>
+    <li><a href="https://natuurenmilieu.nl/app/uploads/NM2024-Onderzoek-Tekort-aan-groen-in-Nederlandse-steden.pdf">Natuur &amp; Milieu: tekort aan groen in steden, 2024</a> (75 m² openbaar groen per woning)</li>
+    <li><a href="https://www.volkshuisvestingnederland.nl/site/binaries/site-content/collections/documents/2026/12/18/handreiking-groen-in-en-om-de-stad-2.0-gios/handreiking-groen-in-en-om-de-stad-2.0.pdf">Het Rijk: Handreiking Groen in en om de Stad 2.0, december 2026</a> (groen op hoogstens 300 meter lopen)</li>
   </ul>
 </section>
 </article>

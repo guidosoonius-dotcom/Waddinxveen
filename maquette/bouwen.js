@@ -1,7 +1,8 @@
 // Tabbladen Bouwen en Geld: een bouwveld kiezen, blokken optillen, varianten vergelijken, de spelregels en de som.
 // Het rekenwerk zit in budget.js, de scène in wereld.js. app.js geeft de toestand T en wat hulpjes mee.
 import { Ontwerp, bereken, regels, band, hubsMee, SOORT, KOST, GELD, GROEN, NORM, VARIANT, LAAGST, HOOGST } from './budget.js';
-import { TOTAAL_PLAN, OEVERS, klaar, wachtrij } from './verkeer.js';
+import { TOTAAL_PLAN, OEVERS, wachtrij } from './verkeer.js';
+import { EIND, VOLGORDE, deelOp, stopjaar } from './planning.js';
 
 const $ = id => document.getElementById(id), tel = (L, f = x => x) => L.reduce((s, x) => s + f(x), 0), tussen = (a, x, b) => Math.max(a, Math.min(b, x));
 // kleuren op de maquette. Voor wie: vast per soort, zoals in het paneel. Geld: van tekort via neutraal naar overschot
@@ -10,17 +11,17 @@ const SOORTKLEUR = { sociaal: '#2a6fc4', midden: '#b85a94', koop: '#2f8f5b', vri
 export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor, meld, opnieuw, zetTab, bewaar, hef, bezet }) {
   const P = W.P, O = new Ontwerp(P), O0 = new Ontwerp(P), rust = matchMedia('(prefers-reduced-motion: reduce)').matches, C = Object.fromEntries(Object.entries(KLEUR).map(([k, h]) => [k, new W.THREE.Color(h).toArray()]));
   const lijst = Object.entries(VARIANT).map(([id, v]) => { const o = new Ontwerp(P); v.maak(o); return { id, naam: v.naam, uitleg: v.uitleg, o }; }); // de vaste varianten, daarna wat je zelf bewaart
-  const volg = P.kamers.map((_, i) => i).sort((a, b) => W.cumK[a] - W.cumK[b]); // volgorde van bouwen
-  let N = TOTAAL_PLAN, af, nu, plan0, plan, toets, wijst = 0, vorige = [], trek = null, heel = true, golf = false;
+  const volg = VOLGORDE.map(n => P.kamers.findIndex(k => k.n === n)); // volgorde van bouwen in het begin
+  let N = TOTAAL_PLAN, stop = EIND, af, nu, plan0, plan, toets, wijst = 0, vorige = [], trek = null, heel = true, golf = false;
 
   // ---- de som. N: woningen in het ontwerp. af: als alles er staat. nu: tot het aantal op de schuif. plan: het plan van december tot hetzelfde punt
   function som() {
     N = Math.round(bereken(O).won); af = bereken(O, T.won > N ? T.won : 0, T.geld); plan0 = bereken(O0, 0, T.geld); toets = regels(O, af); if (af.won < T.won - 1 && T.won > N) T.won = Math.round(af.won); // geen bouwveld meer over om op te bouwen
-    if (T.won < N) { const deel = klaar(P.kamers, alsPlan(T.won)); nu = bereken(O, 0, T.geld, deel); plan = bereken(O0, 0, T.geld, deel); } else { nu = af; plan = plan0; }
+    stop = T.won < N ? stopjaar(T.jaren, af.kamers.map(k => k.won), T.won) : EIND; if (T.won < N) { const d = deel(EIND); nu = bereken(O, 0, T.geld, d); plan = bereken(O0, 0, T.geld, d); } else { nu = af; plan = plan0; }
     P.kamers.forEach((k, i) => { k.nu = af.kamers[i].auto; k.vzNu = af.kamers[i].vz; }); // zo rekent verkeer.js met jouw ontwerp
   }
-  // zoveel woningen van jouw ontwerp staan gelijk aan zoveel woningen van het plan: de wijk groeit altijd in dezelfde volgorde, hoe hoog je ook bouwt
-  const alsPlan = (w, tijd = 1) => { if (!Math.floor(af.won)) return TOTAAL_PLAN * tijd; if (w >= Math.floor(af.won)) return TOTAAL_PLAN; let c = 0, uit = 0; for (const i of volg) { if (w <= c) break; const n = af.kamers[i].won; uit = W.cumK[i] + (n ? Math.min(1, (w - c) / n) : 1) * P.kamers[i].won; c += n; } return uit; };
+  // welk deel van elk deelgebied er in een jaar staat. Vraagt de schuif minder woningen dan het ontwerp heeft, dan stopt de bouw zodra dat aantal er is
+  const deel = t => deelOp(T.jaren, Math.min(t, stop)), woningen = t => tel(deel(t).map((d, i) => d * af.kamers[i].won));
   // auto's erbij op de hefbrug als een ontwerp helemaal af is, met de keuzes die nu in het tabblad Verkeer staan
   const bij = (x, p, s = 1) => nl(rond(Math.abs(x - p) < s / 2 ? p : x, s)); // een verschil met het plan dat kleiner is dan de afronding, telt niet als verschil
   const brug = u => { const h = hef(), vz = tel(u.kamers, k => k.vz), F = T.a.functies * vz / tel(P.kamers, k => k.vz); return tel(u.kamers.map((k, i) => (k.auto * T.a.ritten + (vz ? F * k.vz / vz : 0)) * h.delen[i])) - h.weg + h.dorp; };
@@ -39,15 +40,16 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
   function til(L, d) { const v = L[0].V; if (isPark(v) || !L.some(b => tussen(LAAGST, b.l + d, HOOGST) !== b.l)) return; doe(() => { for (const b of L) O.til(b, d); }); }
   function kies(n, b = -1) {
     const v = n && O.veld(n); if (v && (b < 0 || O.B[b].v !== n)) b = v.B.reduce((m, q) => af.L[q.i] > af.L[m.i] ? q : m).i; T.kies = v ? [v.n, b] : null;
-    if (v && W.U.uWon.value < W.wijk[b].cum + W.wijk[b].w) opnieuw(Math.max(N, T.won)); else toon(); bewaar();
+    if (v && !W.staat(b)) opnieuw(Math.max(N, T.won)); else toon(); bewaar();
   }
 
   // ---- de maquette: hoogte, kleur en omlijning
   const LEEG = new Set(); let perM2 = new Map();
+  let kleurVan = null; // tabblad Voorzieningen kleurt de blokken zelf, zie voorzieningen.js
   function beeld() {
-    const geld = T.tab === 'geld', bouw = T.tab === 'bouwen'; if (geld) perM2 = new Map(af.velden.map(v => [v.n, v.saldo / v.a]));
+    const geld = T.tab === 'geld', bouw = T.tab === 'bouwen', loop = T.tab === 'voorzieningen' && kleurVan; if (geld) perM2 = new Map(af.velden.map(v => [v.n, v.saldo / v.a]));
     const warm = v => { const t = tussen(-1, (perM2.get(v.n) || 0) / 600, 1), k = t < 0 ? C.min : C.plus; return [...C.nul.map((q, i) => q + (k[i] - q) * Math.abs(t)), .96]; };
-    const kleur = O.B.map(({ V }) => V.hub ? null : geld ? warm(V) : V.f === 'voorziening' ? [...C.voorziening, .9] : SOORTKLEUR[V.mix] ? [...C[V.mix], .86] : null);
+    const kleur = O.B.map(({ V, i }) => loop ? loop(i, V) : V.hub ? null : geld ? warm(V) : V.f === 'voorziening' ? [...C.voorziening, .9] : SOORTKLEUR[V.mix] ? [...C[V.mix], .86] : null);
     W.zetWijk(O.B.map(b => isPark(b.V) ? 0 : af.L[b.i]), kleur, O.B.map(b => bouw && T.kies?.[1] === b.i ? 1 : 0), O.V.filter(isPark).map(v => v.n), golf); golf = false; lijnen();
   }
   const lijnen = () => W.lijnen(T.tab === 'bouwen' || T.tab === 'geld' && !heel ? T.kies?.[0] : 0, wijst, T.tab === 'bouwen' ? toets.mis : LEEG);
@@ -84,7 +86,7 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
     let welke = null; for (const v of lijst) { let e = regelV.get(v.id); if (!e) { e = maak('button', { type: 'button', onclick: () => { if (zelfde(v.o, JSON.stringify(O.uit()))) return; doe(() => O.in(JSON.parse(JSON.stringify(v.o.uit()))), true); dichtbij(); } }, maak('b'), maak('span'), maak('span'), maak('span')); regelV.set(v.id, e); $('varianten').insertBefore(e, $('v-eigen')); } vul(e, v.naam, bereken(v.o, 0, T.geld)); const z = zelfde(v.o, tekst); if (z) welke = v; e.setAttribute('aria-pressed', z); }
     $('v-eigen').hidden = !!welke; if (!welke) vul($('v-eigen'), 'Jouw ontwerp', af); $('v-uitleg').textContent = welke ? welke.uitleg : `${O.gewijzigd ? `Je hebt ${O.gewijzigd} bouwveld${O.gewijzigd === 1 ? '' : 'en'} veranderd.` : ''}${T.won > N ? ' De schuif legt extra lagen op de blokken: eerst overal waar het mag, daarna ook daarboven.' : ''}`.trim(); $('bewaar').disabled = !!welke; $('ongedaan').disabled = !vorige.length;
     const g = u => (GROEN + tel(u.velden, q => q.f === 'park' ? q.a - O.veld(q.n).tuin : 0)) / Math.max(1, u.won), h = hef(), w = u => wachtrij(h.basis + brug(u), T.a).n;
-    $('b-cijfers').replaceChildren(rij('Sociale huurwoningen', nl(af.soort[0]), nl(plan0.soort[0])), ...(OEVERS[T.over].vrij ? [] : [rij('Auto’s wachtend bij een brugopening', nl(w(af)), nl(w(plan0)))]), rij('Parkeerplekken nodig', bij(af.plek, plan0.plek, 10), nl(rond(plan0.plek, 10))), rij('Leerlingen op de basisschool', bij(af.won * KEN.lln, plan0.won * KEN.lln, 5), nl(rond(plan0.won * KEN.lln, 5))), rij('Groen per woning', af.won < 1 ? '–' : `${nl(g(af))} m²`, `${nl(g(plan0))} m²`));
+    $('b-cijfers').replaceChildren(rij('Sociale huurwoningen', nl(af.soort[0]), nl(plan0.soort[0])), ...(OEVERS[T.over].vrij ? [] : [rij('Auto’s wachtend bij een brugopening', nl(w(af)), nl(w(plan0)))]), rij('Parkeerplekken nodig', bij(af.plek, plan0.plek, 10), nl(rond(plan0.plek, 10))), rij('Leerlingen op de basisschool', bij(af.won * KEN.lln, plan0.won * KEN.lln, 1), nl(Math.round(plan0.won * KEN.lln))), rij('Groen per woning', af.won < 1 ? '–' : `${nl(g(af))} m²`, `${nl(g(plan0))} m²`));
   }
   $('bewaar').onclick = () => { vast(); const n = lijst.filter(v => v.eigen).length; if (n > 3) { const i = lijst.findIndex(v => v.eigen), [weg] = lijst.splice(i, 1); regelV.get(weg.id).remove(); regelV.delete(weg.id); } bewaarOntwerp(O.uit(), `Ontwerp ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[(teller = teller % 26 + 1) - 1]}`); verder(); };
   let teller = 0; const bewaarOntwerp = (uit, naam) => { const o = new Ontwerp(P); o.in(JSON.parse(JSON.stringify(uit))); lijst.push({ id: naam, naam, uitleg: 'Door jou bewaard om te vergelijken.', o, eigen: true }); };
@@ -139,7 +141,7 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.matches?.('input')) { e.preventDefault(); ongedaan(); } if (e.key === 'Escape' && T.kies && !bezet()) kies(0); });
 
   // ---- de knop boven het gekozen blok en het bordje bij wat je aanwijst
-  const tekst = v => { const u = af.velden.find(q => q.n === v.n); return v.hub ? `Parkeerhub: ${nl(u.hubplek)} plekken` : T.tab === 'geld' ? `Bouwveld ${v.n}: ${mln(u.saldo)}` : isPark(v) ? `Bouwveld ${v.n}: park` : v.f === 'voorziening' ? `Bouwveld ${v.n}: ${nl(rond(u.vz, 10))} m² voorzieningen` : `Bouwveld ${v.n}: ${nl(u.won)} woningen`; };
+  let bordje = null; const tekst = v => { const eigen = T.tab === 'voorzieningen' && bordje?.(v); if (eigen) return eigen; const u = af.velden.find(q => q.n === v.n); return v.hub ? `Parkeerhub: ${nl(u.hubplek)} plekken` : T.tab === 'geld' ? `Bouwveld ${v.n}: ${mln(u.saldo)}` : isPark(v) ? `Bouwveld ${v.n}: park` : v.f === 'voorziening' ? `Bouwveld ${v.n}: ${nl(rond(u.vz, 10))} m² voorzieningen` : `Bouwveld ${v.n}: ${nl(u.won)} woningen`; };
   const zet = (e, x, y, z, op) => { const p = W.scherm(x, y, z), w = $('toneel').clientWidth - (innerWidth > 860 ? $('paneel').offsetWidth + 14 : 0), ok = p.voor && p.x > 0 && p.x < w && p.y > 40 && p.y < $('toneel').clientHeight; e.style.visibility = ok ? '' : 'hidden'; if (ok) e.style.transform = `translate(${tussen(6, p.x - e.offsetWidth / 2, w - e.offsetWidth - 6).toFixed(1)}px,${Math.max(6, p.y - e.offsetHeight - op).toFixed(1)}px)`; };
   const plaats = film => {
     const v = nuVeld(), g = $('greep'), aan = !film && v && !isPark(v) && T.tab === 'bouwen' && !bezet(); g.hidden = !aan; if (aan) { const i = T.kies[1], q = W.wijk[i], t = lagen(hoog(O.B[i])); if ($('g-trek').textContent !== t) $('g-trek').textContent = t; zet(g, q.x, q.y, W.hoogte(i), 12); }
@@ -147,6 +149,6 @@ export function maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor
   };
 
   function toon() { beeld(); kpi(); if (T.tab === 'bouwen') { toonVeld(); toonVarianten(); toonRegels(); } else if (T.tab === 'geld') toonGeld(); }
-  return { O, som, toon, alsPlan, brugPlan: () => brug(plan0), kies, klik, plaats, doe, til, ongedaan, dichtbij, get N() { return N; }, get af() { return af; }, get nu() { return nu; }, get toets() { return toets; }, stand: w => bereken(O, T.won > N ? T.won : 0, T.geld, klaar(P.kamers, w)),
+  return { O, som, toon, deel, woningen, isPark, set kleur(f) { kleurVan = f; }, set bordje(f) { bordje = f; }, get wijst() { return wijst; }, brugPlan: () => brug(plan0), kies, klik, plaats, doe, til, ongedaan, dichtbij, get N() { return N; }, get af() { return af; }, get nu() { return nu; }, get toets() { return toets; }, stand: d => bereken(O, T.won > N ? T.won : 0, T.geld, d),
     uit: () => ({ o: O.uit(), k: T.kies, e: lijst.filter(v => v.eigen).map(v => [v.naam, v.o.uit()]) }), in: d => { if (!d) return; O.in(d.o); for (const [n, u] of d.e || []) { bewaarOntwerp(u, n); teller = Math.max(teller, n.charCodeAt(8) - 64); } if (d.k && O.veld(d.k[0])) T.kies = d.k; } };
 }
