@@ -1,0 +1,5 @@
+ruw/
+__pycache__/
+node_modules/
+bpy-mcp/output/
+.DS_Store

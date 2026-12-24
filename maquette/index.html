@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maquette Waddinxveen</title>
+<meta name="claude:search" content="Interactieve 3D-maquette van de kern van Waddinxveen op echte open data. Je bouwt de Noordkade van 0 tot 2.000 woningen, laat een schip door de hefbrug en ziet de wachtrij groeien, plaatst zelf huizen, scholen of een park en vergelijkt een brug of tunnel op kosten en effect. Ook het bouwplan voor de volledige maquette staat erin. Digitale stadsmaquette, verkeerssimulatie, ontwikkelaarsspel, mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="stijl.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Maquette Waddinxveen</h1>
+  <nav aria-label="Weergave"><a href="#maquette" id="nav-maquette">Maquette</a><a href="#plan" id="nav-plan">Plan</a></nav>
+</header>
+
+<main id="maquette">
+  <section id="toneel" aria-label="3D-maquette van de kern van Waddinxveen">
+    <canvas id="doek" tabindex="0" aria-label="Maquette. Sleep om te draaien, scroll of knijp om te zoomen, rechtermuisknop om te schuiven."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="laden"><p id="laadtekst">De stad wordt uitgepakt</p><div class="balk"><i id="laadbalk"></i></div><p id="laadbytes" class="klein">11.604 gebouwen, 9.043 woningen, het hele wegennet</p></div>
+    <p id="jaargroot" hidden></p>
+    <div id="melding" role="status" hidden></div>
+    <div id="onder">
+      <div class="rij" id="standen" role="group" aria-label="Kijkpunt"></div>
+      <div id="tijd"><button id="speel" type="button" aria-label="Speel de groei van Waddinxveen af"></button><label for="jaar"><b id="jaarnu">2045</b><span id="jaaruitleg"></span></label><input id="jaar" type="range" min="0" max="1000" value="1000" step="1"></div>
+      <div class="rij" id="stijlen" role="group" aria-label="Stijl van de maquette"></div>
+    </div>
+  </section>
+
+  <aside id="paneel" aria-label="Ontwikkelen en effecten">
+    <div class="kop">
+      <label for="won">Woningen op de Noordkade</label><output id="wonuit" for="won">1.500</output>
+      <input id="won" type="range" min="0" max="2000" step="20" value="1500">
+      <p class="maat"><span style="left:0">nu</span><span style="left:71%">visie 2021</span><span style="right:0">2.000</span></p>
+      <p id="wonnu" class="klein"></p>
+    </div>
+    <div id="tabs" role="tablist"><button role="tab" type="button" id="tab-verkeer" aria-controls="p-verkeer">Verkeer</button><button role="tab" type="button" id="tab-voorzieningen" aria-controls="p-voorzieningen">Voorzieningen</button><button role="tab" type="button" id="tab-bouwen" aria-controls="p-bouwen">Zelf bouwen</button></div>
+
+    <div role="tabpanel" id="p-verkeer" aria-labelledby="tab-verkeer">
+      <h2 id="v-kop"></h2>
+      <div id="brugbalk"></div>
+      <h3>Extra verbinding over de Gouwe</h3>
+      <div id="over" role="group" aria-label="Extra verbinding over de Gouwe"></div>
+      <p id="over-uit" class="klein"></p>
+      <h3>Eén brugopening in de spits</h3>
+      <button id="schip" class="groot" type="button">Laat een schip door</button>
+      <div class="tussen"><span id="v-live" class="klein"></span><span class="rij" id="snelheid" role="group" aria-label="Snelheid van de simulatie"></span></div>
+      <svg id="rijgrafiek" role="img" aria-labelledby="v-rij"></svg>
+      <p id="v-rij"></p>
+      <h3>Zo is het opgebouwd</h3>
+      <dl id="v-cijfers"></dl>
+      <details id="aannames"><summary>Aannames bijstellen</summary><div id="schuiven"></div><p class="klein">De eerste drie bepalen de extra ritten, de laatste drie de wachtrij. De drukte zonder de wijk (15.900 per etmaal) komt uit het verkeersmodel van de provincie, waarschijnlijk voor 2040.</p><button type="button" id="herstel" class="stil">Terug naar de startwaarden</button></details>
+    </div>
+
+    <div role="tabpanel" id="p-voorzieningen" aria-labelledby="tab-voorzieningen">
+      <h2 id="z-kop"></h2>
+      <div id="balansen"></div>
+      <p class="klein">Bestaande scholen (geel), zorg (turquoise), winkels (grijsgroen) en sport (blauw) lichten op in de maquette, uit de BAG. Hoeveel ruimte daar nog is, weet de gemeente. Daarom telt de balans alleen wat er voor de nieuwe bewoners bij moet.</p>
+    </div>
+
+    <div role="tabpanel" id="p-bouwen" aria-labelledby="tab-bouwen">
+      <h2>Kies een stuk en zet het neer</h2>
+      <div id="doos"></div>
+      <p id="b-uitleg" class="klein">Klik een stuk aan en daarna een plek op de maquette. Draaien met R of de knop.</p>
+      <div class="rij" id="b-knoppen"><button type="button" id="draai" class="stil">Draai</button><button type="button" id="terug" class="stil">Laatste weg</button><button type="button" id="leeg" class="stil">Alles weg</button></div>
+      <ul id="lijst"></ul>
+    </div>
+  </aside>
+</main>
+
+<article id="plan" hidden>
+<section class="held">
+  <div>
+    <h2>Bouw Waddinxveen en zie meteen wat het doet</h2>
+    <p>Dit is het plan voor een digitale maquette van de hele gemeente. Je zet er wijken, scholen en wegen in, en de maquette laat zien wat dat betekent voor de hefbrug, de scholen en de straat. De mockup met de Noordkade, de hefbrug en een tunnel werkt al.</p>
+    <p><a class="knop" href="#maquette">Open de mockup</a> <a class="knop dun" href="#vragen">Naar de vragen</a></p>
+  </div>
+  <img src="beeld/wijk.jpg" width="1800" height="1150" alt="Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout langs de Gouwe en rode linten waar verkeer bijkomt">
+</section>
+
+<section class="band wit">
+  <h2>Eerste schatting: 14% meer verkeer op de hefbrug, 31% meer wachttijd</h2>
+  <div class="groots">
+    <div><b>1.500–2.000</b><span>woningen in het plan dat de raad in december 2026 vaststelde</span></div>
+    <div><b>15.900</b><span>voertuigen per etmaal op de hefbrug zonder de wijk, in het verkeersmodel van de provincie</span></div>
+    <div><b>6.844</b><span>keer ging de brug het afgelopen jaar open, gemiddeld 5 minuten</span></div>
+    <div class="r"><b>+2.250</b><span>voertuigen per dag op de brug bij 1.500 woningen, volgens de mockup</span></div>
+  </div>
+  <div class="kol">
+    <div><h3>Waarom wachten harder groeit dan verkeer</h3><p>Bij een opening in de spits staan er zonder de wijk ongeveer 113 auto’s. Met 1.500 nieuwe woningen worden dat er 129. Die langere rij lost ook langzamer op: 7 minuten in plaats van 5, want er komt intussen meer verkeer achteraan.</p></div>
+    <div><h3>Hoe zeker is dat?</h3><p>Het is een eerste schatting met kencijfers. Bij 3 in plaats van 4,5 autoritten per woning groeit het verkeer 7% en de wachttijd 14%. Bij 6 ritten is dat 22% en 52%. In de mockup kun je deze aannames zelf verschuiven.</p></div>
+    <div><h3>De brug gaat mee tot ongeveer 2040</h3><p>Dat is volgens de provincie de technische levensduur van de hefbrug uit 1936. In de mockup is de wijk pas rond 2045 af. De vraag wat er na de brug komt, valt dus samen met de bouw.</p></div>
+  </div>
+</section>
+
+<section class="band hout">
+  <blockquote>“Bij grotere ruimtelijke ontwikkelingen is het werken met een verkeersmodel noodzakelijk waarbij duidelijk is wat bouwen betekent voor het verkeer en de doorstroming in Waddinxveen.”</blockquote>
+  <p>Collegeprogramma Zichtbaar dichtbij 2026–2030. Het mobiliteitsonderzoek voor de Noordkade staat voor 2027 op de planning. De maquette kan die uitkomsten straks laten zien.</p>
+</section>
+
+<section class="band" id="tunnel">
+  <h2>De grote tunnel kost €774 miljoen en vangt een derde van de nieuwe drukte op</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Keuze, bij 1.500 woningen</th><th>Kosten</th><th>Drukte op de hefbrug</th><th>Wachtrij per opening in de spits</th></tr></thead>
+    <tbody>
+      <tr><td>Geen extra verbinding</td><td>Geen kosten</td><td>18.150 per dag op de hefbrug</td><td>129 auto’s</td></tr>
+      <tr><td>Brug bij de Noordkade</td><td>Ongeveer €40 miljoen</td><td>14.600 per dag op de hefbrug</td><td>103 auto’s, plus een rij bij de nieuwe brug</td></tr>
+      <tr><td>Korte tunnel bij de Noordkade</td><td>Ongeveer €70 miljoen (50 tot 85)</td><td>14.600 per dag op de hefbrug</td><td>103 auto’s</td></tr>
+      <tr><td>Tunnel onder het Gouwebos</td><td>€774 miljoen (580 tot 1.083), in een open bak €533 miljoen</td><td>17.350 per dag op de hefbrug</td><td>123 auto’s</td></tr>
+    </tbody>
+  </table></div>
+  <div class="kol" style="margin-top:28px">
+    <div><h3>Waarom de grote tunnel hier weinig helpt</h3><p>Hij ligt tussen Waddinxveen en Boskoop en trekt 7.300 voertuigen per dag. In Boskoop scheelt dat 5.400 op de hefbrug, in Waddinxveen 800. De mockup rekent met 2.250 extra door de wijk. Voor de Noordkade is hij in mijn routemodel meestal omrijden. Wel verdwijnt 65% van de vrachtwagens van de Waddinxveense brug, met een vrachtverbod erbij.</p></div>
+    <div><h3>Waarom een korte tunnel gunstiger lijkt</h3><p>Omgerekend over 30 jaar kost de grote tunnel ongeveer €10 per rit en de korte ruim €1, zonder onderhoud. Maar ik vond geen onderzoek naar zo’n korte tunnel. De prijs komt van een aquaduct dat Alphen in 2026 raamde, en de hellingen moeten passen tussen de huizen, de kade en de N207.</p></div>
+    <div><h3>Wat het model nog mist</h3><p>Bij een brug of tunnel aan de Noordkade rijdt ook een deel van het huidige verkeer om. Dat tel ik nog niet mee, dus de hefbrug kan verder ontlast worden en de Noordkade zelf drukker. Dat hoort in stap 2.</p></div>
+  </div>
+</section>
+
+<div class="beelden">
+  <figure><img src="beeld/hefbrug.jpg" width="1800" height="1150" loading="lazy" alt="De hefbrug van Waddinxveen als schaalmodel, met de val omhoog en rode linten op de wegen ernaartoe"><figcaption>De hefbrug, gemodelleerd en gerenderd in Blender. In de mockup gaat hij echt omhoog.</figcaption></figure>
+  <figure><img src="beeld/kleur.jpg" width="1600" height="1022" loading="lazy" alt="Mockup in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden"><figcaption>Dezelfde stad in de stijl Kleur, rechtstreeks uit de mockup.</figcaption></figure>
+</div>
+
+<section class="band">
+  <h2>Wat je straks als ontwikkelaar kunt</h2>
+  <div class="kol">
+    <div><h3>Een plek kiezen en bouwen</h3><p>Je tekent een kavel, kiest hoogte, dichtheid en woningtypen, en de blokken komen omhoog. Je ziet meteen of je de 30% sociale huur, 12% middenhuur en 20% betaalbare koop haalt.</p></div>
+    <div><h3>De spits meemaken</h3><p>Auto’s rijden over de echte wegen. Je laat een schip door, ziet de rij groeien en volgt één auto van de Noordkade naar de A12.</p></div>
+    <div><h3>Voorzieningen kloppend maken</h3><p>Elke woning vraagt ruimte op school, bij de huisarts, in de winkel en op straat. Zet je een school neer, dan zie je welke kinderen er lopend kunnen komen.</p></div>
+    <div><h3>Alle plannen bij elkaar zien</h3><p>Noordkade, Park Triangel, ’t Suyt, Sleutelkwartier, het centrum en Businesspark Vredenburgh staan op één tijdlijn. Je schuift met de volgorde en ziet waar het knelt.</p></div>
+    <div><h3>Twee keuzes naast elkaar leggen</h3><p>Je bewaart een variant en vergelijkt hem met een andere: 1.500 of 2.000 woningen, eerst de rotondes of eerst de huizen.</p></div>
+    <div><h3>Het in de raadszaal laten zien</h3><p>Een korte vlucht vertelt het verhaal van 1850 tot 2045. Daarna neemt de zaal het over op een groot scherm of tablet.</p></div>
+  </div>
+</section>
+
+<section class="band wit" id="fasen">
+  <h2>In vijf stappen van mockup naar maquette</h2>
+  <ol class="fasen">
+    <li><b>1. De hele gemeente</b><span>Van de uitsnede van 2,5 bij 2,6 km naar heel Waddinxveen, met gebouwen, water, bomen en de lopende projecten.</span><em>Nodig van jou: niets, alle kaarten zijn openbaar.</em></li>
+    <li><b>2. Verkeer dat klopt</b><span>IJken op echte tellingen, de spits per kruispunt, brugopeningen uit het logboek en de rotondes van 2028–2030.</span><em>Nodig: tellingen en de verkeersstudie van de Noordkade.</em></li>
+    <li><b>3. Zelf ontwikkelen</b><span>Kavels tekenen, programma kiezen, varianten bewaren en vergelijken. De Noordkade volgens het plan van december 2026.</span><em>Nodig: het stedenbouwkundig plan met kaart.</em></li>
+    <li><b>4. Voorzieningen en leefbaarheid</b><span>Plek op scholen, zorg, sport en groen op loopafstand, schaduw en geluid.</span><em>Nodig: leerlingenprognose en capaciteit per school.</em></li>
+    <li><b>5. Klaar voor de zaal</b><span>Het verhaal in vijf minuten, bediening met de vinger, een deelbare link per variant en een uitleg bij elk getal.</span><em>Nodig: zaal, scherm en datum.</em></li>
+  </ol>
+</section>
+
+<section class="band">
+  <h2>Waar elk getal vandaan komt</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Onderdeel</th><th>In de mockup</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Gebouwen en bouwjaren</td><td>11.604 gebouwen met echte hoogte en bouwjaar, 9.043 woningen</td><td><span class="bron">Bron</span>: BAG en 3D Basisvoorziening (PDOK)</td></tr>
+      <tr><td>Wegen, water, groen</td><td>Echte vlakken in de uitsnede en een echt wegennet voor de hele gemeente. De snelheid per weg is geschat.</td><td><span class="bron">Bron</span>: BGT en NWB (PDOK)</td></tr>
+      <tr><td>Noordkade</td><td>143 blokken, overgenomen van de kaart uit de visie van 2021. Boven de 1.420 woningen worden ze hoger.</td><td><span class="bron">Bron</span>: visie 2021. <span class="aanname">Aanname</span>: ophogen, volgorde, bouw van 2029 tot 2045</td></tr>
+      <tr><td>Brugverkeer zonder de wijk</td><td>15.900 voertuigen per etmaal, waarschijnlijk een prognose voor 2040</td><td><span class="bron">Bron</span>: provincie, 2026. Alleen in zoekresultaten gelezen, het rapport zelf ging niet open</td></tr>
+      <tr><td>Tunnel Gouwebos</td><td>€774 miljoen exclusief btw, 7.300 voertuigen per dag, 800 minder op de hefbrug</td><td><span class="bron">Bron</span>: hetzelfde rapport van de provincie</td></tr>
+      <tr><td>Brug of korte tunnel Noordkade</td><td>€40 en €70 miljoen. Plek en verkeer zijn mijn eigen schets.</td><td><span class="bron">Bron</span>: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). <span class="aanname">Aanname</span>: dat die prijzen hier ook gelden</td></tr>
+      <tr><td>Ritten per woning</td><td>4,5 autoritten per etmaal</td><td><span class="aanname">Aanname</span>, instelbaar</td></tr>
+      <tr><td>Bestemmingen</td><td>Verdeeld over tien richtingen, waaronder Gouda, de A12 en Boskoop. Ritten volgen de snelste route en 53% gaat over de brug.</td><td><span class="aanname">Aanname</span>, instelbaar via omrijden</td></tr>
+      <tr><td>Bedrijven die vertrekken</td><td>63.000 m² bedrijfsvloer in het plangebied, goed voor 2.500 ritten die verdwijnen</td><td><span class="bron">Bron</span>: vloer uit de BAG. <span class="aanname">Aanname</span>: 4 ritten per 100 m²</td></tr>
+      <tr><td>Wachtrij</td><td>5 minuten dicht, 1.450 auto’s per uur per richting na opening, 8,5% van het etmaal in het drukste uur</td><td><span class="bron">Bron</span>: duur van de opening. <span class="aanname">Aanname</span>: de rest</td></tr>
+      <tr><td>Voorzieningen</td><td>2,1 inwoner en 0,17 basisschoolleerling per woning, 1 parkeerplek, 1 boom per huishouden</td><td><span class="aanname">Aanname</span>, behalve de boom: die staat in het collegeprogramma</td></tr>
+      <tr><td>Bomen</td><td>8.800 bomen, waarvan 207 op hun echte plek. De rest is verdeeld over het openbaar groen.</td><td><span class="aanname">Aanname</span></td></tr>
+      <tr><td>Hefbrug</td><td>45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie.</td><td><span class="bron">Bron</span>: maten van Wikipedia</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="band wit">
+  <h2>Zo is het gemaakt</h2>
+  <div class="kol">
+    <div><h3>Van dronegame naar maquette</h3><p>Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele mockup is samen 3,3 MB aan kaartdata.</p></div>
+    <div><h3>Blender doet mee</h3><p>De Blender-MCP uit je Gouda-project staat nu ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in dezelfde Blender gerenderd, uit het datapakket van de mockup.</p></div>
+    <div><h3>Rekenen zonder zwarte doos</h3><p>Verkeer en wachtrij staan in twee korte bestanden met eigen toetsen. De rijdende auto’s en de wachtrijformule komen op ongeveer dezelfde rij uit, met een verschil tot zo’n 10%.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Wat ik nog niet weet</h2>
+  <div class="kol">
+    <div><h3>Het nieuwste plan ontbreekt</h3><p>De blokken volgen de visie van 2021. Het stedenbouwkundig plan van december 2026 heb ik niet als kaart gevonden, dus de plek van de blokken kan afwijken.</p></div>
+    <div><h3>Dit vervangt geen verkeersstudie</h3><p>De maquette laat zien hoe het werkt en waar het knelt. Een raadsbesluit hoort op het onderzoek van de gemeente te rusten, en dat cijfer kunnen we er straks in zetten.</p></div>
+    <div><h3>Of de Noordkade dubbel telt</h3><p>In de 15.900 van de provincie kan al een deel van de nieuwe woningen zitten. Dan is de groei kleiner dan de mockup laat zien. Het volledige rapport geeft daar antwoord op.</p></div>
+  </div>
+</section>
+
+<section class="band hout" id="vragen">
+  <h2>Mijn vragen aan jou</h2>
+  <ol class="vragen">
+    <li><b>Voor wie en wanneer laat je dit zien?</b><span>Raad, college of bewoners vragen elk een ander verhaal. Mijn voorstel: eerst de raad, op een groot scherm, met een vaste vlucht van vijf minuten.</span></li>
+    <li><b>Welke stijl past het best?</b><span>Karton, Avond of Kleur; je wisselt onder in de mockup. Mijn voorstel: Karton als basis, omdat hout en rood dan alles zeggen, en Avond voor de opening.</span></li>
+    <li><b>Kun je aan het plan van december 2026 komen?</b><span>Met de kaart en de verkeersstudie van de Noordkade klopt de wijk echt. Zonder die stukken blijf ik bij de visie van 2021.</span></li>
+    <li><b>Doe je dit met of voor de gemeente?</b><span>Dat bepaalt of we interne cijfers krijgen en hoe scherp de maquette mag zijn. Mijn voorstel: neutraal, zonder oordeel over het plan.</span></li>
+    <li><b>Hoe vrij mag je bouwen?</b><span>Overal alles neerzetten, of binnen regels en een budget zoals een echte ontwikkelaar. Mijn voorstel: vrij bouwen, met een melding als iets niet past.</span></li>
+    <li><b>Welk effect komt na verkeer?</b><span>Scholen, parkeren, groen, geluid of geld. Mijn voorstel: parkeren en groen, want daarover had de raad bij de Noordkade nu al zorgen.</span></li>
+    <li><b>Welke tunnel had je in gedachten?</b><span>Die van de provincie, of een kortere bij de Noordkade of op de plek van de hefbrug? De gemeente was blij dat de grote van tafel ging, dus dit ligt gevoelig. Mijn voorstel: alle keuzes naast elkaar tonen, met 2040 als aanleiding.</span></li>
+    <li><b>Waar draait het straks op?</b><span>Laptop met beamer, touchscreen of ieders telefoon. Mijn voorstel: touchscreen in de zaal en een lichte versie voor de telefoon.</span></li>
+  </ol>
+</section>
+
+<section class="band wit">
+  <h2>Bronnen</h2>
+  <ul class="bronnen">
+    <li><a href="https://www.hartvanwaddinxveen.nl/nieuws/algemeen/31453/gemeente-waddinxveen-kan-verder-met-plannen-noordkade">Hart van Waddinxveen: gemeente kan verder met plannen Noordkade</a> (raadsbesluit, 1.500 tot 2.000 woningen)</li>
+    <li><a href="https://www.waddinxveen.nl/wp-content/uploads/2022/11/noordkade-stedenbouwkundige-visie-november-2021_0.pdf">Stedenbouwkundige visie Noordkade, november 2021</a></li>
+    <li><a href="https://www.waddinxveen.nl/wp-content/uploads/2026/12/Collegeprogramma-Zichtbaar-dichtbij-2026-2030.pdf">Collegeprogramma Zichtbaar dichtbij 2026–2030</a></li>
+    <li><a href="https://pzh.notubiz.nl/document/17171834/1">Provincie Zuid-Holland: Nieuwe Oeververbinding Boskoop-Waddinxveen, 1 juli 2026</a> (alleen fragmenten gelezen)</li>
+    <li><a href="https://www.omroepwest.nl/amp/nieuws/4513818/tweede-brug-bij-boskoop-gemeente-moet-m-van-provincie-zelf-betalen">Omroep West: een nieuwe brug bij Boskoop kost al snel circa 40 miljoen euro</a></li>
+    <li><a href="https://www.nieuwsinalphen.nl/regio-nieuws/params/post/5317306/gnephoek-dreigt-miljoenenstrop-aquaduct-en-fietsbrug-veel-duurder-dan-gedac">Nieuws in Alphen: raming aquaduct Gnephoek, september 2026</a></li>
+    <li><a href="https://www.infrasite.nl/bruggen/2026/07/13/toen-nu-hefbrug-waddinxveen">Infrasite: hefbrug Waddinxveen, levensduur tot ongeveer 2040</a></li>
+    <li><a href="https://www.studioalphen.nl/nieuws/kosten-voor-nieuwe-tunnel-mogelijk-1-miljard-euro-streep-door-plan-we-modderen-door">Studio Alphen: streep door plan nieuwe tunnel</a></li>
+    <li><a href="https://www.nieuwsinalphen.nl/regio-nieuws/params/post/5277660/streep-door-tunnel-bij-boskoop-kosten-lopen-op-tot-1-miljard-euro-verkeersp">Nieuws in Alphen: reactie van de gemeente Waddinxveen</a></li>
+    <li><a href="https://rtvmiddenholland.nl/nieuws/incident-op-hefbrug-kwam-door-menselijk-handelen-provincie-kijkt-naar-aanpassingen">RTV Midden-Holland: hefbrug, 6.844 openingen</a></li>
+    <li><a href="https://www.isdebrugopen.nl/zuid-holland/waddinxveen/hefbrug">Is de brug open: hefbrug Waddinxveen</a> (duur van een opening)</li>
+    <li><a href="https://www.ad.nl/waddinxveen/nu-al-grote-zorgen-over-inrichting-toekomstige-nieuwe-wijk-in-waddinxveen~af055f4d">AD: zorgen in de raad over de inrichting van de wijk</a></li>
+    <li><a href="https://www.waddinxveen.nl/wonen-en-bouwen/overzicht-nieuwbouwprojecten/">Gemeente Waddinxveen: overzicht nieuwbouwprojecten</a></li>
+    <li><a href="https://nl.wikipedia.org/wiki/Hefbrug_Waddinxveen">Wikipedia: hefbrug Waddinxveen</a></li>
+    <li><a href="https://www.pdok.nl">PDOK</a>: BAG, BGT en NWB van het Kadaster en Rijkswaterstaat, 3D Basisvoorziening © Kadaster (CC BY 4.0)</li>
+  </ul>
+</section>
+</article>
+<script type="module" src="app.js"></script>
+</body>
+</html>

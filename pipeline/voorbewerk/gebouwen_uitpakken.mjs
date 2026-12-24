@@ -1,0 +1,15 @@
+// 3D-tegels (meshopt) -> geb.bin (driehoeken in RD, float64) en geb.json (id, bouwjaar, begin, aantal). Draait in de map met ruwe data.
+import fs from 'fs'; import {createRequire} from 'module'; const rq=createRequire(process.cwd()+'/npm/'); const {MeshoptDecoder}=rq('meshoptimizer/decoder'); await MeshoptDecoder.ready
+const L=JSON.parse(fs.readFileSync('leaf.json')); const root=JSON.parse(fs.readFileSync('ts.json')).root.transform
+const mul=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]
+const out=fs.openSync('geb.bin','w'); const meta=[]; let off=0
+for(const u of L){ const b=fs.readFileSync('tiles/'+u.replaceAll('/','_')); const n=b.readUInt32LE(12); const j=JSON.parse(b.subarray(20,20+n)); const bin=b.subarray(20+n+8)
+ const bv=i=>{const v=j.bufferViews[i],e=v.extensions?.EXT_meshopt_compression; if(!e) return bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength); const t=new Uint8Array(e.count*e.byteStride); MeshoptDecoder.decodeGltfBuffer(t,e.count,e.byteStride,bin.subarray(e.byteOffset||0,(e.byteOffset||0)+e.byteLength),e.mode,e.filter); return t}
+ const acc=(i,c)=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],d=bv(a.bufferView),sz={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4}[a.componentType],st=v.byteStride||v.extensions?.EXT_meshopt_compression?.byteStride||sz*c,dv=new DataView(d.buffer,d.byteOffset,d.byteLength),g={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType],nrm=a.normalized?{5120:127,5122:32767,5121:255,5123:65535}[a.componentType]:1,r=new Float64Array(a.count*c); for(let k=0;k<a.count;k++)for(let q=0;q<c;q++)r[k*c+q]=dv[g]((a.byteOffset||0)+k*st+q*sz,true)/nrm; return r}
+ const pt=j.extensions.EXT_structural_metadata.propertyTables[0]
+ const str=p=>{const q=pt.properties[p],o=new Uint32Array(new Uint8Array(bv(q.stringOffsets)).buffer),v=Buffer.from(bv(q.values)); return i=>v.subarray(o[i],o[i+1]).toString()}
+ const cls=j.extensions.EXT_structural_metadata.schema.classes.building.properties; const num=p=>{const t=cls[p].componentType,v=new Uint8Array(bv(pt.properties[p].values)).buffer; const A={INT32:Int32Array,UINT32:Uint32Array,FLOAT32:Float32Array,FLOAT64:Float64Array,INT64:BigInt64Array,INT16:Int16Array,UINT16:Uint16Array}[t]; const a=new A(v); return i=>Number(a[i])}
+ const id=str('identificatie'),yr=num('oorspronkelijkBouwjaar')
+ for(const nd of j.nodes){ if(nd.mesh==null)continue; const M=nd.matrix; for(const p of j.meshes[nd.mesh].primitives){ const P=acc(p.attributes.POSITION,3),F=acc(p.attributes._FEATURE_ID_0,1),I=acc(p.indices,1); const by=new Map(); for(let t=0;t<I.length;t+=3){const f=F[I[t]]; if(!by.has(f))by.set(f,[]); by.get(f).push(I[t],I[t+1],I[t+2])}
+  for(const [f,ix] of by){ const a=new Float64Array(ix.length*3); ix.forEach((v,k)=>{const w=mul(M,P[v*3],P[v*3+1],P[v*3+2]); const z=mul(root,w[0],-w[2],w[1]); a.set(z,k*3)}); const bu=Buffer.from(a.buffer); fs.writeSync(out,bu); meta.push([id(f),yr(f),off,ix.length]); off+=ix.length } } } }
+fs.writeFileSync('geb.json',JSON.stringify(meta)); console.log(meta.length, 'gebouwen')
