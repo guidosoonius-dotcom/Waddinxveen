@@ -86,7 +86,7 @@ Collegeprogramma Zichtbaar dichtbij 2026–2030. Het mobiliteitsonderzoek voor d
 
 ## Zo is het gemaakt
 
-**Van dronegame naar maquette.** Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele mockup is samen 3,3 MB aan kaartdata.
+**Van dronegame naar maquette.** Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele mockup is samen 3,8 MB aan kaartdata.
 
 **Blender doet mee.** De Blender-MCP uit je Gouda-project staat nu ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in dezelfde Blender gerenderd, uit het datapakket van de mockup.
 

@@ -3,7 +3,7 @@
 python3 pipeline/render.py <naam> [breedte hoogte samples]   naam: wijk | hefbrug
 Of via de Blender-MCP: run_python met deze code (zet MAQUETTE en ARGS in de omgeving).
 """
-import gzip, json, math, os, sys
+import base64, gzip, json, math, os, sys, tempfile
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -15,8 +15,11 @@ P = json.load(open(f'{MAP}/data/plan.json')); Q, SH = P['q'], P['shift']; WON = 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 
 
+def pak(f): return gzip.decompress(base64.b64decode(json.load(open(f'{MAP}/data/{f}'))['gzip']))
+
+
 def bak(f):
-    b = gzip.open(f'{MAP}/data/{f}').read(); o = [0]
+    b = pak(f); o = [0]
     def lees(t, n): a = np.frombuffer(b, t, n, o[0]); o[0] += a.nbytes; return a
     return lees
 
@@ -47,10 +50,10 @@ def mesh(n, v, f, m, loops=3, kleur=None):
 
 hx = lambda s: [pow(int(s[i:i + 2], 16) / 255, 2.2) for i in (1, 3, 5)]
 PAL = np.array([hx(c) for c in ['#f3f3f0', '#c4c4c0', '#d8d1c9', '#e6e6e2', '#d6d6d2', '#dbe2d2', '#c9d5be', '#e6eadf', '#e8e6db', '#dbe2d1', '#b5b2aa', '#0e4f51', '#dcdbd6', '#c8a877']])
-g = bak('grond.bin'); nv, ni = g(np.uint32, 2); x, y, z, k = g(np.uint16, nv), g(np.uint16, nv), g(np.int16, nv), g(np.uint8, nv); ix = ondelta(g(np.uint32, ni))
+g = bak('grond.json'); nv, ni = g(np.uint32, 2); x, y, z, k = g(np.uint16, nv), g(np.uint16, nv), g(np.int16, nv), g(np.uint8, nv); ix = ondelta(g(np.uint32, ni))
 v = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q, z * Q]; w = (k[ix].reshape(-1, 3) == 11).all(1); t = ix.reshape(-1, 3)
 mesh('grond', v, t[~w].ravel(), mat('karton', '#ffffff', .9, attr='k'), kleur=PAL[k]); mesh('water', v, t[w].ravel(), mat('acryl', '#0e4f51', .06))
-b = bak('gebouwen.bin'); nv, ni = b(np.uint32, 2); x, y, z = (b(np.uint16, nv) for _ in range(3)); jr, lot = b(np.uint8, nv), b(np.uint8, nv); b(np.uint8, 2 * nv); ix = ondelta(b(np.uint32, ni)).reshape(-1, 3)
+b = bak('gebouwen.json'); nv, ni = b(np.uint32, 2); x, y, z = (b(np.uint16, nv) for _ in range(3)); jr, lot = b(np.uint8, nv), b(np.uint8, nv); b(np.uint8, 2 * nv); ix = ondelta(b(np.uint32, ni)).reshape(-1, 3)
 v = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q, z * Q]; L = lot[ix[:, 0]]; mesh('stad', v, ix[(L == 0)].ravel(), mat('wit', '#fbfbf9', .75)); mesh('behouden', v, ix[L == 7].ravel(), hout('noten', '#b98a55'))
 # nieuwe wijk
 def prisma(n, lijst, m):
@@ -64,7 +67,7 @@ f = max(1, WON / 1420)
 for s, n, c in (('blok', 'wijk', '#dba65f'), ('accent', 'accenten', '#b97a3a'), ('hub', 'hubs', '#8d9b99')): prisma(n, [(b['p'], b['l'] * 3.1 * (1 if s == 'hub' else f)) for b in P['blokken'] if b['s'] == s], hout(n, c) if s != 'hub' else mat(n, c, .5))
 for q in P['kamers']: prisma('plaat', [(q['p'], .55)], hout('inleg', '#ecd3a6', .5))
 # bomen: vier maten bolletjes op de punten van een puntenwolk
-g = bak('bomen.bin'); n, = g(np.uint32, 1); x, y, r = g(np.uint16, n), g(np.uint16, n), g(np.uint8, n) / 40; xy = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q]; gm = mat('mos', '#aebd97', .95); rn = np.random.default_rng(1); klas = np.digitize(r, [1.4, 2.4, 3.2])
+g = bak('bomen.json'); n, = g(np.uint32, 1); x, y, r = g(np.uint16, n), g(np.uint16, n), g(np.uint8, n) / 40; xy = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q]; gm = mat('mos', '#aebd97', .95); rn = np.random.default_rng(1); klas = np.digitize(r, [1.4, 2.4, 3.2])
 for c in range(4):
     p = xy[klas == c]; me = bpy.data.meshes.new('pt'); me.from_pydata([(a * S, b * S, 0) for a, b in p], [], []); o = bpy.data.objects.new('bomen', me); sc.collection.objects.link(o); o.instance_type = 'VERTS'; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(0, 0, 0)); q = bpy.context.object; d = [.95, 1.9, 2.8, 3.8][c] * S; q.scale = (d, d, d * 1.25); q.location = (0, 0, d * 1.35); bpy.ops.object.transform_apply(location=True, scale=True); q.data.materials.append(gm); q.parent = o
 # linten extra verkeer (door de website berekend en hier alleen getekend)
@@ -92,7 +95,7 @@ if os.path.exists(f'{MAP}/../pipeline/linten.json'):
 BW, BH = P['maat']; bpy.ops.mesh.primitive_cube_add(size=1); q = bpy.context.object; q.scale = (BW * S, BH * S, .78); q.location = (BW * S / 2, BH * S / 2, -.41); q.data.materials.append(hout('berken', '#dfb981', .2))
 bpy.ops.mesh.primitive_plane_add(size=300, location=(12, 12, -1.6)); bpy.context.object.data.materials.append(mat('tafel', '#12494b', .55))
 # hefbrug uit het eigen model
-bpy.ops.import_scene.gltf(filepath=f'{MAP}/data/hefbrug.glb', ); D = {o.name: o for o in bpy.data.objects if o.name in ('vast', 'val', 'contra_west', 'contra_oost', 'kabel_val', 'kabel_contra', 'slagboom')}
+GLB = os.path.join(tempfile.mkdtemp(), 'hefbrug.glb'); open(GLB, 'wb').write(pak('hefbrug.json')); bpy.ops.import_scene.gltf(filepath=GLB); D = {o.name: o for o in bpy.data.objects if o.name in ('vast', 'val', 'contra_west', 'contra_oost', 'kabel_val', 'kabel_contra', 'slagboom')}
 h = 24 if naam == 'hefbrug' else 0; e = bpy.data.objects.new('hefbrug', None); sc.collection.objects.link(e); e.location = (15.394, 8.194, .0062); e.rotation_euler = (0, 0, -.148); e.scale = (S,) * 3
 for n, o in D.items():
     o.parent = e; o.rotation_mode = 'XYZ'; o.rotation_euler = (-math.pi / 2, 0, 0)  # het glb is z-omhoog geschreven, de importer gaat uit van y-omhoog

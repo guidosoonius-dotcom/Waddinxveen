@@ -113,5 +113,9 @@ S.blok((0, -.35, -.1), (.35, .8, .5), 'staal')
 S.klaar()
 
 n = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
-bpy.ops.export_scene.gltf(filepath=os.path.join(UIT, 'hefbrug.glb'), export_format='GLB', export_yup=False, export_apply=True)
-print('hefbrug', n, 'vlakken ->', os.path.getsize(os.path.join(UIT, 'hefbrug.glb')), 'bytes')
+import base64, gzip, json, tempfile
+GLB = os.path.join(tempfile.mkdtemp(), 'hefbrug.glb')
+bpy.ops.export_scene.gltf(filepath=GLB, export_format='GLB', export_yup=False, export_apply=True)
+with open(os.path.join(UIT, 'hefbrug.json'), 'w') as f:
+    json.dump({'gzip': base64.b64encode(gzip.compress(open(GLB, 'rb').read(), 9, mtime=0)).decode()}, f)
+print('hefbrug', n, 'vlakken ->', os.path.getsize(os.path.join(UIT, 'hefbrug.json')), 'bytes')

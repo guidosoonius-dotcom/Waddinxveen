@@ -4,7 +4,7 @@ Gebruik: RUW=<map met ruwe data> python3 pipeline/bakken.py [basis] && parallel:
 (zonder argument: alles na elkaar)
 Alles in RD (EPSG:28992) ten opzichte van (X0,Y0), gekwantiseerd op 5 cm, plat op z=0.
 """
-import collections, gzip, json, glob, math, os, pickle, sys
+import base64, collections, gzip, json, glob, math, os, pickle, sys
 import cv2
 import mapbox_earcut as earcut
 import numpy as np
@@ -28,8 +28,8 @@ KN = ['S zuid', 'M zuid', 'L', 'M noord', 'S noord']  # volgorde van bouwen in d
 
 def schrijf(naam, *delen):
     ruw = b''.join(np.ascontiguousarray(d).tobytes() for d in delen)
-    with open(f'{UIT}/{naam}', 'wb') as f:
-        f.write(gzip.compress(ruw, 9, mtime=0))
+    with open(f'{UIT}/{naam}', 'w') as f:  # gzip in base64 in JSON: zo komt het bestand ook bij bezoekers van een openbare claude.ai-link aan
+        json.dump({'gzip': base64.b64encode(gzip.compress(ruw, 9, mtime=0)).decode()}, f)
     print(f'  {naam}: {len(ruw)/1e6:.2f} MB -> {os.path.getsize(f"{UIT}/{naam}")/1e6:.2f} MB')
 
 
@@ -158,11 +158,11 @@ if 'basis' in STAP:
         for d, z in zip(t[:, :, :2] * Q, zt): tris.append((z, d, lot))
     V = np.concatenate(V); I = np.concatenate(I); A = np.concatenate(A).astype(np.uint8); print('  ', nv, 'punten', len(I) // 3, 'driehoeken', dict(telling))
     xy = (V[:, :2] + SHIFT).astype(np.uint16)
-    schrijf('gebouwen.bin', np.array([nv, len(I)], np.uint32), xy[:, 0], xy[:, 1], V[:, 2].astype(np.uint16), A[:, 0], A[:, 1], A[:, 2], A[:, 3], delta(I))
+    schrijf('gebouwen.json', np.array([nv, len(I)], np.uint32), xy[:, 0], xy[:, 1], V[:, 2].astype(np.uint16), A[:, 0], A[:, 1], A[:, 2], A[:, 3], delta(I))
 
     bx = [round(min(p[0] for k in kamers for p in k['p'])) - 50, round(min(p[1] for k in kamers for p in k['p'])) - 50, round(max(p[0] for k in kamers for p in k['p'])) + 50, round(max(p[1] for k in kamers for p in k['p'])) + 50]
     woon = np.array(woon) - [X0, Y0]; ok = ((woon >= 0) & (woon <= [X1 - X0, Y1 - Y0])).all(1); woon = woon[ok]
-    schrijf('woningen.bin', np.array([len(woon)], np.uint32), np.round(woon[:, 0] / Q + SHIFT).astype(np.uint16), np.round(woon[:, 1] / Q + SHIFT).astype(np.uint16))
+    schrijf('woningen.json', np.array([len(woon)], np.uint32), np.round(woon[:, 0] / Q + SHIFT).astype(np.uint16), np.round(woon[:, 1] / Q + SHIFT).astype(np.uint16))
     R = pickle.load(open(f'{RUW}/bgt.pkl', 'rb'))
     # hartlijn van de Gouwe (vaarroute van het schip): midden van het water per 20 m, vanaf de hefbrug naar beide kanten
     W = unary_union([g for k, h, g in R['waterdeel']]).intersection(K); gouwe = {}
@@ -219,7 +219,7 @@ if 'grond' in STAP:
         gv.append(np.array([[*a, -.06], [*b, -.06], [*b, -1.4], [*a, -1.4]])); gk.append(np.full(4, 13)); gi.append(np.array([0, 1, 2, 0, 2, 3]) + gn); gn += 4
     gv = np.concatenate(gv); gk = np.concatenate(gk).astype(np.uint8); gi = np.concatenate(gi); print('  ', len(gv), 'punten', len(gi) // 3, 'driehoeken')
     g = np.round(gv / Q).astype(np.int64)
-    schrijf('grond.bin', np.array([len(gv), len(gi)], np.uint32), (g[:, 0] + SHIFT).astype(np.uint16), (g[:, 1] + SHIFT).astype(np.uint16), g[:, 2].astype(np.int16), gk, delta(gi))
+    schrijf('grond.json', np.array([len(gv), len(gi)], np.uint32), (g[:, 0] + SHIFT).astype(np.uint16), (g[:, 1] + SHIFT).astype(np.uint16), g[:, 2].astype(np.int16), gk, delta(gi))
 
 
 if 'bomen' in STAP:
@@ -248,7 +248,7 @@ if 'bomen' in STAP:
                         q = c + e * u + f * w
                         if B.contains(Point(q)): bm.append((q[0] - X0, q[1] - Y0, .95, 1))
     bm = np.array(bm); print('  ', echt, 'echte bomen,', len(bm) - echt, 'gestrooid')
-    schrijf('bomen.bin', np.array([len(bm)], np.uint32), np.round(bm[:, 0] / Q + SHIFT).astype(np.uint16), np.round(bm[:, 1] / Q + SHIFT).astype(np.uint16), np.round(bm[:, 2] * 40).astype(np.uint8), bm[:, 3].astype(np.uint8))
+    schrijf('bomen.json', np.array([len(bm)], np.uint32), np.round(bm[:, 0] / Q + SHIFT).astype(np.uint16), np.round(bm[:, 1] / Q + SHIFT).astype(np.uint16), np.round(bm[:, 2] * 40).astype(np.uint8), bm[:, 3].astype(np.uint8))
 
 
 if 'schaduw' in STAP:

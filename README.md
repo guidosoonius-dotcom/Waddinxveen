@@ -26,7 +26,7 @@ Open <http://localhost:8000>. Er is niets te installeren; three.js komt van een 
 | `maquette/simulatie.js` | Auto's die rijden, remmen en wachten voor de brug |
 | `maquette/wereld.js` | De 3D-scène en de drie stijlen: Karton, Avond en Kleur |
 | `maquette/app.js` | Bediening, tijdlijn, voorzieningen en zelf bouwen |
-| `maquette/data` | Het gebakken datapakket, 3,3 MB |
+| `maquette/data` | Het gebakken datapakket, 3,8 MB |
 | `pipeline` | Van open data naar datapakket, plus de Blender-scripts en de toetsen |
 | `bpy-mcp` | De Blender-MCP. `.mcp.json` start hem in Claude Code |
 

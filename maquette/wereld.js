@@ -13,17 +13,18 @@ export const STIJL = {
 const ROOD = '#ff4a1c';
 export const TOTAAL_VISIE = 1420;
 
-const pak = async (r) => new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+// {gzip: base64} wordt een ArrayBuffer, gewone JSON blijft zoals het is
+const pak = async (r) => typeof r.gzip !== 'string' ? r : new Response(new Blob([Uint8Array.from(atob(r.gzip), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const ondelta = d => { const o = new Uint32Array(d.length); let v = 0; for (let i = 0; i < d.length; i++) { const z = d[i]; v += (z >>> 1) ^ -(z & 1); o[i] = v; } return o; };
 
 export async function laad(basis, meld) {
-  const N = { gebouwen: 'gebouwen.bin', grond: 'grond.bin', bomen: 'bomen.bin', woningen: 'woningen.bin', plan: 'plan.json', wegennet: 'wegennet.json', schaduw: 'schaduw.webp', schaduwPlan: 'schaduw-plan.webp', hefbrug: 'hefbrug.glb' };
-  let af = 0; const D = {}; const totaal = 3.36e6;
+  const N = { gebouwen: 'gebouwen.json', grond: 'grond.json', bomen: 'bomen.json', woningen: 'woningen.json', plan: 'plan.json', wegennet: 'wegennet.json', schaduw: 'schaduw.webp', schaduwPlan: 'schaduw-plan.webp', hefbrug: 'hefbrug.json' };
+  let af = 0; const D = {}; const totaal = 3.8e6;
   await Promise.all(Object.entries(N).map(async ([k, f]) => {
     const r = await fetch(basis + f); if (!r.ok) throw new Error(`${f}: ${r.status}`);
     const rd = r.body.getReader(), L = []; for (;;) { const { done, value } = await rd.read(); if (done) break; L.push(value); af += value.length; meld(Math.min(.98, af / totaal), af); }
     const b = new Blob(L);
-    D[k] = f.endsWith('.json') ? JSON.parse(await b.text()) : f.endsWith('.webp') ? await createImageBitmap(b, { imageOrientation: 'flipY' }) : f.endsWith('.bin') ? await pak(await b.arrayBuffer()) : await b.arrayBuffer();
+    D[k] = f.endsWith('.webp') ? await createImageBitmap(b, { imageOrientation: 'flipY' }) : await pak(JSON.parse(await b.text()));
   }));
   return D;
 }
