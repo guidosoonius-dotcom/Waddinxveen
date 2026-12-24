@@ -3,8 +3,9 @@
 
 export const BRUG_NU = 15900;          // motorvoertuigen per etmaal zonder de wijk, referentie in het verkeersmodel van de provincie (2026, vermoedelijk voor 2040)
 export const AANNAMES = {              // startwaarden; elk schuifje in de maquette verandert deze
-  ritten: 4.5,                         // autoritten per woning per etmaal
-  bedrijf: 4,                          // ritten per 100 m² bedrijfsvloer die verdwijnt
+  // ritten en functies samen geven precies de prognose van Goudappel (27 oktober 2025, in de raadsmemo van 4 december 2026): 9.500 per etmaal bij 1.500 woningen, 11.900 bij 2.150
+  ritten: 3.7,                         // autoritten per woning per etmaal
+  functies: 3950,                      // ritten per etmaal van en naar scholen, zorg en werk in de wijk, als die af is
   mijden: 2,                           // minuten die mensen willen omrijden om de brug te mijden
   spits: 8.5,                          // % van het etmaal in het drukste uur
   richting: 55,                        // % in de drukste richting
@@ -12,17 +13,28 @@ export const AANNAMES = {              // startwaarden; elk schuifje in de maque
   dicht: 5,                            // minuten dat de weg dicht is per opening
 };
 
+export const BEDRIJF_NU = 2700;        // ritten van en naar het gebied zoals het nu is (Goudappel)
+export const TOTAAL_PLAN = 1544;       // woningen in de proefverkaveling van het stedenbouwkundig plan, november 2026
+
+// Verkeersvraag bij een aantal woningen: per kamer de nieuwe ritten en de ritten van bedrijven die vertrekken.
+export function vraag(kamers, won, a) {
+  let cum = 0; const deel = kamers.map(k => { const f = Math.max(0, Math.min(1, (won - cum) / k.won)); cum += k.won; return f; }), vz = kamers.map((k, i) => k.vz * deel[i]), S = vz.reduce((s, v) => s + v, 0) || 1, B = kamers.reduce((s, k) => s + k.bedrijf, 0), F = a.functies * Math.min(1, won / 1500);
+  return { nieuw: kamers.map((k, i) => ({ knoop: k.knoop, ritten: k.won * deel[i] * Math.max(1, won / cum) * a.ritten + F * vz[i] / S })), weg: kamers.map((k, i) => ({ knoop: k.knoopNu, ritten: BEDRIJF_NU * k.bedrijf / B * Math.min(1, deel[i] * 12) })) };
+}
+
 // Extra verbinding over de Gouwe. Kosten in miljoenen euro's: [midden, laag, hoog].
 export const OEVERS = {
   geen: { naam: 'Geen', prijs: 'zoals nu', plek: 'geen', brug: 0 },
   brug: { naam: 'Brug Noordkade', prijs: '± €40 miljoen', plek: 'noordkade', brug: 0, kosten: [40] },                       // Omroep West (2022): een nieuwe brug bij Boskoop kost al snel circa 40 miljoen
   tunnel: { naam: 'Korte tunnel Noordkade', prijs: '± €70 miljoen', plek: 'noordkade', brug: 0, kosten: [68, 51, 85] },     // aquaduct Gnephoek, Alphen (2026): 63 miljoen plus minstens 5, bandbreedte 25%
   bos: { naam: 'Tunnel Gouwebos', prijs: '€774 miljoen', plek: 'bos', brug: -800, trekt: 7300, kosten: [774, 580, 1083] },  // provincie Zuid-Holland, EB-25014257 (2026), excl. btw: hefbrug van 15.900 naar 15.100, inclusief vrachtverbod en lagere snelheid
+  hefbrug: { naam: 'Tunnel bij de hefbrug', prijs: '€70 tot 320 miljoen', plek: 'geen', brug: 0, vrij: true, kosten: [null, 70, 320] },  // GEEN raming: tussen aquaduct Gnephoek (open polder) en de tunnel door Broek in Waterland (door een dorp, quickscan 2026)
 };
+export const GEEN_RIJ = { uur: 0, per: [], n: 0, herstel: 0, staart: 0, over: () => 0, verlies: 0 };
 
 export class Net {
   constructor(d) {
-    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug;
+    this.k = d.knopen; this.poorten = d.poorten; this.namen = d.namen; this.brug = d.brug; this.wijk = d.wijk;
     this.scc = new Set(d.scc);
     this.v = d.vakken.map(([a, b, t, r, n, p]) => ({ a, b, t: t / 60, r, n: d.namen[n], p }));
     this.extra = -1; this.bouw(); this.oever('geen');

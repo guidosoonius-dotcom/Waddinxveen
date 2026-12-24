@@ -5,6 +5,7 @@
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); mkdir -p "${RUW:=ruw}"; RUW=$(cd "$RUW" && pwd); export RUW; cd "$RUW"; mkdir -p bgt vbo nwb npm
 VAK=103550,450050,106050,452650
+[ -f dosp.pdf ] || { echo "Zet eerst het Definitief Ontwerp Stedenbouwkundig Plan en Beeldkwaliteitsplan Noordkade (november 2026, bijlage 1 bij het raadsvoorstel van 9 december 2026) neer als $RUW/dosp.pdf"; exit 1; }
 haal() { curl -sSfL --retry 3 -m 90 -o "$1" "$2"; }; export -f haal
 
 bgt() { local c=$1 i=0 u="https://api.pdok.nl/kadaster/bgt/ogc/v1/collections/$1/items?bbox=4.6335,52.0338,4.6765,52.0618&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FEPSG%2F0%2F28992&f=json&limit=1000"
@@ -21,7 +22,7 @@ python3 "$H/voorbewerk/gebouwen_tegels.py" ${VAK//,/ }
 [ -d npm/node_modules/meshoptimizer ] || npm install --prefix npm --silent meshoptimizer
 node "$H/voorbewerk/gebouwen_uitpakken.mjs"
 echo "plankaart"
-haal visie.pdf https://www.waddinxveen.nl/wp-content/uploads/2022/11/noordkade-stedenbouwkundige-visie-november-2021_0.pdf
-pdfimages -png -f 59 -l 59 visie.pdf plan && mv plan-000.png plankaart.png
-python3 "$H/voorbewerk/bgt_inlezen.py" & python3 "$H/voorbewerk/plankaart_kleuren.py"; python3 "$H/voorbewerk/plankaart_ijken.py"; python3 "$H/voorbewerk/plankaart_blokken.py"; wait
+mkdir -p dosp; for b in 36 48; do pdfimages -png -f $b -l $b dosp.pdf dosp/p$b; done
+mv dosp/p36-000.png dosp/im_36_0.png; mv dosp/p36-001.png dosp/im_36_1.png; mv dosp/p48-000.png dosp/im_48_0.png
+python3 "$H/voorbewerk/bgt_inlezen.py" & python3 "$H/voorbewerk/dosp_blokken.py"; wait
 echo "klaar: draai nu RUW=$RUW python3 pipeline/bakken.py"

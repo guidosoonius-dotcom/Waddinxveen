@@ -1,14 +1,14 @@
 // Bediening: slider, tijdlijn, tabs, eigen stukken en de effecten. De scène zit in wereld.js, het rekenwerk in verkeer.js.
-import { laad, maakWereld, binnen, TOTAAL_VISIE } from './wereld.js';
-import { Net, wachtrij, AANNAMES, BRUG_NU, OEVERS } from './verkeer.js';
+import { laad, maakWereld } from './wereld.js';
+import { Net, wachtrij, vraag, AANNAMES, BRUG_NU, OEVERS, GEEN_RIJ, TOTAAL_PLAN } from './verkeer.js';
 import { Simulatie } from './simulatie.js';
 
 const $ = id => document.getElementById(id), nl = (n, d = 0) => Number(n).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }), rond = (n, s) => Math.round(n / s) * s;
 const rust = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const maak = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) n === 'class' ? e.className = v : n.startsWith('on') ? e.addEventListener(n.slice(2), v) : e.setAttribute(n, v); e.append(...k); return e; };
 
-// ---- kencijfers voor de voorzieningen (allemaal aannames, zie het plan)
-const KEN = { inw: 2.1, lln: .17, huisarts: 2095, super: .25, park: 1.0 };
+// ---- kencijfers voor de voorzieningen (aannames, behalve parkeren: 1.661 plekken bij 1.544 woningen in het stedenbouwkundig plan)
+const KEN = { inw: 2.1, lln: .17, huisarts: 2095, super: .25, park: 1661 / TOTAAL_PLAN };
 const R = (x, y, b, d, l, s = 0) => ({ p: [[x - b / 2, y - d / 2], [x + b / 2, y - d / 2], [x + b / 2, y + d / 2], [x - b / 2, y + d / 2]], l, s });
 const STUK = {
   rij: { naam: 'Rijwoningen', sub: '12 woningen', won: 12, vol: [R(-21, 0, 20, 9.5, 2.7), R(0, 0, 20, 9.5, 2.9), R(21, 0, 20, 9.5, 2.7)] },
@@ -22,44 +22,47 @@ const STUK = {
 };
 
 // ---- toestand
-const T = { won: 1500, jaar: 2045, tab: 'verkeer', stijl: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'avond' : 'karton', a: { ...AANNAMES }, stukken: [], over: 'geen', snel: 10 };
+const T = { won: TOTAAL_PLAN, jaar: 2045, tab: 'verkeer', stijl: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'avond' : 'karton', a: { ...AANNAMES }, stukken: [], over: 'geen', snel: 10 };
 let W, D, net, sim, hand = null, hoek = 0, live = [], begonnen = false, extraBrug = 0;
-const START = 2029, EIND = 2045;
+const START = 2027, EIND = 2045; // eerste start bouw voorjaar 2027, daarna 15 tot 20 jaar
 const naarJaar = v => v <= 640 ? 1850 + Math.pow(v / 640, .8) * 176 : 2026 + (v - 640) / 360 * (EIND - 2026), vanJaar = j => j <= 2026 ? Math.pow((j - 1850) / 176, 1.25) * 640 : 640 + (j - 2026) / (EIND - 2026) * 360;
 const wonNu = () => T.won * Math.max(0, Math.min(1, (T.jaar - START) / (EIND - START)));
 
 // ---- rekenen
 const midden = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
-function bronnen(won) {
-  const L = [], weg = []; W.P.kamers.forEach((k, i) => { const w = Math.max(0, Math.min(k.won, won - W.cumK[i])) * Math.max(1, won / TOTAAL_VISIE); L.push({ knoop: k.knoop, ritten: w * T.a.ritten }); const deel = Math.max(0, Math.min(1, (won - W.cumK[i]) / 22)); weg.push({ knoop: k.knoop, ritten: k.bedrijf / 100 * T.a.bedrijf * deel }); });
-  for (const s of T.stukken) if (STUK[s.t].won) L.push({ knoop: s.knoop, ritten: STUK[s.t].won * T.a.ritten }); return { L, weg };
-}
-let uitk = null;
+function bronnen(won) { const { nieuw: L, weg } = vraag(W.P.kamers, won, T.a); for (const s of T.stukken) if (STUK[s.t].won) L.push({ knoop: s.knoop, ritten: STUK[s.t].won * T.a.ritten }); return { L, weg }; }
+let uitk = null, VAR = {};
+// één variant: de bedrijven rijden nu, dus hun ritten gaan altijd over het huidige net. Bij een tunnel op de plek van de hefbrug hoeft niemand de brug te mijden.
+function variant(k, L, weg) { const o = OEVERS[k]; net.oever('geen'); const v = net.verdeel(weg, T.a.mijden); net.oever(o.plek); const n = net.verdeel(L, o.vrij ? 0 : T.a.mijden), extra = n.brug - v.brug + o.brug; return { o, v, n, extra, rij: o.vrij ? GEEN_RIJ : wachtrij(BRUG_NU + extra, T.a) }; }
 function reken() {
-  const w = wonNu(), { L, weg } = bronnen(w), o = OEVERS[T.over]; net.oever('geen'); const v = net.verdeel(weg, T.a.mijden); // de bedrijven rijden nu, dus zonder extra verbinding
-  net.oever(o.plek); net.onder = T.over === 'tunnel' ? net.extra : -1; const n = net.verdeel(L, T.a.mijden), F = n.F.map((f, i) => Math.max(0, f - v.F[i])), eigen = T.stukken.reduce((s, q) => s + (STUK[q.t].won || 0), 0);
+  const w = wonNu(), { L, weg } = bronnen(w); for (const k in OEVERS) if (k !== T.over) VAR[k] = variant(k, L, weg); const { o, v, n, extra, rij } = VAR[T.over] = variant(T.over, L, weg);
+  net.vrij = !!o.vrij; net.onder = T.over === 'tunnel' ? net.extra : o.vrij ? net.brug : -1; const F = n.F.map((f, i) => Math.max(0, f - v.F[i])), eigen = T.stukken.reduce((s, q) => s + (STUK[q.t].won || 0), 0);
   // bij een brug of tunnel aan de Noordkade zou ook huidig verkeer omrijden: dat telt hier niet mee
-  extraBrug = n.brug - v.brug + o.brug; uitk = { w, eigen, tot: n.tot, weg: v.tot, brug: n.brug, brugweg: v.brug, F, L, nu: wachtrij(BRUG_NU, T.a), straks: wachtrij(BRUG_NU + extraBrug, T.a), nieuw: net.extra >= 0 ? n.F[net.extra] + (o.trekt || 0) : 0 };
+  extraBrug = extra; uitk = { w, eigen, tot: n.tot, weg: v.tot, brug: n.brug, brugweg: v.brug, F, L, nu: wachtrij(BRUG_NU, T.a), straks: rij, nieuw: net.extra >= 0 ? n.F[net.extra] + (o.trekt || 0) : 0 };
   sim.zet(BRUG_NU - v.brug + o.brug, L.filter(b => b.ritten > 1), T.a); W.zetLinten(F, net.v, net.brug, net.onder); toon();
 }
+// straten en kruispunten waarvan het raadsvoorstel van december 2026 zegt dat ze nader onderzoek vragen
+const STRATEN = ['Staringlaan', 'Willem de Zwijgerlaan', 'Koningin Wilhelminasingel', 'Juliana van Stolberglaan', 'Oranjelaan', 'Henegouwerweg', 'Brugweg', 'Wadde'];
 const min = m => !isFinite(m) ? 'niet meer binnen de spits' : `${nl(m, m < 10 ? 1 : 0)} min`;
 const OVERTEKST = {
-  geen: 'De provincie schrapte de tunnel in 2026. Hier mag je het toch proberen.',
+  geen: 'Zoals nu. De provincie schrapte in 2026 de tunnel bij het Gouwebos. Kies een variant om het verschil te zien.',
   brug: 'Prijs naar een schatting voor een nieuwe brug bij Boskoop. Ook deze brug gaat open voor schepen. Huidig verkeer dat zou omrijden, telt nog niet mee.',
   tunnel: 'Prijs naar het aquaduct dat Alphen in 2026 raamde (50 tot 85 miljoen). Nooit wachten, maar de hellingen vragen veel ruimte. Huidig verkeer dat zou omrijden, telt nog niet mee.',
+  hefbrug: 'Hiervoor bestaat geen raming. De bandbreedte loopt van een aquaduct in open polder (Gnephoek, 70 miljoen) tot een tunnel door een dorp (Broek in Waterland, 318 miljoen). De hefbrug is een rijksmonument en blijft staan. Zonder wachttijd kiezen meer mensen deze route, dus het wordt drukker. De hellingen moeten passen in de Kerkweg-Oost en onder de N207 door.',
   bos: 'Raming van de provincie: 580 tot 1.083 miljoen. Haalt met een vrachtverbod 800 auto’s per dag van deze hefbrug en 5.400 van die in Boskoop.',
 };
 const zetOverKnop = k => { for (const b of $('over').children) b.setAttribute('aria-pressed', b.dataset.k === k); };
-function zetOver(k, vlieg) { T.over = k; W.brug2.visible = k === 'brug'; W.tunnel.visible = k === 'tunnel'; reken(); sim.maakBrugroutes(); reken(); W.schaduw(3); if (vlieg && k !== 'geen') W.vlieg(k === 'bos' ? 'overzicht' : 'noordkade', rust ? 0 : 1.6); bewaar(); }
+function zetOver(k, vlieg) { T.over = k; W.brug2.visible = k === 'brug'; W.tunnel.visible = k === 'tunnel'; W.tunnelHef.visible = k === 'hefbrug'; reken(); sim.maakBrugroutes(); reken(); W.schaduw(3); if (vlieg && k !== 'geen') W.vlieg(k === 'bos' ? 'overzicht' : k === 'hefbrug' ? 'hefbrug' : 'noordkade', rust ? 0 : 1.6); bewaar(); }
 function toon() {
-  const u = uitk, B = u.straks, N = u.nu, tot = BRUG_NU + extraBrug; $('wonuit').textContent = nl(T.won);
+  const u = uitk, B = u.straks, N = u.nu, tot = BRUG_NU + extraBrug; $('wonuit').textContent = nl(T.won); if (T.jaar >= EIND) $('jaaruitleg').textContent = nl(T.won) + ' woningen';
   $('wonnu').textContent = T.jaar >= EIND ? `Goed voor ongeveer ${nl(rond(u.w * KEN.inw, 50))} inwoners.` : T.jaar <= START ? `In ${Math.round(T.jaar)} staat er nog niets. Schuif de tijdlijn naar 2045.` : `In ${Math.round(T.jaar)} staan er ${nl(rond(u.w, 10))}. Het bouwtempo is een aanname.`;
-  const kop = extraBrug < 60 ? extraBrug < -60 ? `De hefbrug raakt ${nl(rond(-extraBrug, 50))} auto’s per dag kwijt` : 'Zo druk is de hefbrug zonder de wijk' : `De hefbrug krijgt er ${nl(rond(extraBrug, 50))} auto’s per dag bij`; $('v-kop').textContent = kop;
-  const sch = 22000, bb = $('brugbalk'); if (!bb.firstChild) bb.append(maak('div'), maak('div'), maak('div')); bb.firstChild.style.width = Math.min(BRUG_NU, tot) / Math.max(sch, tot) * 100 + '%'; bb.children[1].style.width = Math.max(0, extraBrug) / Math.max(sch, tot) * 100 + '%'; bb.firstChild.textContent = extraBrug < -60 ? `Straks ${nl(rond(tot, 50))}, eerst ${nl(BRUG_NU)}` : 'Zonder de wijk ' + nl(BRUG_NU); bb.lastChild.textContent = '+' + nl(rond(extraBrug, 50)); bb.lastChild.hidden = extraBrug < 60;
-  const pct = extraBrug / BRUG_NU * 100, rijen = [['Autoritten nieuwe woningen', nl(rond(u.tot, 50)) + ' per dag'], ['Daarvan over de hefbrug', u.tot ? Math.round(u.brug / u.tot * 100) + '%' : '–'], ['Bedrijfsverkeer dat verdwijnt', (u.weg > 25 ? '−' : '') + nl(rond(u.weg, 50)) + ' per dag'], ['Drukte op de hefbrug', nl(rond(tot, 50)) + (Math.abs(pct) > .5 ? ` (${pct > 0 ? '+' : '−'}${nl(Math.abs(pct))}%)` : '') + ' per dag']]; if (T.over !== 'geen') rijen.push([T.over === 'brug' ? 'Over de nieuwe brug' : 'Door de tunnel', nl(rond(u.nieuw, 50)) + ' per dag']);
+  const vrij = OEVERS[T.over].vrij, kop = vrij ? `Door de tunnel rijden ${nl(rond(tot, 50))} auto’s per dag, zonder wachtrij` : extraBrug < 60 ? extraBrug < -60 ? `De hefbrug raakt ${nl(rond(-extraBrug, 50))} auto’s per dag kwijt` : 'Zo druk is de hefbrug zonder de wijk' : `De hefbrug krijgt er ${nl(rond(extraBrug, 50))} auto’s per dag bij`; $('v-kop').textContent = kop;
+  const sch = 26000, bb = $('brugbalk'); if (!bb.firstChild) bb.append(maak('div'), maak('div'), maak('div')); bb.firstChild.style.width = Math.min(BRUG_NU, tot) / Math.max(sch, tot) * 100 + '%'; bb.children[1].style.width = Math.max(0, extraBrug) / Math.max(sch, tot) * 100 + '%'; bb.firstChild.textContent = extraBrug < -60 ? `Straks ${nl(rond(tot, 50))}` : 'Zonder de wijk ' + nl(BRUG_NU); bb.lastChild.textContent = extraBrug < -60 ? `eerst ${nl(BRUG_NU)}` : '+' + nl(rond(extraBrug, 50)); bb.lastChild.className = extraBrug < -60 ? 'min' : ''; bb.lastChild.hidden = Math.abs(extraBrug) < 60;
+  const pct = extraBrug / BRUG_NU * 100, rijen = [['Autoritten van en naar de wijk', nl(rond(u.tot, 50)) + ' per dag'], [T.over === 'hefbrug' ? 'Daarvan door de tunnel' : 'Daarvan over de hefbrug', u.tot ? Math.round(u.brug / u.tot * 100) + '%' : '–'], ['Bedrijfsverkeer dat verdwijnt', (u.weg > 25 ? '−' : '') + nl(rond(u.weg, 50)) + ' per dag'], [T.over === 'hefbrug' ? 'Drukte in de tunnel' : 'Drukte op de hefbrug', nl(rond(tot, 50)) + (Math.abs(pct) > .5 ? ` (${pct > 0 ? '+' : '−'}${nl(Math.abs(pct))}%)` : '') + ' per dag']]; if (net.extra >= 0) rijen.push([T.over === 'brug' ? 'Over de nieuwe brug' : 'Door de tunnel', nl(rond(u.nieuw, 50)) + ' per dag']);
   $('v-cijfers').replaceChildren(...rijen.map(([a, b]) => maak('div', {}, maak('dt', {}, a), maak('dd', {}, b))));
-  $('v-rij').textContent = extraBrug < 60 ? `Bij een opening van ${nl(T.a.dicht)} minuten in de spits staan er zo’n ${nl(B.n)} auto’s te wachten${extraBrug < -60 ? `, eerst ${nl(N.n)}` : ''}. Daarna duurt het ${min(B.herstel)} voor de rij weg is.` : `Er staan ${nl(B.n)} auto’s te wachten in plaats van ${nl(N.n)}. Na het zakken duurt het ${min(B.herstel)} voor de rij weg is, zonder de wijk ${min(N.herstel)}. ${isFinite(B.verlies) ? `Alle wachttijd samen groeit met ${nl((B.verlies / N.verlies - 1) * 100)}%, terwijl het verkeer ${nl(pct)}% toeneemt.` : 'De brug kan het verkeer in de drukste richting niet meer verwerken.'}`;
-  zetOverKnop(T.over); $('over-uit').textContent = OVERTEKST[T.over];
+  $('v-rij').textContent = OEVERS[T.over].vrij ? `Bij een brugopening wacht er niemand: de auto’s rijden onder het schip door. Zonder tunnel stonden er met de wijk ${nl(VAR.geen.rij.n)} auto’s te wachten.` : extraBrug < 60 ? `Bij een opening van ${nl(T.a.dicht)} minuten in de spits staan er zo’n ${nl(B.n)} auto’s te wachten${extraBrug < -60 ? `, eerst ${nl(N.n)}` : ''}. Daarna duurt het ${min(B.herstel)} voor de rij weg is.` : `Er staan ${nl(B.n)} auto’s te wachten in plaats van ${nl(N.n)}. Na het zakken duurt het ${min(B.herstel)} voor de rij weg is, zonder de wijk ${min(N.herstel)}. ${isFinite(B.verlies) ? `Alle wachttijd samen groeit met ${nl((B.verlies / N.verlies - 1) * 100)}%, terwijl het verkeer ${nl(pct)}% toeneemt.` : 'De brug kan het verkeer in de drukste richting niet meer verwerken.'}`;
+  zetOverKnop(T.over); $('over-uit').textContent = OVERTEKST[T.over]; for (const b of $('over').children) { const q = VAR[b.dataset.k]; b.children[2].textContent = nl(rond(BRUG_NU + q.extra, 50)); b.children[3].textContent = nl(q.rij.n); }
+  $('straten').replaceChildren(...STRATEN.map(n => [n, Math.max(...u.F.map((f, i) => net.v[i].n === n ? f : 0))]).sort((a, b) => b[1] - a[1]).map(([n, f]) => maak('div', {}, maak('dt', {}, n === 'Wadde' ? 'De Wadde' : n), maak('dd', {}, f < 25 ? 'vrijwel niets' : `+${nl(rond(f, 50))} per dag`))));
   grafiek(); voorzieningen(); lijst(); labels();
 }
 function grafiek() {
@@ -71,10 +74,12 @@ function grafiek() {
     ${lv.length > 1 ? `<polyline points="${lv.map(([t, n]) => X(t).toFixed(1) + ',' + Y(Math.min(n, nm)).toFixed(1)).join(' ')}" fill="none" stroke="var(--hout)" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><circle cx="${X(lv.at(-1)[0])}" cy="${Y(Math.min(lv.at(-1)[1], nm))}" r="6" fill="var(--hout)" stroke="var(--vel)" stroke-width="2"/>` : ''}`;
 }
 function voorzieningen() {
-  const u = uitk, won = u.w + u.eigen, inw = won * KEN.inw, tel = k => T.stukken.reduce((s, q) => s + (STUK[q.t][k] || 0), 0), hub = W.P.blokken.filter(b => b.s === 'hub').reduce((s, b) => s + (u.w > W.cumK[b.k] + W.P.kamers[b.k].won * .5 ? b.a * b.l / 26 : 0), 0);
-  const L = [['school', 'Basisschool', won * KEN.lln, tel('lln'), n => `${nl(rond(n, 5))} leerlingen`, 'leerlingen'], ['zorg', 'Huisarts', inw / KEN.huisarts, tel('arts'), n => `${nl(n, 1)} praktijken`, 'praktijk'], ['super', 'Supermarkt', inw * KEN.super, tel('m2'), n => `${nl(rond(n, 10))} m² winkelvloer`, 'm²'], ['hub', 'Parkeren', won * KEN.park, rond(hub, 10) + tel('plek'), n => `${nl(rond(n, 10))} plekken`, 'plekken'], ['park', 'Bomen', won, tel('boom'), n => `${nl(rond(n, 10))} bomen`, 'bomen']];
-  const kort = L.filter(([, , n, h]) => n > 0 && h < n * .98).length; $('z-kop').textContent = won < 5 ? 'Zonder nieuwe woningen is er niets extra nodig' : kort ? `${nl(rond(inw, 50))} nieuwe inwoners hebben meer nodig dan huizen` : 'De nieuwe wijk heeft wat ze nodig heeft';
-  $('balansen').replaceChildren(...L.map(([t, naam, nodig, er, f]) => { const m = Math.max(nodig, er, 1e-6), d = nodig - er, i = maak('i'); i.style.width = (nodig ? Math.min(1, er / nodig) : er ? 1 : 0) * 100 + '%'; void m; return maak('div', { class: 'bal' }, maak('div', { class: 'lijn' }, maak('b', {}, naam), maak('span', { class: d > nodig * .02 ? 'tekort' : 'goed' }, nodig < 1e-6 ? 'niets nodig' : d > nodig * .02 ? `nog ${f(d)}` : 'genoeg')), maak('div', { class: 'meter' }, i), maak('div', { class: 'lijn' }, maak('span', { class: 'klein' }, `Nodig: ${f(nodig)}${t === 'park' ? ', één per huishouden' : t === 'hub' ? `, in de hubs: ${nl(er)}` : ''}`), maak('button', { type: 'button', onclick: () => { zetTab('bouwen'); neem(t); } }, 'Zet neer'))); }));
+  const u = uitk, won = u.w + u.eigen, inw = won * KEN.inw, tel = k => T.stukken.reduce((s, q) => s + (STUK[q.t][k] || 0), 0), klaar = W.P.kamers.map((k, i) => Math.max(0, Math.min(1, (u.w - W.cumK[i]) / k.won))), plan = u.w >= TOTAAL_PLAN / 2;
+  const hub = W.P.kamers.reduce((s, k, i) => s + (klaar[i] > .5 ? k.hub : 0), 0), straat = 80 * Math.min(1, u.w / TOTAAL_PLAN), hoven = 260 * klaar[0]; // S-Zuid heeft geen hub: daar parkeren onder de binnenhoven
+  const L = [['hub', 'Parkeren', won * KEN.park, hub + straat + hoven + tel('plek'), n => `${nl(rond(n, 10))} plekken`, `. In de hubs ${nl(hub)}, onder binnenhoven ${nl(rond(hoven, 10))}, op straat ${nl(rond(straat, 10))}. Plekken voor scholen en andere functies telt het plan nog niet mee`], ['park', 'Nieuwe bomen', won, u.w + tel('boom'), n => `${nl(rond(n, 10))} bomen`, ', één per huishouden'], ['school', 'Basisschool', won * KEN.lln, tel('lln'), n => `${nl(rond(n, 5))} leerlingen`, '', 'drie basisscholen en een kindcentrum'], ['zorg', 'Huisarts', inw / KEN.huisarts, tel('arts'), n => `${nl(n, 1)} praktijken`, '', 'een gezondheidscentrum'], ['super', 'Supermarkt', inw * KEN.super, tel('m2'), n => `${nl(rond(n, 10))} m² winkelvloer`, '']];
+  const kort = L.filter(([, , n, h, , , p]) => n > 0 && h < n * .98 && !(p && plan)).length; $('z-kop').textContent = won < 5 ? 'Zonder nieuwe woningen is er niets extra nodig' : kort ? `${nl(rond(inw, 50))} nieuwe inwoners hebben meer nodig dan huizen` : 'De nieuwe wijk heeft wat ze nodig heeft';
+  $('balansen').replaceChildren(...L.map(([t, naam, nodig, er, f, uitleg, inPlan]) => { const d = nodig - er, tekort = d > nodig * .02, gepland = tekort && inPlan && plan, i = maak('i'); i.style.width = (nodig ? Math.min(1, er / nodig) : er ? 1 : 0) * 100 + '%'; return maak('div', { class: 'bal' }, maak('div', { class: 'lijn' }, maak('b', {}, naam), maak('span', { class: tekort && !gepland ? 'tekort' : 'goed' }, nodig < 1e-6 ? 'niets nodig' : gepland ? 'staat in het plan' : tekort ? `nog ${f(d)}` : 'genoeg')), ...(gepland ? [] : [maak('div', { class: 'meter' }, i)]), maak('div', { class: 'lijn' }, maak('span', { class: 'klein' }, `Nodig: ${f(nodig)}${uitleg}${gepland ? `. In het plan: ${inPlan}, de plek is nog open` : ''}`), maak('button', { type: 'button', onclick: () => { zetTab('bouwen'); neem(t); } }, 'Zet neer'))); }));
+  const g = W.P.kamers.reduce((s, k, i) => s + klaar[i] * k.ha, 0) / W.P.kamers.reduce((s, k) => s + k.ha, 0); $('groencijfer').textContent = `Groen in het gebied: van 4% nu naar ${nl(4 + 34 * g)}%. In het plan wordt dat 38%, waarvan 26% openbaar.`;
 }
 
 // ---- eigen stukken
@@ -96,9 +101,9 @@ let mt; const meld = (t, ms = 6500) => { $('melding').textContent = t; $('meldin
 const LAB = []; const label = (t, x, y, z, k = '', van = 0) => { const e = maak('span', k ? { class: k } : {}, t); $('labels').append(e); const L = { e, x, y, z, van }; LAB.push(L); return L; };
 const lb = {}; function labels() { // het grootste getal per straat, op de plek waar het rijdt
   const zet = (k, naam, tekst) => { let m = 0, p = null; uitk.F.forEach((f, i) => { const e = net.v[i]; if (e.n === naam && e.p && f > m) { const h = (e.p.length >> 2) * 2, x = e.p[h], y = e.p[h + 1]; if (x > 60 && y > 60 && x < 2440 && y < 2540) { m = f; p = [x, y]; } } }); const L = lb[k] ??= label('', 0, 0, 6, 'extra'); L.aan = m > 90; if (p) { [L.x, L.y] = p; L.e.textContent = tekst(nl(rond(m, 50))); } L.b = 0; };
-  zet('ok', 'Oranjelaan', n => `+${n} per dag`); zet('kw', 'Kanaalstraat', n => `+${n} per dag`); zet('n2', 'Henegouwerweg', n => `+${n} per dag`); zet('b2', 'Nieuwe verbinding', () => `${T.over === 'tunnel' ? 'Tunnel' : 'Nieuwe brug'}: ${nl(rond(uitk.nieuw, 50))} per dag`); (lb.bos ??= label('Tunnel Gouwebos: 300 m verderop', 1400, 2570, 10, 'extra')).aan = T.over === 'bos'; hefLabel.e.textContent = `Hefbrug: ${nl(rond(BRUG_NU + extraBrug, 50))} per dag`; hefLabel.b = 0; }
+  zet('ok', 'Oranjelaan', n => `+${n} per dag`); zet('kw', 'Kanaalstraat', n => `+${n} per dag`); zet('n2', 'Henegouwerweg', n => `+${n} per dag`); zet('b2', 'Nieuwe verbinding', () => `${T.over === 'tunnel' ? 'Tunnel' : 'Nieuwe brug'}: ${nl(rond(uitk.nieuw, 50))} per dag`); (lb.bos ??= label('Tunnel Gouwebos: 300 m verderop', 1400, 2570, 10, 'extra')).aan = T.over === 'bos'; hefLabel.e.textContent = T.jaar < 2026 ? 'Hefbrug' : `${T.over === 'hefbrug' ? 'Tunnel' : 'Hefbrug'}: ${nl(rond(BRUG_NU + extraBrug, 50))} per dag`; hefLabel.b = 0; }
 let hefLabel;
-function plaatsLabels() { const w = $('toneel').clientWidth, h = $('toneel').clientHeight, vol = [], pan = innerWidth > 860 ? $('paneel').offsetWidth + 14 : 0; for (const L of LAB) { const p = W.scherm(L.x, L.y, L.z), b = L.b ||= L.e.offsetWidth, x = p.x - (L.e.offsetWidth || b) / 2, y = p.y - 48, ok = L.aan !== false && !$('jaargroot').offsetParent && p.voor && x > 4 && y > 4 && x + b < w - pan - 4 && y < h - 90 && !vol.some(q => Math.abs(q[0] - p.x) < (q[2] + b) / 2 + 4 && Math.abs(q[1] - y) < 30); L.e.style.display = ok ? '' : 'none'; if (ok) { vol.push([p.x, y, b]); L.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } }
+function plaatsLabels() { const w = $('toneel').clientWidth, h = $('toneel').clientHeight, vol = [], pan = innerWidth > 860 ? $('paneel').offsetWidth + 14 : 0; for (const L of LAB) { const p = W.scherm(L.x, L.y, L.z), b = L.b ||= L.e.offsetWidth, x = p.x - (L.e.offsetWidth || b) / 2, y = p.y - 48, ok = L.aan !== false && T.jaar >= L.van && !$('jaargroot').offsetParent && p.voor && x > 4 && y > 4 && x + b < w - pan - 4 && y < h - 90 && !vol.some(q => Math.abs(q[0] - p.x) < (q[2] + b) / 2 + 4 && Math.abs(q[1] - y) < 30); L.e.style.display = ok ? '' : 'none'; if (ok) { vol.push([p.x, y, b]); L.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } }
 function zetTab(t) { T.tab = t; for (const k of ['verkeer', 'voorzieningen', 'bouwen']) { $('p-' + k).hidden = k !== t; $('tab-' + k).setAttribute('aria-selected', k === t); } if (W) { doelF = t === 'voorzieningen' ? 1 : 0; if (t !== 'bouwen' && hand) neem(hand); if (t === 'verkeer') grafiek(); } bewaar(); }
 let doelF = 0;
 const knoppen = (id, L, zet) => { const e = $(id); e.replaceChildren(...L.map(([k, n]) => maak('button', { type: 'button', 'data-k': k, onclick: () => zet(k) }, n))); return k => { for (const b of e.children) b.setAttribute('aria-pressed', b.dataset.k === String(k)); }; };
@@ -106,7 +111,7 @@ const vulspoor = e => e.style.setProperty('--p', (e.value - e.min) / (e.max - e.
 
 // ---- tijd
 const ICO = { speel: '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="currentColor"/></svg>', stop: '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="currentColor"/></svg>' };
-let film = null; function zetJaar(j, van) { T.jaar = j; const w = wonNu(); W.zetJaar(Math.min(j, 2028)); W.zetWon(w); $('jaarnu').textContent = Math.round(j); $('jaaruitleg').textContent = j < 2026.5 ? 'echte bouwjaren' : j < START ? 'vooruitblik' : `${nl(rond(w, 10))} woningen`; if (van !== 'balk') $('jaar').value = vanJaar(j); vulspoor($('jaar')); }
+let film = null; function zetJaar(j, van) { T.jaar = j; const w = wonNu(); W.zetJaar(Math.min(j, 2028)); W.zetWon(w); $('jaarnu').textContent = Math.round(j); $('jaaruitleg').textContent = j < 2026.5 ? 'echte bouwjaren' : j < START ? 'vooruitblik' : `${nl(j >= EIND ? w : rond(w, 10))} woningen`; if (van !== 'balk') $('jaar').value = vanJaar(j); vulspoor($('jaar')); }
 function speelFilm(van, tot, sec, klaar) { film = { t: 0, van: vanJaar(van), tot: vanJaar(tot), sec, klaar }; $('speel').innerHTML = ICO.stop; $('speel').setAttribute('aria-label', 'Pauzeer'); }
 function stopFilm(af) { if (!film) return; const k = film.klaar; film = null; $('speel').innerHTML = ICO.speel; $('speel').setAttribute('aria-label', 'Speel de groei van Waddinxveen af'); $('jaargroot').hidden = true; W.schaduw(3); reken(); if (af || k) k?.(); }
 
@@ -115,16 +120,16 @@ const bewaar = () => window.claude?.hot?.snapshot?.(toestand); const toestand = 
 
 async function begin(oud) {
   if (oud && typeof oud === 'object') { for (const k of ['won', 'jaar', 'tab', 'stijl', 'over', 'snel']) if (oud[k] !== undefined) T[k] = oud[k]; Object.assign(T.a, oud.a); }
-  weergave(); D = await laad('data/', (f, b) => { $('laadbalk').style.width = f * 100 + '%'; $('laadbytes').textContent = `${nl(b / 1e6, 1)} van 3,4 MB`; });
+  weergave(); D = await laad('data/', (f, b) => { $('laadbalk').style.width = f * 100 + '%'; $('laadbytes').textContent = `${nl(b / 1e6, 1)} van 3,9 MB`; });
   $('laadtekst').textContent = 'De maquette wordt opgebouwd'; await new Promise(r => setTimeout(r, 30));
   { const v = D.woningen, n = new Uint32Array(v, 0, 1)[0], x = new Uint16Array(v, 4, n), y = new Uint16Array(v, 4 + 2 * n, n), q = D.plan.q, s = D.plan.shift; D.wx = Float32Array.from(x, a => (a - s) * q); D.wy = Float32Array.from(y, a => (a - s) * q); }
-  W = await maakWereld($('doek'), D); net = new Net(D.wegennet); W.P.kamers.forEach(k => k.knoop = net.knoopBij(...midden(k.p), 'Noordkade')); sim = new Simulatie(net, W.HB.x, W.HB.y);
+  W = await maakWereld($('doek'), D); net = new Net(D.wegennet); W.P.kamers.forEach(k => { k.knoop = net.wijk[k.n]; k.knoopNu = net.knoopBij(...midden(k.p), 'Noordkade'); }); sim = new Simulatie(net, W.HB.x, W.HB.y);
   { // brug en tunnel bij de Noordkade: zelfde plek, tussen de Noordkade en de N207
     const [a, b, c, d] = net.v[net.extras.noordkade].p, L = Math.hypot(c - a, d - b), M = (k, r = .6) => new W.THREE.MeshStandardMaterial({ color: k, roughness: r }), wit = M('#f4f2ec'), rood = M('#e63a0e', .5), zwart = M('#0d1a1b', .9);
     const blok = (g, x, y, z, l, w, h, k) => { const o = new W.THREE.Mesh(new W.THREE.BoxGeometry(l, w, h), k); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     const g = W.brug2; blok(g, 0, 0, -.35, L, 11, .8, wit); for (const s of [-1, 1]) { blok(g, 0, s * 5.6, .7, L, .4, 1.3, rood); for (const q of [-1, 1]) blok(g, q * L * .22, s * 6.2, 7, 1.6, 1.6, 18, rood); } for (const q of [-1, 1]) blok(g, q * L * .22, 0, 15.4, 1.4, 12.6, 1.4, rood); g.position.set((a + c) / 2, (b + d) / 2, .5); g.rotation.z = Math.atan2(d - b, c - a);
     // tunnel: aan elke kant een helling van 110 m met keerwanden en een tunnelmond; de rijbaan wordt donkerder naar beneden
-    for (const [x, y, u, w] of [[a, b, 1424, 1458], [c, d, 1816, 1652]]) { const t = new W.THREE.Group(), H = 110, B = 11; t.position.set(x, y, 0); t.rotation.z = Math.atan2(w - y, u - x); W.tunnel.add(t);
+    for (const [doel, x, y, u, w, H] of [[W.tunnel, a, b, 1583, 1712, 110], [W.tunnel, c, d, 1816, 1652, 110], [W.tunnelHef, 1477.6, 833.5, 1385.7, 862.2, 94], [W.tunnelHef, 1590, 813.7, 1701, 818.2, 104]]) { const t = new W.THREE.Group(), B = 11; t.position.set(x, y, 0); t.rotation.z = Math.atan2(w - y, u - x); doel.add(t);
       const p = new W.THREE.PlaneGeometry(H, B, 12, 1), k = [], v = new W.THREE.Color(); for (let i = 0; i < p.attributes.position.count; i++) { const f = p.attributes.position.getX(i) / H + .5; v.set('#0d1a1b').lerp(new W.THREE.Color('#aeb2ae'), Math.min(1, f * 1.15)); k.push(v.r, v.g, v.b); } p.setAttribute('color', new W.THREE.Float32BufferAttribute(k, 3)); const o = new W.THREE.Mesh(p, new W.THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 })); o.position.set(H / 2, 0, .75); o.receiveShadow = true; t.add(o);
       for (const s of [-1, 1]) for (let i = 0; i < 6; i++) blok(t, H * (i + .5) / 6, s * (B / 2 + .5), (3.4 - i * .5) / 2, H / 6, 1, 3.4 - i * .5, wit); blok(t, -3, 0, 3.4, 8, B + 3, 6.8, wit); blok(t, 1.1, 0, 2.6, .5, B - 1, 4.4, zwart); blok(t, -3, 0, 7.1, 8.6, B + 3.6, .7, rood); } }
 
@@ -134,12 +139,12 @@ async function begin(oud) {
   const pSnel = knoppen('snelheid', [[1, '1×'], [10, '10×'], [30, '30×']], k => { T.snel = k; pSnel(k); bewaar(); }); pSnel(T.snel); $('snelheid').querySelectorAll('button').forEach(b => b.setAttribute('aria-label', b.textContent.replace('×', ' keer echte snelheid')));
   for (const k of ['verkeer', 'voorzieningen', 'bouwen']) $('tab-' + k).onclick = () => zetTab(k);
   $('tabs').onkeydown = e => { const L = ['verkeer', 'voorzieningen', 'bouwen'], i = L.indexOf(T.tab), n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 2 : 0; if (n) { zetTab(L[(i + n) % 3]); $('tab-' + T.tab).focus(); } };
-  $('won').value = T.won; vulspoor($('won')); $('won').oninput = e => { stopFilm(); T.won = +e.target.value; vulspoor(e.target); if (T.jaar < EIND) zetJaar(EIND); doelWon = T.won; reken(); bewaar(); };
+  $('won').value = T.won; vulspoor($('won')); $('won').oninput = e => { stopFilm(); const v = +e.target.value; T.won = Math.abs(v - TOTAAL_PLAN) < 13 ? TOTAAL_PLAN : rond(v, 10); vulspoor(e.target); if (T.jaar < EIND) zetJaar(EIND); reken(); bewaar(); };
   $('jaar').oninput = e => { stopFilm(); zetJaar(naarJaar(+e.target.value), 'balk'); W.schaduw(2); reken(); bewaar(); };
   $('speel').innerHTML = ICO.speel; $('speel').onclick = () => { if (film) return stopFilm(); T.jaar = 1850; W.vlieg('overzicht', 2); speelFilm(1850, EIND, 13); };
   $('schip').onclick = () => { stopFilm(); if (sim.fase) return; W.vlieg('hefbrug', rust ? 0 : 2.4); live = []; sim.open(); $('schip').disabled = true; if (T.snel === 1) { T.snel = 10; pSnel(10); } };
-  $('over').replaceChildren(...Object.entries(OEVERS).map(([k, o]) => maak('button', { type: 'button', 'data-k': k, onclick: () => zetOver(k, true) }, maak('b', {}, o.naam), maak('span', {}, o.prijs))));
-  const SCH = [['ritten', 'Autoritten per woning per dag', 2.5, 7, .1, v => nl(v, 1)], ['mijden', 'Omrijden om de brug te mijden', 0, 8, .5, v => nl(v, 1) + ' min'], ['bedrijf', 'Vertrekkend bedrijfsverkeer per 100 m²', 0, 10, .5, v => nl(v, 1)], ['dicht', 'De weg is dicht per opening', 3, 12, .5, v => nl(v, 1) + ' min'], ['spits', 'Drukste uur, deel van de dag', 6, 11, .5, v => nl(v, 1) + '%'], ['afrij', 'Auto’s die per uur wegrijden na opening', 1000, 1900, 50, v => nl(v)]];
+  $('over').replaceChildren(...Object.entries(OEVERS).map(([k, o]) => maak('button', { type: 'button', 'data-k': k, onclick: () => zetOver(k, true) }, maak('b', {}, o.naam), maak('i', {}, o.prijs), maak('span'), maak('span'))));
+  const SCH = [['ritten', 'Autoritten per woning per dag', 2.5, 7, .1, v => nl(v, 1)], ['mijden', 'Omrijden om de brug te mijden', 0, 8, .5, v => nl(v, 1) + ' min'], ['functies', 'Ritten naar scholen, zorg en werk per dag', 0, 6000, 50, v => nl(v)], ['dicht', 'De weg is dicht per opening', 3, 12, .5, v => nl(v, 1) + ' min'], ['spits', 'Drukste uur, deel van de dag', 6, 11, .5, v => nl(v, 1) + '%'], ['afrij', 'Auto’s die per uur wegrijden na opening', 1000, 1900, 50, v => nl(v)]];
   const vulSch = () => $('schuiven').replaceChildren(...SCH.map(([k, n, a, b, s, f]) => { const u = maak('b', {}, f(T.a[k])), i = maak('input', { type: 'range', id: 'a-' + k, min: a, max: b, step: s, value: T.a[k] }); i.oninput = () => { T.a[k] = +i.value; u.textContent = f(T.a[k]); vulspoor(i); reken(); bewaar(); }; vulspoor(i); return maak('label', { for: 'a-' + k }, n, u, i); })); vulSch(); $('herstel').onclick = () => { Object.assign(T.a, AANNAMES); vulSch(); reken(); bewaar(); };
   for (const [t, d] of Object.entries(STUK)) { const b = maak('button', { type: 'button', 'data-t': t, 'aria-pressed': false, onclick: () => neem(t) }); b.innerHTML = iso(d); b.append(maak('b', {}, d.naam), maak('span', {}, d.sub)); $('doos').append(b); }
   const draai = () => { hoek += Math.PI / 12; if (hand) { W.geest.clear(); W.geest.add(W.stukMesh(STUK[hand], 0, 0, hoek, true)); } }; $('draai').onclick = draai; $('terug').onclick = () => T.stukken.length && haalWeg(T.stukken.at(-1).id); $('leeg').onclick = () => { while (T.stukken.length) W.stukken.remove(T.stukken.pop().o); W.bereik.visible = false; W.schaduw(4); reken(); bewaar(); };
@@ -149,14 +154,14 @@ async function begin(oud) {
   // toetsenbord: pijlen schuiven, plus en min zoomen
   doek.addEventListener('keydown', e => { const d = W.cam.position.distanceTo(W.oc.target) * .06, k = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] }[e.key]; if (k) { const az = W.oc.getAzimuthalAngle(), v = new W.THREE.Vector3(k[0] * Math.cos(az) - k[1] * Math.sin(az), k[0] * Math.sin(az) + k[1] * Math.cos(az), 0); W.oc.target.add(v); W.cam.position.add(v); e.preventDefault(); } else if (e.key === '+' || e.key === '=' || e.key === '-') W.cam.position.lerp(W.oc.target, e.key === '-' ? -.12 : .12); else if (e.key === 'Enter' && hand) { plaats(hand, W.oc.target.x, W.oc.target.y, hoek); } });
 
-  hefLabel = label('Hefbrug', W.HB.x, W.HB.y, 48); label('Noordkade', 1560, 1790, 34); label('Station', 880, 905, 22); label('Gouweplein', 983, 581, 26); label('Gouwe', 1465, 160, 6); label('N207', 1690, 1480, 8);
+  hefLabel = label('Hefbrug', W.HB.x, W.HB.y, 48, '', 1936); label('Noordkade', 1560, 1790, 34); label('Station', 880, 905, 22); label('Gouweplein', 983, 581, 26); label('Gouwe', 1465, 160, 6); label('N207', 1690, 1480, 8);
   for (const [t, x, y, h] of oud?.st || []) if (STUK[t]) plaats(t, x, y, h, true);
-  zetStijl(T.stijl); zetTab(T.tab); zetJaar(2045); doelWon = T.won; zetOver(OEVERS[T.over] ? T.over : 'geen'); for (let i = 0; i < 900; i++) sim.stap(.25); // vier minuten vooraf, zodat er meteen verkeer rijdt
+  zetStijl(T.stijl); zetTab(T.tab); zetJaar(2045); zetOver(OEVERS[T.over] ? T.over : 'geen'); for (let i = 0; i < 900; i++) sim.stap(.25); // vier minuten vooraf, zodat er meteen verkeer rijdt
   new ResizeObserver(() => { const breed = innerWidth > 860; W.kader.x = breed ? Math.round(($('paneel').offsetWidth + 14) / 2) : 0; W.kader.y = breed ? 34 : 20; if (uitk) grafiek(); }).observe($('toneel'));
   W.kader.x = innerWidth > 860 ? Math.round(($('paneel').offsetWidth + 14) / 2) : 0; W.kader.y = innerWidth > 860 ? 34 : 20;
 
   let gf = 0, tick = 1; W.lus.push(dt => {
-    if (film) { film.t += dt / film.sec; const u = Math.min(1, film.t), v = film.van + (film.tot - film.van) * u, j = naarJaar(v); zetJaar(j); W.schaduw(1); if (j < 2030 ? !film.nul : tick - (film.r || 0) > .3) { film.nul = film.r = tick || 1; reken(); } $('jaargroot').hidden = false; $('jaargroot').textContent = Math.round(j); if (u >= 1) stopFilm(true); }
+    if (film) { film.t += dt / film.sec; const u = Math.min(1, film.t), v = film.van + (film.tot - film.van) * u, j = naarJaar(v); zetJaar(j); W.schaduw(1); if (j < START + .5 ? !film.nul : tick - (film.r || 0) > .3) { film.nul = film.r = tick || 1; reken(); } $('jaargroot').hidden = false; $('jaargroot').textContent = Math.round(j); if (u >= 1) stopFilm(true); }
     const f = W.U.uFunctie; f.value += (doelF - f.value) * Math.min(1, dt * 5); if (!film && Math.abs(W.U.uWon.value - wonNu()) > .5) { const n = W.U.uWon.value + (wonNu() - W.U.uWon.value) * Math.min(1, dt * 7); W.zetWon(Math.abs(n - wonNu()) < 1 ? wonNu() : n); W.schaduw(2); }
     const st = dt * T.snel, n = Math.ceil(st / .25); for (let i = 0; i < n; i++) sim.stap(st / n); W.zetAutos(T.jaar > 2005 ? sim.autos : []); const q = sim.fase; tick += dt;
     if (q) { W.zetHef(q.hef, q.boom, sim.rood); if (q.hef > .02 && q.hef < 23.98) W.schaduw(1); const s = (q.t - q.duur * .5) * 2.4, G = W.P.gouwe; const i0 = G.findIndex(p => p[1] > W.HB.y), pos = G[i0][1] + s; const j = G.findIndex(p => p[1] > pos); W.schip.visible = j > 1 && pos > 60; if (W.schip.visible) { const a = G[j - 1], b = G[j], u = (pos - a[1]) / (b[1] - a[1]), c = G[Math.min(G.length - 1, j + 2)], e = G[Math.max(0, j - 3)]; W.schip.position.set(a[0] + (b[0] - a[0]) * u, pos, -1.1); W.schip.rotation.z = Math.atan2(c[1] - e[1], c[0] - e[0]); }
@@ -166,7 +171,6 @@ async function begin(oud) {
   $('laden').hidden = true; W.start(); begonnen = true; window.mq = { W, T, sim, net, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
   if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetWon(T.won); W.schaduw(4); }); }
 }
-let doelWon = 0; void doelWon; void binnen;
 
 // ---- maquette of plan
 function weergave() { const doel = document.getElementById(location.hash.slice(1) || 'maquette'), p = !!doel?.closest('#plan'); if (p && $('plan').hidden) { $('plan').hidden = false; doel.scrollIntoView(); } $('plan').hidden = !p; $('maquette').style.display = p ? 'none' : ''; $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p); W?.zetActief(!p); }

@@ -2,7 +2,7 @@
 // Zichtbare auto's: het huidige brugverkeer in de spits (wit/grijs) en alles van en naar de Noordkade en eigen stukken (rood).
 import { AANNAMES } from './verkeer.js';
 
-const V0 = 12.5, A = 1.5, B = 2.2, GAP = 2.2, LEN = 5.3;
+const V0 = 12.5, A = 2.2, B = 2.2, GAP = 2.2, LEN = 5.3;
 
 export class Simulatie {
   constructor(net, brugX, brugY) {
@@ -34,26 +34,29 @@ export class Simulatie {
     this.a = a; const S = a.spits / 100, d = [a.richting / 50, 2 - a.richting / 50]; this.stroom = this.brugroutes.map(q => ({ r: q.r, q: brugNu * S * q.w * d[q.d] / 3600, nk: false }));
     for (const { knoop, ritten } of bronnen) for (const r of this.net.routes(knoop)) { if (!isFinite(r.t0) || !ritten) continue; const over = r.p0.includes(this.net.brug), p = !over ? 1 : r.p1 ? 1 / (1 + Math.exp((r.t0 + a.mijden - r.t1) / 1.2)) : 1, uur = ritten * r.w * S * (r.heen ? d[0] : d[1]) / 3600;
       for (const [pad, q] of [[r.p0, p], [r.p1, 1 - p]]) { if (!pad || q < .02) continue; const start = r.heen ? knoop : this.net.poorten[r.g][2], R = this.route(r.heen ? [...pad].reverse() : pad, start); if (R.length) this.stroom.push({ r: R, q: uur * q, nk: true }); } }
-    this.som = this.stroom.reduce((s, q) => s + q.q, 0);
+    for (const s of this.stroom) s.k = Math.random();
+    this.groep = [0, 1, 2].map(i => { const L = this.stroom.filter(s => (s.r.find(g => g.stop !== null)?.richting || 0) === i); return { L, q: L.reduce((t, s) => t + s.q, 0), k: this.groep?.[i].k || 0, bij: this.groep?.[i].bij || 1 }; });
   }
   open() { if (!this.fase) this.fase = { t: 0, duur: this.a.dicht * 60, top: 0 }; }
   stap(dt) {
     this.t += dt; const f = this.fase; let rood = false; if (f) { f.t += dt; rood = f.t < f.duur; const op = 22, h = 46, neer = f.duur - 16 - h; f.boom = Math.min(1, Math.max(0, (f.t - 6) / 9)) * (1 - Math.min(1, Math.max(0, (f.t - f.duur + 10) / 9))); const e = q => q * q * (3 - 2 * q); f.hef = 24 * e(Math.min(1, Math.max(0, (f.t - op) / h))) * (1 - e(Math.min(1, Math.max(0, (f.t - neer) / h)))); if (f.t > f.duur + 1500) this.fase = null; }
     this.rood = rood;
-    for (const s of this.stroom || []) if (Math.random() < s.q * dt && this.autos.length < 1300) { const g = s.r[0], l = g.rij.at(-1); if (!l || l.s > LEN + 4) { const a = { r: s.r, j: 0, s: 0, v: V0 * .8, i: this.n++, nk: s.nk, x: 0, y: 0, z: 0, h: 0 }; g.rij.push(a); this.autos.push(a); } }
+    // per richting over de brug komt er regelmatig een auto bij, met wat toeval: zo telt elke opening ongeveer evenveel wachtenden
+    for (const o of this.groep || []) { o.k += o.q * dt; for (const s of o.L) s.k += s.q * dt; if (o.k < o.bij || this.autos.length > 1300) continue; const s = o.L.reduce((a, b) => b.k > a.k ? b : a), g = s.r[0], l = g.rij.at(-1); if (l && l.s <= LEN + 4) { s.k -= .5; continue; }
+      const a = { r: s.r, j: 0, s: 0, v: V0 * .8, i: this.n++, nk: s.nk, x: 0, y: 0, z: 0, h: 0 }; g.rij.push(a); this.autos.push(a); s.k--; o.k -= o.bij; o.bij = .5 + Math.random(); }
     const wacht = [0, 0]; let weg = 0; const T = this.volgtijd ?? Math.max(.5, 3600 / this.a.afrij - 1.0); // volgtijd zo gekozen dat de rij met `afrij` voertuigen per uur wegrijdt (zie pipeline/toets-simulatie.mjs)
     for (const a of this.autos) {
       const g = a.r[a.j], ix = g.rij.indexOf(a); let gap = 1e4, vl = V0;
       if (ix > 0) { const l = g.rij[ix - 1]; gap = l.s - a.s - LEN; vl = l.v; }
       else { let d = g.len - a.s; for (let j = a.j + 1; j < a.r.length && d < 90; j++) { const l = a.r[j].rij.at(-1); if (l && l !== a) { gap = d + l.s - LEN; vl = l.v; break; } d += a.r[j].len; } }
-      for (let j = a.j, d = -a.s; j < a.r.length && d < 90; d += a.r[j].len, j++) { const q = a.r[j]; if (q.stop === null) continue; const ds = d + q.stop; if (ds > -.5 && ds < 90) { if (rood && ds < gap) { gap = Math.max(.1, ds + GAP - .4); vl = 0; } } }
+      for (let j = a.j, d = -a.s; j < a.r.length && d < 90; d += a.r[j].len, j++) { const q = a.r[j]; if (q.stop === null || this.net.vrij) continue; const ds = d + q.stop; if (ds > -.5 && ds < 90) { if (rood && ds < gap) { gap = Math.max(.1, ds + GAP - .4); vl = 0; } } }
       const ss = GAP + Math.max(0, a.v * T + a.v * (a.v - vl) / (2 * Math.sqrt(A * B))); a.acc = Math.max(-7, A * (1 - (a.v / V0) ** 4 - (ss / Math.max(gap, .1)) ** 2));
     }
     for (const a of this.autos) {
       a.v = Math.max(0, a.v + a.acc * dt); let s1 = a.s + a.v * dt, g = a.r[a.j]; if (g.stop !== null && a.s <= g.stop && s1 > g.stop) this.door[g.richting - 1]++;
       a.s = s1; while (a.s > g.len) { g.rij.splice(g.rij.indexOf(a), 1); a.s -= g.len; if (++a.j >= a.r.length) { a.weg = true; weg++; break; } g = a.r[a.j]; let k = g.rij.length; while (k > 0 && g.rij[k - 1].s < a.s) k--; g.rij.splice(k, 0, a); }
       if (a.weg) continue; if (a.v < 1.6) { for (let j = a.j; j < a.r.length; j++) if (a.r[j].stop !== null) { if (j > a.j || a.s <= a.r[j].stop + 1) wacht[a.r[j].richting - 1]++; break; } }
-      const p = this.punt(g, a.s); a.x = p[0]; a.y = p[1]; a.h = p[2]; a.onder = g.k >> 1 === this.net.onder; a.z = g.stop !== null && Math.abs(a.s - g.midden) < 27 ? .8 : .35;
+      const p = this.punt(g, a.s); a.x = p[0]; a.y = p[1]; a.h = p[2]; a.onder = g.k >> 1 === this.net.onder && (!this.net.vrij || Math.abs(a.s - g.midden) < 62); a.z = g.stop !== null && Math.abs(a.s - g.midden) < 27 ? .8 : .35;
     }
     if (weg) this.autos = this.autos.filter(a => !a.weg); this.wacht = wacht;
   }

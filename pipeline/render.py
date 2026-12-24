@@ -11,7 +11,7 @@ from mathutils import Vector
 MAP = os.path.abspath(os.environ.get('MAQUETTE', os.path.join(os.path.dirname(__file__) if '__file__' in globals() else 'pipeline', '..', 'maquette')))
 ARG = (os.environ.get('ARGS') or ' '.join(sys.argv[1:])).split() or ['wijk']
 naam = ARG[0]; BR, HO, SA = (int(v) for v in (ARG[1:4] if len(ARG) > 3 else (1600, 1100, 64)))
-P = json.load(open(f'{MAP}/data/plan.json')); Q, SH = P['q'], P['shift']; WON = 1500; S = .01  # 1 Blender-eenheid = 100 m
+P = json.load(open(f'{MAP}/data/plan.json')); Q, SH = P['q'], P['shift']; S = .01  # 1 Blender-eenheid = 100 m
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 
 
@@ -54,7 +54,7 @@ g = bak('grond.json'); nv, ni = g(np.uint32, 2); x, y, z, k = g(np.uint16, nv), 
 v = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q, z * Q]; w = (k[ix].reshape(-1, 3) == 11).all(1); t = ix.reshape(-1, 3)
 mesh('grond', v, t[~w].ravel(), mat('karton', '#ffffff', .9, attr='k'), kleur=PAL[k]); mesh('water', v, t[w].ravel(), mat('acryl', '#0e4f51', .06))
 b = bak('gebouwen.json'); nv, ni = b(np.uint32, 2); x, y, z = (b(np.uint16, nv) for _ in range(3)); jr, lot = b(np.uint8, nv), b(np.uint8, nv); b(np.uint8, 2 * nv); ix = ondelta(b(np.uint32, ni)).reshape(-1, 3)
-v = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q, z * Q]; L = lot[ix[:, 0]]; mesh('stad', v, ix[(L == 0)].ravel(), mat('wit', '#fbfbf9', .75)); mesh('behouden', v, ix[L == 7].ravel(), hout('noten', '#b98a55'))
+v = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q, z * Q]; L = lot[ix[:, 0]]; mesh('stad', v, ix[(L == 0)].ravel(), mat('wit', '#fbfbf9', .75)); mesh('behouden', v, ix[L == 7].ravel(), mat('behouden', '#cdb48c', .7))
 # nieuwe wijk
 def prisma(n, lijst, m):
     V, F = [], []
@@ -63,11 +63,28 @@ def prisma(n, lijst, m):
         o = len(V); q = len(p); V += [(a, b, .3) for a, b in p] + [(a, b, h) for a, b in p]; F += [i for tr in tessellate_polygon([[Vector((a, b, 0)) for a, b in p]]) for i in (o + q + tr[0], o + q + tr[1], o + q + tr[2])]
         for i in range(q): j = (i + 1) % q; F += [o + i, o + j, o + q + j, o + i, o + q + j, o + q + i]
     ob = mesh(n, V, F, m); ob.data.validate(); mod = ob.modifiers.new('b', 'BEVEL'); mod.width = .0045; mod.segments = 1; mod.limit_method = 'ANGLE'; return ob
-f = max(1, WON / 1420)
-for s, n, c in (('blok', 'wijk', '#dba65f'), ('accent', 'accenten', '#b97a3a'), ('hub', 'hubs', '#8d9b99')): prisma(n, [(b['p'], b['l'] * 3.1 * (1 if s == 'hub' else f)) for b in P['blokken'] if b['s'] == s], hout(n, c) if s != 'hub' else mat(n, c, .5))
+for s, n, c in (('blok', 'wijk', '#edc68e'), ('accent', 'accenten', '#d1995a'), ('hub', 'hubs', '#8d9b99')): prisma(n, [(b['p'], b['l'] * 3.1) for b in P['blokken'] if b['s'] == s], hout(n, c) if s != 'hub' else mat(n, c, .5))
+def vlak(n, lijst, z, m):  # platte veelhoeken met gaten
+    from mathutils.geometry import tessellate_polygon
+    V, F = [], []
+    for ringen in lijst:
+        R = [[Vector((a, b, 0)) for a, b in r] for r in ringen]; o = len(V); V += [(v.x, v.y, z) for r in R for v in r]
+        for a, b, c in tessellate_polygon(R): u, v, w = (np.array(V[o + i][:2]) for i in (a, b, c)); F += [o + a, o + b, o + c] if np.cross([*(v - u), 0], [*(w - u), 0])[2] > 0 else [o + a, o + c, o + b]
+    mesh(n, V, F, m)
 for q in P['kamers']: prisma('plaat', [(q['p'], .55)], hout('inleg', '#ecd3a6', .5))
+for s, z, m in (('groen', .6, mat('gras', '#b4c79b', .9)), ('weg', .64, mat('straat', '#ece2cf', .8)), ('water', .68, mat('sloot', '#0e4f51', .06)), ('hof', .72, mat('tuin', '#c9d19f', .9))): vlak(s, [g['p'] for g in P['grond'] if g['s'] == s], z, m)
 # bomen: vier maten bolletjes op de punten van een puntenwolk
-g = bak('bomen.json'); n, = g(np.uint32, 1); x, y, r = g(np.uint16, n), g(np.uint16, n), g(np.uint8, n) / 40; xy = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q]; gm = mat('mos', '#aebd97', .95); rn = np.random.default_rng(1); klas = np.digitize(r, [1.4, 2.4, 3.2])
+g = bak('bomen.json'); n, = g(np.uint32, 1); x, y, r = g(np.uint16, n), g(np.uint16, n), g(np.uint8, n) / 40; xy = np.c_[(x.astype(float) - SH) * Q, (y.astype(float) - SH) * Q]; gm = mat('mos', '#aebd97', .95); rn = np.random.default_rng(1); 
+def erin(p, xy): a = np.array(p); b = np.roll(a, 1, 0); X, Y = xy[:, :1], xy[:, 1:]; return (((a[:, 1] > Y) != (b[:, 1] > Y)) & (X < (b[:, 0] - a[:, 0]) * (Y - a[:, 1]) / np.where(b[:, 1] == a[:, 1], 1e-9, b[:, 1] - a[:, 1]) + a[:, 0])).sum(1) % 2 == 1
+in_vlak = lambda p, xy: erin(p[0], xy) & ~np.any([erin(q, xy) for q in p[1:]] or [np.zeros(len(xy), bool)], 0)
+nx, nr = [], []  # voor elk huishouden een nieuwe boom; bestaande bomen op de plek van een blok, straat of sloot gaan weg
+for ki, q in enumerate(P['kamers']):
+    G = [g['p'] for g in P['grond'] if g['k'] == ki and g['s'] in ('groen', 'hof')]; B = [b['p'] for b in P['blokken'] if b['k'] == ki]; a = np.array(q['p']); groen = lambda xy: np.any([in_vlak(p, xy) for p in G], 0); binnen = erin(q['p'], xy); houd = ~binnen; houd[binnen] = groen(xy[binnen]); xy, r = xy[houd], r[houd]
+    c = rn.uniform(a.min(0), a.max(0), (q['won'] * 40, 2)); c = c[groen(c)]; c = c[~np.any([erin(p, c + d) for p in B for d in ((0, 0), (2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4))], 0)]; L = np.empty((0, 2))
+    for p in c:
+        if len(L) < q['won'] and (not len(L) or ((L - p) ** 2).sum(1).min() > 12): L = np.vstack([L, p])
+    nx.append(L); nr.append(rn.uniform(1.2, 2.5, len(L)))
+xy = np.vstack([xy, *nx]); r = np.concatenate([r, *nr]); klas = np.digitize(r, [1.4, 2.4, 3.2])
 for c in range(4):
     p = xy[klas == c]; me = bpy.data.meshes.new('pt'); me.from_pydata([(a * S, b * S, 0) for a, b in p], [], []); o = bpy.data.objects.new('bomen', me); sc.collection.objects.link(o); o.instance_type = 'VERTS'; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(0, 0, 0)); q = bpy.context.object; d = [.95, 1.9, 2.8, 3.8][c] * S; q.scale = (d, d, d * 1.25); q.location = (0, 0, d * 1.35); bpy.ops.object.transform_apply(location=True, scale=True); q.data.materials.append(gm); q.parent = o
 # linten extra verkeer (door de website berekend en hier alleen getekend)
@@ -105,8 +122,8 @@ D['kabel_val'].scale = (1, 43.4 - h, 1); D['kabel_contra'].scale = (1, 3 + h, 1)
 w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .74, .78, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .42; sc.world = w
 def lamp(soort, loc, doel, kracht, maat, kl): l = bpy.data.lights.new('l', soort); l.energy = kracht; l.color = kl; o = bpy.data.objects.new('l', l); o.location = loc; o.rotation_euler = (Vector(doel) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o); (setattr(l, 'angle', maat) if soort == 'SUN' else setattr(l, 'size', maat))
 lamp('SUN', (-9, -5, 7.5), (12, 12, 0), 3.3, .03, (1, .9, .76)); lamp('AREA', (34, 30, 22), (14, 14, 0), 700, 14, (.8, .92, 1))
-STAND = {'wijk': ((17.9, 3.9, 2.9), (15.75, 11.6, 0), 40), 'hefbrug': ((16.85, 6.75, .92), (15.36, 8.62, .1), 40)}[naam]
+STAND = {'wijk': ((18.9, 12.6, 2.9), (15.0, 17.7, 0), 32), 'hefbrug': ((16.85, 6.75, .92), (15.36, 8.62, .1), 40)}[naam]
 c = bpy.data.cameras.new('c'); c.lens = STAND[2]; o = bpy.data.objects.new('c', c); o.location = STAND[0]; o.rotation_euler = (Vector(STAND[1]) - o.location).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o); sc.camera = o; c.clip_start = .01
-c.dof.use_dof = True; c.dof.focus_distance = (Vector((15.4, 11.5, 0) if naam == 'wijk' else (15.39, 8.19, .2)) - o.location).length; c.dof.aperture_fstop = 1.6 if naam == 'wijk' else 1.8
+c.dof.use_dof = True; c.dof.focus_distance = (Vector((15.6, 16.5, 0) if naam == 'wijk' else (15.39, 8.19, .2)) - o.location).length; c.dof.aperture_fstop = 1.6 if naam == 'wijk' else 1.8
 sc.render.engine = 'CYCLES'; sc.cycles.samples = SA; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.cycles.device = 'CPU'; sc.cycles.adaptive_threshold = .03; sc.render.resolution_x, sc.render.resolution_y = BR, HO; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.12
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 88; sc.render.filepath = f'{MAP}/beeld/{naam}.jpg'; bpy.ops.render.render(write_still=True); print('klaar', naam)

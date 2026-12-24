@@ -1,4 +1,4 @@
-"""Bakt de ruwe open data (BAG/BGT/NWB/3D-gebouwen + het plan van de visie Noordkade) tot het datapakket van de maquette.
+"""Bakt de ruwe open data (BAG/BGT/NWB/3D-gebouwen + het stedenbouwkundig plan Noordkade) tot het datapakket van de maquette.
 
 Gebruik: RUW=<map met ruwe data> python3 pipeline/bakken.py [basis] && parallel: ... bakken.py grond | bomen | schaduw | net
 (zonder argument: alles na elkaar)
@@ -46,65 +46,33 @@ def vlakken(g):
         for h in g.geoms: yield from vlakken(h)
 
 
-def rechthoekig(P, hoek=None):
-    """Maakt een uit de kaart overgetrokken contour haaks op zijn eigen hoofdrichting."""
-    r = np.array(P.minimum_rotated_rectangle.exterior.coords)
-    if hoek is None:
-        e = r[1:] - r[:-1]; e = e[np.argmax(np.hypot(*e.T))]; hoek = math.atan2(e[1], e[0])
-    c, s = math.cos(-hoek), math.sin(-hoek); R = np.array([[c, -s], [s, c]])
-    p = (np.array(P.simplify(1.3).exterior.coords)[:-1]) @ R.T
-    n = len(p); d = np.roll(p, -1, 0) - p; h = np.abs(d[:, 0]) >= np.abs(d[:, 1]); L = np.hypot(*d.T)
-    runs = []
-    start = next((i for i in range(n) if h[i] != h[i - 1]), None)
-    if start is None: return P.minimum_rotated_rectangle
-    for k in range(n):
-        i = (start + k) % n; mid = (p[i] + p[(i + 1) % n]) / 2; v = mid[1] if h[i] else mid[0]
-        if runs and runs[-1][0] == h[i]: runs[-1][1] += v * L[i]; runs[-1][2] += L[i]
-        else: runs.append([h[i], v * L[i], L[i]])
-    if len(runs) < 4 or len(runs) % 2: return P.minimum_rotated_rectangle
-    v = [a / b for _, a, b in runs]
-    pts = []
-    for i in range(len(runs)):
-        a, b = i, (i + 1) % len(runs); y, x = (v[a], v[b]) if runs[a][0] else (v[b], v[a]); pts.append((x, y))
-    G = make_valid(Polygon(np.array(pts) @ np.linalg.inv(R).T))
-    G = max(vlakken(G), key=lambda z: z.area)
-    return G if G.intersection(P).area / G.union(P).area > .72 else P.minimum_rotated_rectangle if P.minimum_rotated_rectangle.intersection(P).area / P.minimum_rotated_rectangle.area > .72 else P.simplify(1.5)
-
-
 KL = {'rijbaan lokale weg': 1, 'rijbaan regionale weg': 1, 'overweg': 1, 'fietspad': 2, 'voetpad': 3, 'voetgangersgebied': 3, 'inrit': 3, 'voetpad op trap': 3, 'parkeervlak': 4,
       'groenvoorziening': 5, 'grasland overig': 5, 'rietland': 5, 'loofbos': 6, 'houtwal': 6, 'struiken': 6, 'grasland agrarisch': 7, 'bouwland': 8, 'boomteelt': 9, 'spoorbaan': 10,
       'open verharding': 3, 'gesloten verharding': 3, 'half verhard': 3, 'zand': 3, 'onverhard': 5}
 
 if 'basis' in STAP:
     # ---------------------------------------------------------------- plan Noordkade
-    print('plan'); kam, ruwblok = pickle.load(open(f'{RUW}/blok.pkl', 'rb'))
-    VISIE = {'S noord': (190, 17189), 'M noord': (500, 59540), 'L': (350, 42411), 'M zuid': (180, 23070), 'S zuid': (200, 24376)}
-    bouw = []
-    for soort, k, P in ruwblok:
-        bouw.append([soort, k, rechthoekig(P)])
+    print('plan'); DOSP = pickle.load(open(f'{RUW}/dosp.pkl', 'rb')); kam, PROG = DOSP['kam'], DOSP['prog']
     # overlap tussen volumes weghalen (hub > accent > blok)
-    rang = {'hub': 0, 'accent': 1, 'blok': 2}; bouw.sort(key=lambda t: rang[t[0]]); bezet = Polygon(); B2 = []
-    for s, k, P in bouw:
-        P = P.difference(bezet.buffer(.05)); P = max(vlakken(P), key=lambda z: z.area, default=None)
+    rang = {'hub': 0, 'accent': 1, 'blok': 2}; bezet = Polygon(); B2 = []
+    for s, k, _, P, l in sorted(DOSP['blokken'], key=lambda t: rang[t[0]]):
+        P = max(vlakken(P.difference(bezet.buffer(.05))), key=lambda z: z.area, default=None)
         if P is None or P.area < 40: continue
-        B2.append([s, k, P]); bezet = bezet.union(P)
-    plan = []
+        bezet = bezet.union(P); D = [P]
+        while any(q.interiors for q in D):  # een blok met een binnenplaats: doormidden langs die binnenplaats
+            q = next(q for q in D if q.interiors); D.remove(q); x = Polygon(q.interiors[0]).centroid.x; D += [h for z in (box(X0, Y0, x, Y1), box(x, Y0, X1, Y1)) for h in vlakken(q.intersection(z)) if h.area > 20]
+        B2 += [[s, k, q, l] for q in D]
+    ring = lambda r, d=2: [[round(x - X0, d), round(y - Y0, d)] for x, y in r.coords[:-1]]
+    plan, kamers, grond = [], [], []
     for ki, k in enumerate(KN):
-        L = [b for b in B2 if b[1] == k]; won, bvo = VISIE[k]
-        fb = sum(b[2].area for b in L if b[0] == 'blok'); fa = sum(b[2].area for b in L if b[0] == 'accent')
-        # lagen: accenten 8 (orientatie op de watertoren), rest zo dat het getekende bvo klopt
-        la = 8; lb = max(2.4, (bvo - la * fa) / fb)
-        L.sort(key=lambda b: b[2].centroid.y)
-        vol = []
-        for s, _, P in L:
-            lagen = 4 if s == 'hub' else la if s == 'accent' else max(2, min(5, round(lb + rnd.uniform(-.75, .75))))
-            vol.append([s, lagen, P])
-        t = sum(l * P.area for s, l, P in vol if s != 'hub')
-        for s, l, P in vol:
-            w = 0 if s == 'hub' else won * l * P.area / t
-            plan.append(dict(s=s, k=ki, l=l, w=round(w, 2), a=round(P.area), p=[[round(x - X0, 2), round(y - Y0, 2)] for x, y in shapely.geometry.polygon.orient(P).exterior.coords[:-1]]))
-        print(f'  {k}: {len(vol)} volumes, gem. {lb:.1f} lagen, bvo {t:.0f} (visie {bvo}), woningen {won}')
-    kamers = [dict(n=k, won=VISIE[k][0], bvo=VISIE[k][1], ha=round(kam[k].area / 1e4, 1), p=[[round(x - X0, 1), round(y - Y0, 1)] for x, y in kam[k].simplify(1).exterior.coords[:-1]]) for k in KN]
+        won, pp, bwon, bvz, bhub, opp = PROG[k]; vol = sorted([b for b in B2 if b[1] == k], key=lambda b: b[2].centroid.y); t = sum(l * P.area for s, _, P, l in vol if s != 'hub')
+        for s, _, P, l in vol: plan.append(dict(s=s, k=ki, l=l, w=0 if s == 'hub' else round(won * l * P.area / t, 2), a=round(P.area), p=ring(shapely.geometry.polygon.orient(P).exterior)))
+        kamers.append(dict(n=k, won=won, bvo=bwon + bvz, vz=bvz, pp=pp, hub=round(bhub / 26), ha=round(opp / 1e4, 1), p=ring(kam[k].simplify(.8).exterior, 1)))
+        for s in ('groen', 'weg', 'water', 'hof'):
+            for P in DOSP['grond'][s]:
+                for q in vlakken(make_valid(P.simplify(.5)).intersection(kam[k])):
+                    if q.area > 25: grond.append(dict(s=s, k=ki, p=[ring(r, 1) for r in (q.exterior, *q.interiors)]))
+        print(f'  {k}: {len(vol)} volumes, bvo {t:.0f} (plan {bwon + bvz}), woningen {won}, hub {round(bhub / 26)} plekken')
 
     # ---------------------------------------------------------------- adressen (BAG)
     print('adressen'); S = {}
@@ -130,15 +98,30 @@ if 'basis' in STAP:
         if np.ptp(p[:, 2]) < 1.5: continue
         c = (p[:, :2].min(0) + p[:, :2].max(0)) / 2
         if X0 < c[0] < X1 and Y0 < c[1] < Y1: G.setdefault(i, [jr, []])[1].append(p)
-    oud = np.load(f'{RUW}/planmask.npz')['oud']; T = json.load(open(f'{RUW}/plan2rd.json'))
-    def is_oud(P):
-        x0, y0, x1, y1 = P.bounds; h = t = 0
-        for x in np.arange(x0 + 1, x1, 2.):
-            for y in np.arange(y0 + 1, y1, 2.):
-                if P.contains(Point(x, y)):
-                    px, py = round((x - T[0][2]) / T[0][0]), round((y - T[1][2]) / T[1][1]); t += 1
-                    if 0 <= px < oud.shape[1] and 0 <= py < oud.shape[0]: h += oud[py, px]
-        return t > 0 and h / t > .35
+    blijft = unary_union(DOSP['behoud'])
+    LOS = {'NL.IMBAG.Pand.0627100000004390', 'NL.IMBAG.Pand.0627100000017581'}  # schoorsteen en watertoren: te klein voor de kaart, blijven staan
+    is_oud = lambda P: not P.is_empty and P.intersection(blijft).area / P.area > (.25 if P.area < 1500 else .4)
+    def knip(t, R):
+        """Splitst de driehoeken van een pand in het deel binnen R (blijft, met nieuwe gevels langs de snede) en de rest."""
+        t = t * Q; e, f = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]; opp = (e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]) / 2; dak = opp > .02; D = [Polygon(d[:, :2]) for d in t[dak]]; bi, bu = [], [d for d in t[~dak]]
+        def vlak(d): n = np.cross(d[1] - d[0], d[2] - d[0]); return lambda xy: d[0, 2] - ((xy - d[0, :2]) @ n[:2]) / n[2]
+        Z = [vlak(d) for d in t[dak]]; boom = STRtree(D)
+        for d, z in zip(D, Z):
+            for g, L in ((d.intersection(R), bi), (d.difference(R), bu)):
+                for P in vlakken(g):
+                    if P.area < .05: continue
+                    P = shapely.geometry.polygon.orient(P); ring = [np.array(r.coords)[:-1] for r in (P.exterior, *P.interiors)]; v = np.concatenate(ring); ix = earcut.triangulate_float64(v, np.cumsum([len(r) for r in ring]).astype(np.uint32)).reshape(-1, 3); w = np.c_[v, z(v)]
+                    for q in ix:
+                        q = w[q]; k = (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[1, 1] - q[0, 1]) * (q[2, 0] - q[0, 0]); L.append(q if k > 0 else q[::-1])
+        for d in t[~dak]:  # hoogteverschillen binnen het deel dat blijft
+            if all(R.contains(Point(p[:2])) and R.exterior.distance(Point(p[:2])) > .3 for p in d): bi.append(d)
+        for a, b in zip(np.array(R.exterior.coords)[:-1], np.array(R.exterior.coords)[1:]):
+            n = max(1, int(np.hypot(*(b - a)) / 2.5)); u = (b - a) / max(1e-6, np.hypot(*(b - a))); inn = np.array([-u[1], u[0]]) * .4
+            for i in range(n):
+                p, q = a + (b - a) * i / n, a + (b - a) * (i + 1) / n; m = (p + q) / 2 + inn; h = max([float(Z[j](m)) for j in boom.query(Point(m)) if D[j].contains(Point(m))], default=0)
+                if h > 1: p0, q0, p1, q1 = [np.array([*c, z]) for z in (0, h) for c in (p, q)]; bi += [np.array([p0, q0, q1]), np.array([p0, q1, p1])]
+        r = lambda L: np.round(np.array(L) / Q).astype(np.int64).reshape(-1, 3, 3)
+        return r(bi), r(bu)
     V, I, A, nv = [], [], [], 0; H = np.zeros(((Y1 - Y0), (X1 - X0)), np.float32); H2 = H.copy(); telling = collections.Counter(); voet = {}; tris = []
     for i, (jr, L) in G.items():
         p = np.concatenate(L); z0 = p[:, 2].min(); q = np.round((p - [X0, Y0, z0]) / Q).astype(np.int64)
@@ -148,14 +131,19 @@ if 'basis' in STAP:
         F = unary_union([Polygon(d).buffer(.02) for d in dak]) if len(dak) else box(0, 0, 0, 0)
         kamer = next((ki for ki, k in enumerate(KN) if kam[k].contains(Point(F.centroid.x + X0, F.centroid.y + Y0))), -1) if not F.is_empty else -1
         lot = 0
-        if kamer >= 0: lot = 7 if is_oud(shapely.affinity.translate(F, X0, Y0)) or (i in SOORT) is False and F.area < 160 and jr < 1945 else kamer + 1
+        if kamer >= 0: lot = 7 if i in LOS or is_oud(shapely.affinity.translate(F, X0, Y0)) else kamer + 1
         telling['behouden' if lot == 7 else 'sloop' if lot else 'bestaand'] += 1
-        u, ix = np.unique(t.reshape(-1, 3), axis=0, return_inverse=True); ix = ix.reshape(-1); V.append(u); I.append(ix + nv); nv += len(u)
-        jr = jr if 1200 < jr < 2030 else 1950
-        A.append(np.tile([max(0, min(255, jr - 1800)), lot, SOORT.get(i, 0), rnd.integers(0, 256)], (len(u), 1)))
+        delen = [(t, lot)]; F1 = shapely.affinity.translate(F, X0, Y0)
+        if 0 < lot < 7 and F.area > 2000 and F1.intersection(blijft).area > 1000:
+            R = [shapely.geometry.polygon.orient(shapely.affinity.translate(g.simplify(1), -X0, -Y0)) for g in vlakken(F1.intersection(blijft.buffer(1.2, join_style=2))) if g.area > 60]; delen = []; rest = t; print('   geknipt: pand van', round(F.area), 'm2, blijft', [round(r.area) for r in R])
+            for r in R: b, rest = knip(rest, r); delen.append((b, 7))
+            delen.append((rest, lot))
+        jr = jr if 1200 < jr < 2030 else 1950; zaad = rnd.integers(0, 256)
+        for t, lot in delen:
+            u, ix = np.unique(t.reshape(-1, 3), axis=0, return_inverse=True); ix = ix.reshape(-1); V.append(u); I.append(ix + nv); nv += len(u); A.append(np.tile([max(0, min(255, jr - 1800)), lot, SOORT.get(i, 0), zaad], (len(u), 1)))
+            zt = t[:, :, 2].mean(1) * Q
+            for d, z in zip(t[:, :, :2] * Q, zt): tris.append((z, d, lot))
         voet[i] = F
-        zt = t[:, :, 2].mean(1) * Q
-        for d, z in zip(t[:, :, :2] * Q, zt): tris.append((z, d, lot))
     V = np.concatenate(V); I = np.concatenate(I); A = np.concatenate(A).astype(np.uint8); print('  ', nv, 'punten', len(I) // 3, 'driehoeken', dict(telling))
     xy = (V[:, :2] + SHIFT).astype(np.uint16)
     schrijf('gebouwen.json', np.array([nv, len(I)], np.uint32), xy[:, 0], xy[:, 1], V[:, 2].astype(np.uint16), A[:, 0], A[:, 1], A[:, 2], A[:, 3], delta(I))
@@ -174,7 +162,7 @@ if 'basis' in STAP:
     gouwe = [[round(gouwe[y] - X0, 1), round(float(y) - Y0, 1)] for y in sorted(gouwe)]; print('  gouwe', gouwe[0], gouwe[len(gouwe) // 2], gouwe[-1])
     spoor = [[[round(x - X0, 1), round(y - Y0, 1)] for x, y, *_ in l.coords] for k, h, g in R['spoor'] for l in (g.intersection(K).geoms if hasattr(g.intersection(K), 'geoms') else [g.intersection(K)]) if l.length > 5]
     vz = [[s, round(F.centroid.x, 1), round(F.centroid.y, 1)] for i, s in SOORT.items() if s in (1, 2, 4) and i in voet for F in [voet[i]] if not F.is_empty]
-    json.dump(dict(oorsprong=[X0, Y0], maat=[X1 - X0, Y1 - Y0], q=Q, shift=SHIFT, planvak=bx, gouwe=gouwe, kamers=kamers, blokken=plan, spoor=spoor, voorzieningen=vz), open(f'{UIT}/plan.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    json.dump(dict(oorsprong=[X0, Y0], maat=[X1 - X0, Y1 - Y0], q=Q, shift=SHIFT, planvak=bx, gouwe=gouwe, kamers=kamers, blokken=plan, grond=grond, spoor=spoor, voorzieningen=vz), open(f'{UIT}/plan.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     print('klaar; totaal', round(sum(os.path.getsize(f'{UIT}/{f}') for f in os.listdir(UIT)) / 1e6, 2), 'MB')
     pickle.dump((plan, kamers, bx, voet, tris), open(TUSSEN, 'wb'))
 else:
@@ -279,7 +267,7 @@ if 'schaduw' in STAP:
 if 'net' in STAP:
     # ---------------------------------------------------------------- wegennet (NWB, hele gemeente en omgeving)
     print('wegennet'); exec(open(os.path.join(os.path.dirname(__file__), 'wegennet.py')).read())
-    NET = wegennet(f'{RUW}/nwb_all.json', X0, Y0, X1, Y1)
+    NET = wegennet(f'{RUW}/nwb_all.json', X0, Y0, X1, Y1, pickle.load(open(f'{RUW}/dosp.pkl', 'rb'))['straten'])
     json.dump(NET, open(f'{UIT}/wegennet.json', 'w'), separators=(',', ':'), ensure_ascii=False); print('  wegennet.json', os.path.getsize(f'{UIT}/wegennet.json') / 1e6, 'MB')
 
 
