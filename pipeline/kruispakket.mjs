@@ -3,7 +3,9 @@
 //   spits    per stand [ochtend, avond] de auto's per uur per beweging, van tak naar tak, in de volgorde van Bochten (kruispunten.js)
 //   var      de varianten: het verschil met 'straks'. kies: het verkeer dat over één bepaalde weg rijdt (F en spits), en van waar naar waar het gaat (W, zie straten.mjs)
 //   plannen  wat elk bouwplan aan verkeer brengt, op het net van nu (oud) en met de Bentwoudlaan (nieuw)
-import fs from 'fs'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { Net, AANNAMES } from '../maquette/verkeer.js'; import { Bochten } from '../maquette/kruispunten.js'; import { POLDERWEG } from './polderweg.mjs';
+//   snel     de snelwegen. Daar rijdt alleen het verkeer dat iets met Waddinxveen te maken heeft, dus drukker of rustiger zegt daar niets
+//   polder   de twee nieuwe wegen uit de vraag over de Brugweg. weg: de rijbaan voor zover die op de plaat ligt, lint: waar het verkeer erbij komt, rond: de rotonde
+import fs from 'fs'; import zlib from 'zlib'; import { Worker, isMainThread, parentPort, workerData } from 'worker_threads'; import { Net, AANNAMES } from '../maquette/verkeer.js'; import { Bochten } from '../maquette/kruispunten.js'; import { LIJN, MIDDELBURG, ROTONDE } from './polderweg.mjs';
 const RUW = process.env.RUW || 'ruw', lees = f => JSON.parse(fs.readFileSync(f)), DATA = new URL('../maquette/data/', import.meta.url), hier = f => new URL(f, import.meta.url), [X0, Y0] = [103550, 450050], m = AANNAMES.mijden, NAAM = Object.fromEntries(lees(hier('kruispunten.json')).map(k => [k.id, k])); // namen komen vers uit kruispunten.json, het rekenwerk uit stromen.json
 const S = lees(`${RUW}/gemeente/stromen.json`), { vorm } = lees(`${RUW}/gemeente/adressen.json`), net = new Net(lees(new URL('wegennet.json', DATA))), K = S.K, PER_WONING = 4.9, KERNEN = 4; // autoritten per woning per dag, met bezoek: gemiddeld in Waddinxveen (RVMH 5.0)
 const NV = Object.keys(vorm).length, standen = [S.nu, S.straks, S.zonder, ...Object.values(S.straks.var)], wegen = lees(`${RUW}/gemeente/wegen.json`), vak = Object.keys(wegen).map(Number), tien = F => vak.map(i => Math.round(F[i] / 10)), heel = L => L.map(X => X.map(Math.round));
@@ -21,14 +23,23 @@ function tak(k, j, t) {
   return { p: ix.flatMap(q => [Math.round(P[2 * q] * 2) / 2, Math.round(P[2 * q + 1] * 2) / 2]), ...(enkel && { enkel: 1 }), v: V };
 }
 
+// ---- de nieuwe wegen door de polder. De route langs de A12 gaat halverwege van de plaat af: daar stopt de tekening
+function polder() {
+  const b = zlib.gunzipSync(Buffer.from(lees(new URL('gemeente.json', DATA)).gzip, 'base64')), { rand } = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0))), op = (x, y) => { let q = false; for (let i = 0, j = rand.length - 1; i < rand.length; j = i++) if ((rand[i][1] > y) !== (rand[j][1] > y) && x < (rand[j][0] - rand[i][0]) * (y - rand[i][1]) / (rand[j][1] - rand[i][1]) + rand[i][0]) q = !q; return q; };
+  const knip = p => { const uit = p.slice(0, 2); for (let i = 2; i < p.length; i += 2) { const [x, y, u, v] = p.slice(i - 2, i + 2), n = Math.ceil(Math.hypot(u - x, v - y)); for (let k = 1; k <= n; k++) { const c = [x + (u - x) * k / n, y + (v - y) * k / n]; if (!op(...c)) return [...uit, ...c.map(q => Math.round(q * 10) / 10)]; } uit.push(u, v); } return uit; };
+  // de Middelburgseweg ligt net buiten de plaat, langs de rand. In vorm staat elk stuk van zuid naar noord
+  const zuid = MIDDELBURG.flatMap(i => Array.from({ length: vorm[i].length / 2 }, (_, k) => vorm[i].slice(vorm[i].length - 2 * k - 2, vorm[i].length - 2 * k)).flat().slice(2)).map(q => Math.round(q)), A12 = knip(LIJN.randweg.slice(2));
+  return { n207: { weg: LIJN.n207, lint: [...LIJN.n207, ...zuid], rond: ROTONDE }, randweg: { weg: A12, lint: [3438, 783, 3439, 714, ...A12] } };
+}
+
 // ---- bouwplannen, verdeeld over de kernen
 const L = lees(hier('plannen.json')); if (!isMainThread) {
   const bocht = new Bochten(net, K); parentPort.postMessage(L.map(({ plek: [x, y], straat, won, werk = 0, ...q }, i) => { if (i % KERNEN !== workerData) return null;
     const knoop = net.knoopBij(x - X0, y - Y0, straat), eff = {}; for (const [k, straks] of [['oud', false], ['nieuw', true]]) { net.straks = straks; net.oever('geen'); const woon = won * PER_WONING, R = net.verdeel([{ knoop, ritten: woon + werk }], m); eff[k] = [los(vak.map(i => R.F[i]), 8), ...bocht.tel([{ knoop, woon, werk }], m).map(X => los(X, .7))]; }
     return { ...q, won, ...(werk && { werk }), x: Math.round(x - X0), y: Math.round(y - Y0), knoop, ...eff }; }));
 } else {
-  const uit = { K: K.map((k, j) => ({ ...k, ...Object.fromEntries(['naam', 'kort', 'niet', 'grof'].filter(q => NAAM[k.id][q]).map(q => [q, NAAM[k.id][q]])), takken: k.takken.map((t, i) => [NAAM[k.id].takken[i][0], ...t.slice(1)]), armen: k.takken.map((_, t) => tak(k, j, t)) })), vak, lijn: vak.map(i => wegen[i].map(p => p.map(q => Math.round(q * 2) / 2))), polder: POLDERWEG.lijn, F: Object.fromEntries(['nu', 'straks', 'zonder'].map(k => [k, tien(S[k].F)])), spits: Object.fromEntries(['nu', 'straks', 'zonder'].map(k => [k, heel(S[k].spits)])), var: {}, kies: {}, plannen: [] };
-  for (const [k, v] of Object.entries(S.straks.var)) if (k !== 'geen') uit.var[k] = { F: min(tien(v.F), uit.F.straks), spits: heel(v.spits).map((X, t) => min(X, uit.spits.straks[t])), ...(v.weg && { weg: v.weg }), ...(v.oever && { oever: v.oever }) };
+  const uit = { K: K.map((k, j) => ({ ...k, ...Object.fromEntries(['naam', 'kort', 'niet', 'grof'].filter(q => NAAM[k.id][q]).map(q => [q, NAAM[k.id][q]])), takken: k.takken.map((t, i) => [NAAM[k.id].takken[i][0], ...t.slice(1)]), armen: k.takken.map((_, t) => tak(k, j, t)) })), vak, lijn: vak.map(i => wegen[i].map(p => p.map(q => Math.round(q * 2) / 2))), snel: vak.flatMap((i, j) => /^(Rijksweg|Rykswg|Kp Gouwe|Gouda 11)/.test(net.v[i].n) ? [j] : []), polder: polder(), F: Object.fromEntries(['nu', 'straks', 'zonder'].map(k => [k, tien(S[k].F)])), spits: Object.fromEntries(['nu', 'straks', 'zonder'].map(k => [k, heel(S[k].spits)])), var: {}, kies: {}, plannen: [] };
+  for (const [k, v] of Object.entries(S.straks.var)) if (k !== 'geen' && !/[<>]$/.test(k)) uit.var[k] = { F: min(tien(v.F), uit.F.straks), spits: heel(v.spits).map((X, t) => min(X, uit.spits.straks[t])), ...(v.weg && { weg: v.weg }), ...(v.oever && { oever: v.oever }) };
   for (const s of ['nu', 'straks', 'zonder']) for (const [id, q] of Object.entries(S[s].kies)) (uit.kies[id] ??= {})[s] = { F: tien(q.F), W: q.W, spits: heel(q.spits) };
   const D = await Promise.all(Array.from({ length: KERNEN }, (_, k) => new Promise((ok, fout) => { const w = new Worker(new URL(import.meta.url), { workerData: k }); w.once('message', ok); w.once('error', fout); }))); uit.plannen = L.map((_, i) => D[i % KERNEN][i]); uit.perWoning = PER_WONING;
   const s = JSON.stringify(uit); fs.writeFileSync(new URL('kruispunten.json', DATA), s); console.log('kruispunten.json', (s.length / 1e3).toFixed(0), 'kB |', K.length, 'kruispunten,', vak.length, 'vakken |', Object.entries(uit).map(([k, v]) => k + ' ' + (JSON.stringify(v).length / 1e3).toFixed(0)).join(', '));

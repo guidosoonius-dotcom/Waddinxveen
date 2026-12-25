@@ -8,7 +8,7 @@ from shapely.strtree import STRtree
 
 HIER = os.path.dirname(os.path.abspath(__file__)); RUW = os.environ.get('RUW', 'ruw'); DATA = f'{HIER}/../maquette/data'; X0, Y0 = 103550, 450050
 GEBIED = dict(brugweg=(104500, 450100, 107000, 451900), west=(102200, 449900, 104300, 452300))  # RD: x0, y0, x1, y1
-NET = json.load(open(f'{DATA}/wegennet.json')); NAAM = NET['namen']; V0 = len(NET['vakken']); POLDER = V0 + 1  # nummer van de nieuwe weg door de polder: zie polderweg.mjs
+NET = json.load(open(f'{DATA}/wegennet.json')); NAAM = NET['namen']; V0 = len(NET['vakken']); POLDER = V0 + 1  # nummer van de nieuwe weg naar de N207: zie polderweg.mjs. De route langs de A12 ligt buiten dit stuk
 # het scherm van 3 meter en het stille asfalt bij 't Suyt (akoestisch onderzoek N207 Zuid, figuur 4.8c)
 SCHERM = [(103152, 451142), (103148, 451126), (103142, 451109), (103135, 451093), (103130, 451076), (103123, 451060), (103115, 451043), (103107, 451026), (103099, 451010), (103090, 450993), (103082, 450977), (103072, 450960), (103061, 450943), (103050, 450927)]
 STIL = [(102984, 450859), (103164, 451216)]; BENTWOUD = {4668, 4669, 4670}
@@ -41,7 +41,7 @@ if __name__ == '__main__':
         for L in ex.map(lees_bgt, [f for n in ('wegdeel', 'begroeidterreindeel', 'onbegroeidterreindeel', 'waterdeel') for f in sorted(glob.glob(f'{RUW}/bgt_gemeente/{n}_*.json'))], chunksize=4):
             for k, i, *r in L: BGT[k][i] = r
     vorm = {int(i): np.array(p).reshape(-1, 2) + [X0, Y0] for i, p in json.load(open(f'{RUW}/gemeente/adressen.json'))['vorm'].items()}
-    vorm[POLDER] = np.array(json.load(open(f'{DATA}/kruispunten.json'))['polder'], float).reshape(-1, 2) + [X0, Y0]
+    vorm[POLDER] = np.array(json.load(open(f'{DATA}/kruispunten.json'))['polder']['n207']['weg'], float).reshape(-1, 2) + [X0, Y0]
     pand = {}; adres = collections.defaultdict(list)
     for f in sorted(glob.glob(f'{RUW}/pand_gemeente/*.json')):
         for q in json.load(open(f))['features']: pand['NL.IMBAG.Pand.' + q['properties']['identificatie']] = q

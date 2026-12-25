@@ -83,7 +83,7 @@ RUW=ruw bash pipeline/ophalen.sh                 # open data ophalen, ongeveer 3
 RUW=ruw python3 pipeline/bakken.py               # datapakket maken
 RUW=ruw python3 pipeline/lopen.py                # looproutes over straten, paden en bruggen maken
 node pipeline/dorp.mjs                           # hoe huidig verkeer verschuift bij een knip, brug of tunnel
-RUW=ruw bash pipeline/gemeente.sh                # heel Waddinxveen: nog 1,7 GB open data, verkeer per straat en kruispunt, Brugweg en Bentwoudlaan, ongeveer een kwartier
+RUW=ruw bash pipeline/gemeente.sh                # heel Waddinxveen: nog 1,7 GB open data, verkeer per straat en kruispunt, Brugweg en Bentwoudlaan, ongeveer twintig minuten
 RUW=ruw bash pipeline/geluid.sh                  # de geluidskaart rond de Noordkade, ongeveer 5 minuten
 python3 pipeline/hefbrug.py                      # hefbrug modelleren in Blender
 node pipeline/linten.mjs                         # rode linten voor de beelden berekenen

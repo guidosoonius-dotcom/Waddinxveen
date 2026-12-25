@@ -93,42 +93,52 @@ Druk is een kruispunt als je op de drukste weg ernaartoe 25 seconden of langer w
 
 **Wat er niet in zit.** Een file die doorloopt tot het volgende kruispunt, verkeerslichten die op elkaar zijn afgestemd, en mensen die omrijden of later vertrekken. In het echt kan het dus op de ene plek slechter gaan en op de andere beter.
 
-## Brugweg: alleen een nieuwe weg scheelt 5%. Met een knip erbij verdwijnt ruim 85% van het verkeer
+## Brugweg: met een nieuwe weg en een knip verdwijnt 86% van het verkeer
 
-Is er een nieuwe weg nodig om de Brugweg rustig te krijgen? Volgens de maquette wel, maar alleen samen met een knip. De knip houdt het doorgaande verkeer tegen en de nieuwe weg vangt het op.
+Is er een nieuwe weg nodig om de Brugweg rustig te krijgen? Volgens de maquette wel. Zonder knip haalt een weg naar de N207 waarschijnlijk de helft van het verkeer weg. Met alleen een knip gaat het verkeer over de Bloemendaalseweg, en kunnen vrachtwagens nergens heen. De gemeente onderzoekt twee routes: naar de N207 en langs de A12. Die staan allebei in de maquette.
 
 | Keuze, in 2035 | Auto’s per dag op de Brugweg | Op de Bloemendaalseweg | Op de nieuwe weg | Geluid bij een doorsnee huis | Huizen boven 53 dB |
 |---|---|---|---|---|---|
 | Ter vergelijking: nu | 2.100 | 90 | – | 53 dB | 62 van 138 |
 | Zoals het nu is | 2.350 | 100 | – | 53 dB | 68 |
-| Veiliger inrichten: iedereen rijdt echt 30 | 2.300 | 140 | – | 52 dB | 50 |
-| Alleen een nieuwe weg | 2.250 | 100 | 120 | 53 dB | 67 |
-| Alleen een knip | 340 | 1.650 | – | 41 dB | 18 |
-| Een nieuwe weg en een knip | 340 | 160 | 2.000 | 43 dB | 19 |
+| Veiliger inrichten | 2.350 | 120 | – | 52 dB | 42 |
+| Alleen een nieuwe weg, naar de N207 | 1.200 | 50 | 1.200 | 48 dB | 22 |
+| Alleen een nieuwe weg, langs de A12 | 1.850 | 80 | 500 | 50 dB | 24 |
+| Alleen een knip | 340 | 1.350 | – | 41 dB | 18 |
+| Nieuwe weg naar de N207, en een knip | 340 | 50 | 2.100 | 42 dB | 19 |
+| Nieuwe weg langs de A12, en een knip | 340 | 130 | 1.850 | 41 dB | 18 |
 
-Een knip betekent dat doorgaand verkeer er niet langs kan. Wie er woont of moet zijn, komt er nog met de auto. Fietsers en hulpdiensten rijden gewoon door. De nieuwe weg is mijn eigen schets, van de Henegouwerweg naar de Middelburgseweg. De Noordkade telt niet mee. Als die wijk klaar is, komen er op de Brugweg ongeveer 200 auto’s per dag bij.
+Een knip betekent dat doorgaand verkeer er niet langs kan. Wie er woont of moet zijn, komt er nog met de auto. Fietsers en hulpdiensten rijden gewoon door. Bij een nieuwe weg gaat de maquette ervan uit dat doorgaand vrachtverkeer niet meer over de Brugweg mag. De Noordkade telt niet mee. Als die wijk klaar is, komen er op de Brugweg ongeveer 200 auto’s per dag bij.
 
-![De polder ten oosten van de hefbrug. Bij de Brugweg staat min 86 procent, bij de Bloemendaalseweg 1.550 auto’s erbij](../maquette/beeld/brugweg-knip.jpg)
+![Waddinxveen van bovenaf met paarse wegen naar Reeuwijk, Gouda, Den Haag, Rotterdam en Boskoop. Bij Reeuwijk staat 75 procent](../maquette/beeld/brugweg-wie.jpg)
 
-![Dezelfde polder met een nieuwe weg ten noorden van de Brugweg. Daar staat 2.000 auto’s bij, bij de Brugweg min 86 procent](../maquette/beeld/brugweg-weg.jpg)
+![De polder ten oosten van de hefbrug. Bij de Brugweg staat min 86 procent, bij de Bloemendaalseweg 1.250 auto’s erbij](../maquette/beeld/brugweg-knip.jpg)
+
+![Dezelfde polder met een nieuwe weg van de N207 naar de Middelburgseweg. Daar rijden 2.100 auto’s, op de Brugweg min 86 procent](../maquette/beeld/brugweg-weg.jpg)
+
+![Dezelfde polder met een nieuwe weg van de Bloemendaalseweg langs de A12. Daar rijden 1.850 auto’s, op de Brugweg min 86 procent](../maquette/beeld/brugweg-a12.jpg)
 
 **Wie er rijdt.** Van elke 20 auto’s rijden er 10 tussen Reeuwijk en Waddinxveen, en 5 van verder weg naar of van Reeuwijk. 3 blijven binnen Waddinxveen. 17 van de 20 hoeven niet op de Brugweg zelf te zijn: ze rijden er alleen doorheen.
 
-**Waarom alleen een weg niet genoeg is.** De Brugweg blijft voor bijna iedereen de kortste route. Zonder knip kiezen maar 120 auto’s per dag de nieuwe weg. Met een knip zijn het er 2.000.
+**Wat een nieuwe weg alleen doet.** Met de route naar de N207 blijven er op de Brugweg ongeveer 1.200 van de 2.350 auto’s over. Dat getal is onzeker, want zonder knip kiezen automobilisten zelf. Gaat het op de Brugweg na de herinrichting heel langzaam, dan zijn het er 750. Rijd je er net zo door als nu, dan 2.050. De route langs de A12 is voor Waddinxveners een omweg. Die helpt zonder knip dus weinig.
 
-**Waarom alleen een knip niet genoeg is.** Het verkeer zoekt dan een andere weg door de polder. Op de Bloemendaalseweg komen er ruim 1.500 auto’s per dag bij, en door Reeuwijk-Dorp 500. Vrachtwagens voor Reeuwijk-Dorp hebben geen route meer, want op bijna alle andere polderwegen daar gelden beperkingen voor gewicht en breedte.
+**Vrachtverkeer kan alleen weg als er een andere route is.** De Brugweg is de enige route voor zwaar verkeer naar het gebied erachter. Vrachtwagens helemaal weren kan daarom niet, schrijft de gemeente. Met een nieuwe weg kan het doorgaande vrachtverkeer daarover. Dan rijden er op de Brugweg nog zo’n 20 vrachtwagens en tractors per dag, in plaats van 160. Dat hoor je: ook zonder knip komen er dan nog maar 22 huizen boven 53 dB, in plaats van 68.
 
-**Wat je merkt als je er woont.** Met een weg en een knip rijdt er in het drukste uur elke twee minuten een auto langs, in plaats van elke 17 seconden. Op de fiets word je bijna niet meer ingehaald. Bij een doorsnee huis daalt het verkeersgeluid met 10 dB. Voor de meeste mensen klinkt dat half zo luid.
+**Waarom alleen een knip niet genoeg is.** Het verkeer zoekt dan een andere weg door de polder. Op de Bloemendaalseweg komen er ongeveer 1.250 auto’s per dag bij, en op de Reewal 700. De gemeente wil van de Bloemendaalseweg juist een fietsstraat maken.
 
-**Het gaat niet om het aantal auto’s.** Met ruim 2.000 auto’s per dag is de Brugweg geen drukke weg: over het Noordeinde rijden er vier keer zoveel. Het knelt door de mix. Auto’s, 150 vrachtwagens, tractors en ruim 2.000 fietsers delen een smalle weg, en onder die fietsers zijn veel scholieren.
+**Wat je merkt als je er woont.** Met een weg en een knip rijdt er in het drukste uur elke twee minuten een auto langs, in plaats van elke 17 seconden. Op de fiets word je bijna niet meer ingehaald. Bij een doorsnee huis daalt het verkeersgeluid met 11 dB. Voor de meeste mensen klinkt dat half zo luid. Trillingen zijn niet berekend. Bewoners maken zich daar zorgen over, omdat er oude huizen op veengrond staan.
+
+**Wie er verkeer bij krijgt.** Bij de route naar de N207 wordt de Middelburgseweg breder, en rijden er met een knip ongeveer 1.900 auto’s per dag meer. Daardoor wordt het er bij 13 huizen luider: van 47 naar 55 dB bij een doorsnee huis. Langs de nieuwe weg zelf staat binnen 50 meter geen enkel huis. De route langs de A12 mijdt de Middelburgseweg, maar loopt door weidevogelgebied.
+
+**Het gaat niet om het aantal auto’s.** Met ruim 2.000 auto’s per dag is de Brugweg geen drukke weg: over het Noordeinde rijden er vier keer zoveel. Het knelt door de mix. Auto’s, vrachtwagens, tractors en ruim 2.000 fietsers delen een smalle weg, en onder die fietsers zijn veel scholieren.
 
 **Is zo’n weg nodig voor het woongeluk?** Dat is niet gemeten. De Wereldgezondheidsorganisatie ziet meer kans op klachten boven 53 dB, en dat geldt nu voor bijna de helft van de huizen. In Bristol hadden mensen in een drukke straat een derde van de contacten met buren die mensen in een rustige straat hadden. Maar in die drukke straat reden 21.000 auto’s per dag, negen keer zoveel als op de Brugweg. Een korte enquête aan de Brugweg zegt meer dan dit model.
 
-**Wie is voor en wie is tegen?** In april 2026 waren ondernemers uit Reeuwijk-Dorp, Waddinxveen en de Greenport grotendeels positief, met voorwaarden over onder meer de breedte. Omwonenden zijn terughoudend: de weg brengt verkeer en geluid in de open polder. De gemeente Bodegraven-Reeuwijk liet in 2024 weten niet mee te betalen en alleen kleine maatregelen te willen.
+**Wie is voor en wie is tegen?** In april 2026 waren ondernemers uit Reeuwijk-Dorp, Waddinxveen en de Greenport grotendeels positief, met voorwaarden over onder meer de breedte. Een natuurstichting ziet kansen als de weg goed wordt ingepast. De gemeente Bodegraven-Reeuwijk was in 2021 tegen, omdat een weg verkeer zou aantrekken, en wil alleen kleine maatregelen. Ook bewoners van de Bloemendaalseweg en de Reewal waren toen tegen.
 
-**Wat is er besloten?** Over een nieuwe weg nog niets. Het coalitieakkoord van 2026 wil de Brugweg veiliger inrichten. Voor later onderzoekt de gemeente of een andere weg voor landbouw- en vrachtverkeer te betalen is. In 2025 lag er een ontwerpbesluit om zwaar verkeer tussen 7.30 en 9.00 uur te weren.
+**Wat is er besloten?** Over een nieuwe weg nog niets. De gemeente verwachtte begin 2026 een keuze tussen de twee routes, maar die is er nog niet. Ook als er snel een besluit komt, duurt de aanleg volgens de gemeente nog vele jaren. Wel ligt er een voorlopig ontwerp voor de Brugweg zelf, met om de 100 meter een plateau. Het werk begint op zijn vroegst in het najaar van 2027. Er is ook een ontwerpbesluit om zwaar verkeer tussen 7.30 en 9.00 uur te weren. Daar kwamen bijna 70 reacties op, en de gemeente past het aan.
 
-**Hoe zeker is dit?** Reken op 50 tot 85% minder verkeer met een knip. De provincie kwam in 2020 op ongeveer de helft, met een andere route. Ook over het verkeer van nu bestaat verschil: het onderzoek voor de gemeente telde ruim 2.000 auto’s per dag, bewoners noemen er 4.000.
+**Hoe zeker is dit?** Dat een knip zo’n 86% scheelt, hangt nauwelijks van aannames af. De provincie rekende in 2020 de route langs de A12 met een knip door. Daar bleven ongeveer 400 auto’s per dag over, hier 340. Wel zag de provincie meer sluipverkeer in de rest van de polder: op sommige plekken 50% erbij. En de tellingen van nu verschillen: ruim 2.000 auto’s en 150 vrachtwagens in het onderzoek uit 2022, 2.500 en 60 volgens de gemeente in 2026, en 4.000 en bijna 200 volgens bewoners.
 
 ## Bentwoudlaan: het Noordeinde raakt ruim 40% van zijn verkeer kwijt, maar bij de hefbrug helpt de weg weinig
 
@@ -318,8 +328,9 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 | Verkeer in heel Waddinxveen | Auto’s per dag op alle doorgaande wegen, nu en vanaf 2030, met en zonder de Bentwoudlaan. De ritten zijn zo geschaald dat ze nu bij alle 28 telpunten kloppen. | **Bron**: Goudappel, de Verkeersvisie van de gemeente en het verkeersonderzoek van de provincie bij de N207 Zuid. **Aanname**: buiten de Noordkade groeit het verkeer zo hard als de provincie voor 2035 verwacht |
 | Kruispunten | 34 nu en 36 vanaf 2030. Het drukste uur is ongeveer 9% van de dag. Op een rotonde kunnen 1.500 auto’s per uur, min wie er al rijdt. Verkeerslichten hebben rondjes van 40 tot 120 seconden. | **Bron**: luchtfoto en BGT (vorm en rijstroken), CROW (spits per woning), Bovy (rotondes), Webster (verkeerslichten) en de Highway Capacity Manual (voorrang). **Aanname**: de verdeling over de spits van winkels, bedrijven en doorgaand verkeer |
 | Andere bouwplannen | Vijftien plannen met samen 1.545 woningen en 25 hectare bedrijvenpark. Een woning geeft 4,9 autoritten per dag. | **Bron**: overzicht van nieuwbouwprojecten van de gemeente. **Aanname**: de jaren van acht plannen, en 158 ritten per hectare bedrijvenpark |
-| Verkeer op de Brugweg | Ruim 2.000 auto’s per dag, waarvan 150 vrachtwagens, en 2.200 fietsers. | **Bron**: onderzoek voor de gemeente, zoals Hart van Waddinxveen het beschrijft. **Aanname**: 15% van de fietsers rijdt in het drukste uur |
-| Nieuwe weg bij de Brugweg | Ruim een kilometer, van de Henegouwerweg naar de Middelburgseweg, 60 km/u en minstens 18 meter van elk gebouw. | **Aanname**: mijn eigen schets. De gemeente bekeek in 2024 drie routes |
+| Verkeer op de Brugweg | Ruim 2.000 auto’s per dag, waarvan 150 vrachtwagens, en 2.200 fietsers. De gemeente noemt in 2026 2.500 voertuigen en 60 vrachtwagens. | **Bron**: onderzoek voor de gemeente uit 2022, zoals Hart van Waddinxveen het beschrijft. **Aanname**: 15% van de fietsers rijdt in het drukste uur |
+| Nieuwe weg bij de Brugweg | Twee routes: 1,2 kilometer van de N207 naar de Middelburgseweg, of 1,9 kilometer van de Bloemendaalseweg langs de A12. | **Bron**: schetsen van de gemeente op Waddsup, december 2025. Ik heb ze op de luchtfoto gelegd en overgenomen, op ongeveer een meter nauwkeurig. **Aanname**: gemiddeld 52 km/u, en vrachtverkeer moet eroverheen |
+| De Brugweg na de herinrichting | Gemiddeld 25 km/u, nu 32. | **Bron**: voorlopig ontwerp van juli 2026, met om de 100 meter een plateau. **Aanname**: de snelheid zelf. Daarom staat er ook bij wat er gebeurt met 22 en 32 km/u |
 | Vracht op de Bentwoudlaan | In 2035 zijn 881 van de 12.546 voertuigen bij ’t Suyt vrachtwagens, en 1.152 van de 12.092 verder naar het noorden. Dat is gemiddeld over de week. Op een werkdag ligt alles wat hoger. | **Bron**: akoestisch onderzoek N207 Zuid, 2022. **Aanname**: vrachtwagens verdelen zich bij de Hoogeveenseweg zoals de aantallen per weg toelaten |
 | Geluid aan de Brugweg en in ’t Suyt | Per gevel berekend voor 138 en 86 huizen, op dezelfde manier als rond de Noordkade. Met het scherm en het stille asfalt uit het plan van de provincie. | **Bron**: Omgevingsregeling en inpassingsplan N207 Zuid. Bij het dichtste huis kom ik op 50 dB, net als de provincie. **Aanname**: 7% vrachtverkeer op beide wegen |
 | Wachtrij | 5 minuten dicht, 1.450 auto’s per uur per richting na opening, 8,5% van het etmaal in het drukste uur | **Bron**: duur van de opening. **Aanname**: de rest, vergeleken met een simulatie van de provincie |
@@ -372,7 +383,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Of de rotonde bij de Sterrenlaan echt vastloopt.** De maquette zegt van wel, maar in het onderzoek van Goudappel staat hij niet bij de volle kruispunten. Een telling in de avondspits geeft snel antwoord.
 
-**Wat een nieuwe weg bij de Brugweg kost.** Er is geen raming en geen gekozen route. In het voorjaar van 2026 zou in oktober duidelijk worden of de weg haalbaar is. De uitkomst daarvan heb ik niet gevonden.
+**Wat een nieuwe weg bij de Brugweg kost.** Er is nog geen gekozen route en geen nieuwe raming. De provincie schatte de route langs de A12 in 2020 op € 5,4 miljoen, met de grond erbij en in prijzen van 2019.
 
 **Waar de vrachtwagens op de Bentwoudlaan vandaan komen.** In geen openbaar stuk staat een herkomst per vrachtwagen. De provincie heeft het verkeersmodel waar dat uit te halen is.
 
@@ -418,10 +429,11 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 ### Kruispunten, Brugweg en Bentwoudlaan
 
-De artikelen van Hart van Waddinxveen en het AD in deze lijst, en het onderzoek uit Bristol, kon ik niet zelf openen. Daarvan ken ik alleen de samenvatting uit een zoekmachine.
+Het artikel van het AD en het onderzoek uit Bristol kon ik niet zelf openen. Daarvan ken ik alleen de samenvatting uit een zoekmachine.
 
 - [Coalitieakkoord Waddinxveen 2026-2030](https://www.waddinxveen.nl/wp-content/uploads/2026/06/Coalitieakkoord-Dichtbij-Waddinxveen-2026-2030.pdf) (Brugweg, N207 Zuid en het dynamisch verkeersmodel)
 - [Gemeente Waddinxveen: verkeer in de polder tussen Waddinxveen en Reeuwijk-Dorp](https://www.waddinxveen.nl/over-waddinxveen/verkeerssituatie-in-poldergebied-tussen-waddinxveen-en-reeuwijk-dorp/)
+- [Gemeente Waddinxveen op Waddsup: verkeersknelpunt Brugweg](https://waddsup.waddinxveen.nl/nl-NL/projects/verkeersknelpunt-brugweg) (de twee routes, het voorlopig ontwerp en antwoorden op vragen van bewoners, december 2025 tot en met juli 2026)
 - [Gemeente Waddinxveen: drie mogelijke routes, januari 2024](https://www.waddinxveen.nl/actueel/waddinxveen-en-bodegraven-reeuwijk-kijken-naar-oplossingen-voor-bereikbaarheid-en-verkeersveiligheid/)
 - [Gemeente Waddinxveen: verder zonder Bodegraven-Reeuwijk, juli 2024](https://www.waddinxveen.nl/actueel/waddinxveen-gaat-door-met-oplossing-voor-brugweg/)
 - [Verkeersbesluit 2022](https://zoek.officielebekendmakingen.nl/gmb-2022-293371.html) (Brugweg helemaal 30 km/u)
@@ -430,8 +442,11 @@ De artikelen van Hart van Waddinxveen en het AD in deze lijst, en het onderzoek 
 - [Hart van Waddinxveen: tellingen op de Brugweg](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/25221/veilige-brugweg-lijkt-een-utopie)
 - [Hart van Waddinxveen: wat bewoners zeggen, april 2026](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/30390/brugweg-in-top-vijf-onrechtvaardige-straten)
 - [Hart van Waddinxveen: wat ondernemers en natuurorganisaties vinden, april 2026](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/30386/doorbraak-in-zicht-voor-brugweg)
+- [Hart van Waddinxveen: bewoners werken aan een eigen plan, juli 2026](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/30806/bewoners-brugweg-nemen-heft-in-eigen-hand)
+- [Hart van Waddinxveen: wie er in 2021 voor en tegen een nieuwe weg was](https://www.hartvanwaddinxveen.nl/nieuws/algemeen/22071/tegenstrijdige-belangen-bij-het-oplossen-van-drukte-op-brugweg)
 - [AD: ondernemers positief, omwonenden terughoudend, april 2026](https://drimble.nl/regio/zuid-holland/gouda/106654816/plan-voor-ontsluitingsweg-langs-brugweg-krijgt-steeds-meer-vorm-ondernemers-positief-omwonenden-terughoudend.html)
-- [Provincie Zuid-Holland: verkeersberekening Beter Bereikbaar Gouwe](https://www.zuid-holland.nl/publish/pages/26375/verkeersmodellering.pdf) (Brugweg met een andere route en een knip)
+- [Provincie Zuid-Holland: verkeersberekening Beter Bereikbaar Gouwe, 2020](https://www.zuid-holland.nl/publish/pages/26375/verkeersmodellering.pdf) (de route langs de A12 met een knip, pagina 69 en 70)
+- [Provincie Zuid-Holland: beoordeling van de maatregelen, 2020](https://www.zuid-holland.nl/publish/pages/26375/effectenrapport_inclusief_ontwerpdetails_en_doorwerking_park-advies.pdf) (natuur en kosten van de route langs de A12, pagina 67 en 87)
 - [RIVM: advies van de Wereldgezondheidsorganisatie over geluid](https://www.rivm.nl/ggd-richtlijn-mmk-omgevingsgeluid/gezondheidseffecten-geluid/advieswaarden-who)
 - [Hart en Parkhurst: Driven to excess, 2011](https://uwe-repository.worktribe.com/preview/968900/WTPP_Hart_ParkhurstJan2011prepub.pdf) (verkeer en contact met buren in Bristol)
 - [Provincie Zuid-Holland: inpassingsplan N207 Zuid vastgesteld, januari 2026](https://www.zuid-holland.nl/onderwerpen/verkeer-vervoer/wegverkeer/alle-n-wegen/wegen/n207/n207-zuid/pip-n207-zuid-vastgesteld/)

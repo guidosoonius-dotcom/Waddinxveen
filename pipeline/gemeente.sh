@@ -1,7 +1,7 @@
 #!/bin/bash
 # RUW=ruw bash pipeline/gemeente.sh — heel Waddinxveen, na ophalen.sh en bakken.py en voor geluid.sh. Haalt open data op (1,7 GB, blijft buiten git)
 # en maakt gemeente.json (de plaat om de uitsnede heen), kruispunten.json (verkeer in elke straat) en scenario.json (Brugweg en Bentwoudlaan).
-# Ophalen en rekenen duren samen ongeveer een kwartier op 4 kernen
+# Ophalen en rekenen duren samen ongeveer twintig minuten op 4 kernen
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd); RUW=$(cd "${RUW:-ruw}" && pwd); export RUW; cd "$RUW"; mkdir -p gemeente bgt_gemeente vbo_gemeente pand_gemeente gem3d
 haal() { [ -s "$1" ] || { curl -sSfL --retry 3 -m 90 -o "$1.deel" "$2" && mv "$1.deel" "$1"; }; }; export -f haal
@@ -28,7 +28,7 @@ if [ ! -s gem3d/geb.npy ]; then cp ts.json gem3d/; (export RUW="$RUW/gem3d"; cd 
 cd "$H/.."
 echo "verkeer in elke straat"
 python3 pipeline/gemeente.py adressen kaart    # autoritten over de echte adressen, en de kaart inlezen
-node pipeline/straten.mjs                      # verkeer per straat en per kruispunt: nu, straks en bij elke keuze. Ongeveer 5 minuten
+node pipeline/straten.mjs                      # verkeer per straat en per kruispunt: nu, straks en bij elke keuze. Ongeveer 8 minuten
 echo "de plaat"
 python3 pipeline/gemeente.py gebouwen grond schaduw && python3 pipeline/gemeente.py pak
 node pipeline/kruispakket.mjs                  # kruispunten en bouwplannen inpakken voor de browser

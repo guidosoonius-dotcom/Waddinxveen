@@ -32,7 +32,7 @@ const STUK = {
 const T = { won: TOTAAL_PLAN, jaar: 2045, tab: 'verkeer', stijl: matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark' ? 'avond' : 'karton', a: { ...AANNAMES }, geld: { ...GELD }, kies: null, stukken: [], over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: null, vz: VZ(), gl: GL() }; // jaren: per deelgebied [begin bouw, klaar]
 let W, D, bouw, voorz, geluid, pres = null, net, sim, hand = null, hoek = 0, live = [], begonnen = false, extraBrug = 0, basis = BRUG_NU;
 // Heel Waddinxveen (gemeente.js). deel: welk tabblad, spits: 0 ochtend of 1 avond, weg en wijk: tellen de Bentwoudlaan en de Noordkade mee, uit: bouwplannen die niet doorgaan, eigen: eigen bouwplannen, b en w: de keuze bij de Brugweg en de Bentwoudlaan
-T.gm = { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [], won: 250, b: 'straks', w: 'met', kijk: 'wie' }; let gem = null, gemLaadt = null;
+T.gm = { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [], won: 250, b: 'straks', r: '', w: 'met', kijk: 'wie' }; let gem = null, gemLaadt = null;
 const naarJaar = v => v <= 640 ? 1850 + Math.pow(v / 640, .8) * 176 : 2026 + (v - 640) / 360 * (EIND - 2026), vanJaar = j => j <= 2026 ? Math.pow((j - 1850) / 176, 1.25) * 640 : 640 + (j - 2026) / (EIND - 2026) * 360;
 const deelNu = () => bouw.deel(T.jaar), opKaart = () => gem?.aan && T.gm.deel !== 'kruispunten' ? deelNu().map(() => 0) : voorz.beeld(deelNu()), wonNu = () => bouw.woningen(T.jaar); // hoe ver elk deelgebied is, en hoeveel woningen dat zijn
 
