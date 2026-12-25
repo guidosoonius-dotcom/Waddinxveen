@@ -13,7 +13,7 @@ const $ = id => document.getElementById(id);
 
 // ---- de presentatie
 export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond, erbij, KEN, app }) {
-  const rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
+  const NASTAAN = 9, rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
   let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0; // plek: 'start', 'film' of het nummer van een stap
   const maat = { u: 10, links: 0, onder: 0, breed: true }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50)), opsom = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} en ${L.at(-1)}` : L.join('');
 
@@ -97,9 +97,9 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
       kop: 'Wat als elk blok een laag hoger wordt?', beeld: LAGEN, zet: false, tekst: ['Je kunt elk blok optillen en elk bouwveld veranderen in een park of een school. De maquette rekent alles meteen mee.'], bron: 'Dit is het plan van december 2026.' }) },
     { id: 'bouwen-hoger', h: 9, stel: { tab: 'bouwen', hoger: true }, kijk: [[1575, 1760, 0], -.86, 1.06, 1250], borden: /^$/, kaart: () => ({
       kop: `Een laag hoger geeft ${nl(C.hoger.won - C.won)} woningen erbij, binnen de spelregels`, beeld: LAGEN, zet: true, tekst: [`Er komt een laag bij op elk blok waar dat volgens het plan mag. Dat scheelt ongeveer ${mln(C.hoger.saldo - C.saldo)}, maar het wordt ook drukker op de hefbrug.`], bron: 'Berekend in de maquette. Volgens het raadsvoorstel is er binnen de spelregels ruimte voor ongeveer 2.000 woningen.' }) },
-    { id: 'slot', h: 10, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Naar het plan met alle bronnen', () => location.hash = '#plan'], kaart: () => ({
+    { id: 'slot', h: 10, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Cijfers en bronnen', () => location.hash = '#plan'], kaart: () => ({
       kop: 'Wat wil je uitproberen?', knop: () => e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'),
-      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Deze maquette is gemaakt met AI, op openbare gegevens: 18.500 gebouwen, elke weg en 28 telpunten voor het verkeer.'], bron: 'Alle bronnen en aannames staan bij het plan.' }) },
+      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Je ziet meteen wat dat betekent, nog voordat er iets besloten of gebouwd is.'], bron: 'Gemaakt met AI en openbare gegevens. Elke bron en elke aanname is na te lezen.' }) },
   ];
   const route = () => STAPPEN.filter(s => !s.nodig || C?.[s.nodig]);
 
@@ -120,7 +120,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   const knop = (t, f, k = '') => e('button', { type: 'button', class: k, onclick: q => { const b = q.currentTarget; f(); if (!b.matches(':focus-visible')) b.blur(); } }, t);
   function toonBalk() {
     const k = typeof plek === 'number', s = k ? route()[plek] : null, vol = document.fullscreenEnabled ? [knop(document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm', volledig)] : [];
-    balk.replaceChildren(...(plek === 'film' ? [knop(film?.pauze ? 'Verder' : 'Pauze', pauze), knop('Naar de route', () => naar(0))] : k ? [...(s.extra ? [knop(...s.extra)] : []), knop('Vorige', vorige), knop('Volgende', volgende), knop('Zelf kijken', zelfKijken)] : []), ...vol, knop('Stoppen', stop));
+    balk.replaceChildren(...(plek === 'film' ? [knop(film?.pauze ? 'Verder' : 'Pauze', pauze), knop('Film overslaan', () => naar(0))] : k ? [...(s.extra ? [knop(...s.extra)] : []), knop('Vorige', vorige), knop('Volgende', volgende), knop('Zelf kijken', zelfKijken)] : []), ...vol, knop('Stoppen', stop));
   }
   function toonKaart(s) {
     const K = s.kaart(), B = K.beeld, vast = !!B?.maak, zelfde = vast && vorig?.id === B.id, el = zelfde ? vorig.el : vast ? B.maak() : B?.(); if (vast) B.zet(el, K.zet); vorig = vast ? { id: B.id, el } : null;
@@ -136,19 +136,19 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles().then(() => { if (aan && plek === 'start') W.toonLinten(false); }); }
   function start() {
     film = null; plek = 'start'; vorig = null; stel(); kleed(); hash(''); const v = filmt(0); W.vlieg(v, 0); W.schaduw(4); zweef = rust ? null : { v, t: 0, klein: true };
-    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Van 1850 tot 2045'), e('p', {}, 'Een film van twee minuten en daarna een route langs elf haltes')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Naar de route', () => { groot(); naar(0); }, 'dun'), e('p', {}, 'Verder met de spatiebalk, de pijltjes of een klikker. Stoppen met Esc.'))); meet();
+    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Waddinxveen verandert. Wat merk je daarvan?'), e('p', {}, 'Zie vooraf wat een nieuwe wijk, een brug of een tunnel doet met het verkeer, de scholen, het geluid en het geld.')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Direct naar de gevolgen', () => { groot(); naar(0); }, 'dun'))); meet();
   }
   async function startFilm() {
     const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; zelf = false; stel(); T.jaar = 2026; app.reken(true); film = { t: 0, pauze: false, k: 0 }; plek = 'film'; vorig = null; zweef = null; lichtDoel = 0; hash('film'); sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false;
-    plint.replaceChildren(e('p', { class: 'bijschrift', 'aria-live': 'polite' }), e('div', { class: 'jaar' }, e('b', {}, ''), e('span', {}, ''))); kleed(); filmstap(0);
+    plint.replaceChildren(e('p', { class: 'bijschrift', 'aria-live': 'polite' }), film.teller = e('div', { class: 'jaar' }, e('b', {}, ''), e('span', {}, ''))); kleed(); filmstap(0);
   }
   function filmstap(dt) {
     const f = film; if (!f.pauze) f.t = Math.min(DUUR, f.t + dt); const t = f.t, i = SCENE.findIndex(s => s > t), tc = rust ? i < 0 ? DUUR : (SCENE[i - 1] + SCENE[i]) / 2 : t, j = JAREN(tc)[0], J = Math.round(j);
     if (j !== f.j) { f.j = j; app.zetJaar(j); W.schaduw(1); const n = j <= START ? 0 : Math.ceil((j - START) / 3); if (n !== f.n && f.n !== undefined && t > 60) app.reken(true); f.n = n; }
     if (t >= SCHIP && !f.schip) { f.schip = true; T.snel = 16; sim.open(); } if (t > 69 && T.snel !== 10) T.snel = 10;
     const u = rust ? +(tc > 92) : zacht(...AVOND, t); if (u !== licht) { licht = lichtDoel = u; schemer(u); }
-    const v = filmt(tc); if (t >= DUUR && !rust) { f.na = (f.na || 0) + (f.pauze ? 0 : dt); v[1] += .16 * Math.sin(f.na / 14); } W.vlieg(v, 0);
-    const [b, teller] = plint.lastChild.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? sim.rood || sim.wacht[0] + sim.wacht[1] > 3 ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : 'de rij is weg' : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
+    const v = filmt(tc); if (t >= DUUR) { f.na = (f.na || 0) + (f.pauze ? 0 : dt); if (!rust) v[1] += .16 * Math.sin(f.na / 14); if (!f.door) { f.door = knop('Bekijk de gevolgen', () => naar(0), 'groot door'); f.teller.replaceWith(f.door); } f.door.style.setProperty('--p', Math.min(100, f.na / NASTAAN * 100) + '%'); if (f.na >= NASTAAN) return void naar(0); } else if (f.door) { f.door.replaceWith(f.teller); f.door = null; } W.vlieg(v, 0); // na de laatste vraag gaat de film vanzelf door naar de route, tenzij je op pauze drukt
+    const [b, teller] = f.teller.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? sim.rood || sim.wacht[0] + sim.wacht[1] > 3 ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : 'de rij is weg' : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
     const q = tekst(C, nl).find(([a, z]) => t >= a && t < z), p = plint.firstChild, s = q ? q[2] : ''; if (p.dataset.t !== s) { p.dataset.t = s; if (s) p.replaceChildren(e('span', {}, s, ...(q[3] ? [e('small', {}, q[3])] : []))); p.classList.toggle('weg', !s); }
   }
   async function naar(i) {
@@ -168,7 +168,8 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   // ---- volledig scherm, wakker blijven en de muis verbergen
   const groot = () => { if (document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, volledig = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : groot();
   const waker = async () => { try { wekker = await navigator.wakeLock?.request('screen'); } catch { /* geen toestemming of niet mogelijk */ } }; document.addEventListener('visibilitychange', () => { if (aan && !document.hidden) waker(); });
-  document.addEventListener('fullscreenchange', () => { if (aan && !zelf) toonBalk(); });
+  const tablet = navigator.maxTouchPoints > 1 && /iPad|Macintosh/.test(navigator.userAgent), kruis = () => lijf.classList.toggle('kruis', tablet && !!document.fullscreenElement); // op een iPad zet Safari in volledig scherm een kruisje linksboven in beeld
+  document.addEventListener('fullscreenchange', () => { kruis(); if (aan && !zelf) toonBalk(); });
   let stil = 0; const beweegt = () => { lijf.classList.remove('stil'); clearTimeout(stil); if (aan && !zelf) stil = setTimeout(() => { if (aan && !zelf && !balk.matches(':hover') && plek !== 'start') lijf.classList.add('stil'); }, 2600); }; addEventListener('pointermove', beweegt); addEventListener('pointerdown', beweegt);
   $('doek').addEventListener('pointerdown', () => { zweef = null; }); addEventListener('resize', () => { if (aan) meet(); }); { const r = new ResizeObserver(() => { if (aan && !zelf) meet(); }); r.observe(kolom); r.observe(plint); } // ook als het lettertype later binnenkomt
 
