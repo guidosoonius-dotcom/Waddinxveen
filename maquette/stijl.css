@@ -213,6 +213,7 @@ body.zelf{--zoom:1}@media(min-width:1700px){body.zelf{--zoom:1.22}}@media(min-wi
  #pr-plint{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 18px}.bijschrift{font-size:21px;min-height:48px}.bijschrift small{font-size:14px}.jaar{justify-items:start;min-width:0;grid-row:1}.jaar b{font-size:52px}.jaar span{font-size:15px}#presentatie .keuze h2{font-size:25px}.inleiding{font-size:16px;margin:8px 0 12px}.plannen{gap:8px}#presentatie .plannen button{padding:10px 14px}.plannen b{font-size:19px}.plannen em{font-size:13px}.plannen span{font-size:14.5px}body.pres:not(.zelf) #deur{top:8px;left:8px;right:8px;width:auto;padding:8px 12px;gap:6px}
 }
 @media(min-width:600px) and (max-width:860px){.kaart{padding:22px 26px 10px}.kaart>h2{font-size:31px}#presentatie .keuze h2{font-size:33px}.inleiding{font-size:20px}#presentatie .plannen button{padding:14px 20px}.plannen b{font-size:25px}.plannen em{font-size:16px}.plannen span{font-size:18px}#presentatie .tekst{font-size:19px}.kaart .bron{font-size:14px}#pr-gang{padding:0 26px 10px}#pr-balk button{font-size:17px;padding:9px 13px}#pr-sleutel{font-size:16px}} /* iPad rechtop */
+@media(max-width:599px){#pr-balk .teken{padding:6px 7px}}
 /* heel Waddinxveen */
 #gebied{margin:14px 20px 0;background:var(--vlak);flex-wrap:nowrap}#gebied button{flex:1;font-size:15px}
 #g-laden{padding:26px 20px;font-weight:700}#g-laden .balk{margin-top:12px;background:var(--vlak);width:100%}

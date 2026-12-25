@@ -293,7 +293,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Bentwoudlaan.** Je volgt de nieuwe weg langs de westkant. Je ziet waar het rustiger wordt en waar drukker, en je hoort hoe het klinkt in ’t Suyt.
 
-**Bediening.** Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette. Daarna ga je verder waar je was.
+**Bediening.** Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette. Daarna ga je verder waar je was. Met de muzieknoot zet je de muziek uit of aan.
 
 ## Met het Mobiliteitsplan van 2027 worden deze cijfers zekerder
 
@@ -397,7 +397,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Met controle.** Verkeer, kruispunten, wachtrij, geluid, lucht, geld, voorzieningen en looproutes hebben elk een eigen berekening en een eigen toets. De uitkomsten liggen steeds naast die van Goudappel, de provincie en de gemeente.
 
-**Gemaakt met AI.** AI las de stukken, bouwde de rekenmodellen en de 3D-beelden en schreef de teksten. Daarom staat overal de bron bij, zodat je het zelf kunt nagaan.
+**Gemaakt met AI.** AI las de stukken, bouwde de rekenmodellen en de 3D-beelden, schreef de teksten en maakte de muziek. Daarom staat overal de bron bij, zodat je het zelf kunt nagaan.
 
 ## Bronnen
 

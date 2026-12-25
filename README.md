@@ -72,9 +72,11 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 | `maquette/film.js` | De openingsfilm in getallen: welk jaar, waar de camera kijkt en welke tekst, per seconde |
 | `maquette/presentatie.js` | De presentatie: kiezen uit drie plannen, de film, de route over de Noordkade en de bediening |
 | `maquette/verhalen.js` | De presentatie over de Brugweg en die over de Bentwoudlaan |
+| `maquette/muziek.js` | De achtergrondmuziek bij de presentatie: begint na een tik, gaat zachter op de haltes en zwijgt als je het verkeer hoort |
 | `maquette/app.js` | Bediening, tijdlijn, verkeer en losse stukken |
 | `maquette/sw.js` | Laat de maquette ook zonder internet werken |
 | `maquette/lib` | three.js en het lettertype Overpass, met hun licenties |
+| `maquette/muziek` | Het muziekstuk Rustig water, gemaakt met Suno |
 | `maquette/data` | Het gebakken datapakket, 8,5 MB. Daarvan laadt 3 MB pas bij Heel Waddinxveen |
 | `pipeline` | Van open data naar datapakket, plus de Blender-scripts en de toetsen |
 | `bpy-mcp` | De Blender-MCP. `.mcp.json` start hem in Claude Code |
@@ -92,6 +94,7 @@ RUW=ruw bash pipeline/geluid.sh                  # de geluidskaart rond de Noord
 python3 pipeline/hefbrug.py                      # hefbrug modelleren in Blender
 node pipeline/linten.mjs                         # rode linten voor de beelden berekenen
 python3 pipeline/render.py wijk                  # beelden renderen (wijk of hefbrug)
+python3 pipeline/muziek.py opname.wav            # van een opname achtergrondmuziek maken die zonder naad rondgaat
 python3 pipeline/plantekst.py                    # docs/plan.md maken uit de pagina Cijfers en bronnen in maquette/index.html
 ```
 
