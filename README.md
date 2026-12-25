@@ -24,9 +24,9 @@ vraag: een nieuwe weg bij de Brugweg en de Bentwoudlaan langs de westkant. Je zi
 rustiger wordt, en hoe het klinkt als je er voor de deur staat. Direct openen kan met `#heel`, `#heel-brugweg` en
 `#heel-bentwoudlaan`.
 
-Voor een groot scherm is er een presentatie, die je opent met `#presentatie`. Je kiest een van de drie plannen en loopt
-langs een vaste route. De Noordkade begint met een film van 1850 tot 2045. De cijfers komen uit dezelfde rekenmodellen
-als de rest van de maquette.
+De site opent op het beginscherm van de presentatie. Je kiest een van de drie plannen en loopt langs een vaste route, ook
+op een groot scherm. De Noordkade begint met een film van 1850 tot 2045. De cijfers komen uit dezelfde rekenmodellen als de
+rest van de maquette. Met Zelf aan de slag ga je naar de maquette. Die open je ook rechtstreeks, met `#maquette`.
 
 Lees [`docs/plan.md`](docs/plan.md) voor de uitkomsten, de aannames, de bronnen en wat nog onzeker is.
 
@@ -49,7 +49,7 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 
 | Map | Wat |
 |---|---|
-| `maquette/index.html` | De maquette (`#maquette`) en de pagina Cijfers en bronnen (`#plan`) |
+| `maquette/index.html` | Het beginscherm, de maquette (`#maquette`) en de pagina Cijfers en bronnen (`#plan`) |
 | `maquette/verkeer.js` | Routes over het wegennet en de wachtrijformule, met alle aannames bovenaan |
 | `maquette/kruispunten.js` | Hoeveel auto's er in de spits door een rotonde, verkeerslicht of voorrangskruispunt passen, met alle aannames bovenaan |
 | `maquette/stromen.js` | Verkeer in elke straat van de gemeente: per jaar, per bouwplan en per keuze |

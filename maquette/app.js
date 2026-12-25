@@ -161,7 +161,7 @@ function speelFilm(van, tot, sec, klaar) { film = { t: 0, van: vanJaar(van), tot
 function stopFilm(af) { if (!film) return; const k = film.klaar; film = null; $('speel').innerHTML = ICO.speel; $('speel').setAttribute('aria-label', 'Speel de groei van Waddinxveen af'); $('jaargroot').hidden = true; W.schaduw(3); reken(); if (af || k) k?.(); }
 
 // ---- bewaren bij verversen van de pagina
-const bewaar = () => window.claude?.hot?.snapshot?.(toestand); const toestand = () => pres?.oud || ({ won: T.won, jaar: T.jaar, tab: T.tab, stijl: T.stijl, a: T.a, over: T.over, knip: T.knip, groei: T.groei, snel: T.snel, geld: T.geld, jaren: T.jaren, vz: T.vz, gl: T.gl, gm: T.gm, ontwerp: bouw?.uit(), st: T.stukken.map(({ t, x, y, h }) => [t, x, y, h]), cam: W && [W.cam.position.toArray(), W.oc.target.toArray()], gezien: begonnen });
+const bewaar = () => window.claude?.hot?.snapshot?.(() => ({ ...toestand(), pres: !!pres?.aan })); const toestand = () => pres?.oud || ({ won: T.won, jaar: T.jaar, tab: T.tab, stijl: T.stijl, a: T.a, over: T.over, knip: T.knip, groei: T.groei, snel: T.snel, geld: T.geld, jaren: T.jaren, vz: T.vz, gl: T.gl, gm: T.gm, ontwerp: bouw?.uit(), st: T.stukken.map(({ t, x, y, h }) => [t, x, y, h]), cam: W?.eindstand(), gezien: begonnen });
 
 // een hele toestand terugzetten zonder de pagina te verversen, voor en na de presentatie
 let vulSch = () => {}, pSnel = () => {}, zetStijl = () => {};
@@ -170,9 +170,11 @@ function herstel(o) {
   for (const k of ['won', 'jaar', 'stijl', 'over', 'knip', 'groei', 'snel', 'jaren']) T[k] = o[k]; Object.assign(T.vz, o.vz); Object.assign(T.gl, o.gl); Object.assign(T.gm, o.gm); Object.assign(T.a, o.a); Object.assign(T.geld, o.geld); T.kies = null; bouw.terug(o.ontwerp); for (const [t, x, y, h] of o.st) plaats(t, x, y, h, true);
   vulSch(); bouw.vulSch(); pSnel(T.snel); zetStijl(T.stijl); zetAlles({ tab: o.tab }); if (gem?.aan) gem.zetDeel(T.gm.deel); zetSchuif(); bewaar();
 }
-const lettermaat = () => { for (const L of LAB) L.b = L.hoog = 0; }, zetKader = () => { if (!W || pres?.toont) return; const breed = innerWidth > 860; W.kader.x = breed ? Math.round((maatVan($('paneel')).width + 14) / 2) : 0; W.kader.y = breed ? 34 : 20; vrijOnder = maatVan($('onder')).height + 46; gem?.maat(); if (uitk) grafiek(); };
+let kaderDoel = null; // hoe ver het beeld opzij moet voor het paneel. Tijdens een vlucht schuift dat mee
+const lettermaat = () => { for (const L of LAB) L.b = L.hoog = 0; }, zetKader = () => { if (!W || pres?.toont) return; const breed = innerWidth > 860; kaderDoel = [breed ? Math.round((maatVan($('paneel')).width + 14) / 2) : 0, breed ? 34 : 20]; if (!W.vliegt) [W.kader.x, W.kader.y] = kaderDoel; vrijOnder = maatVan($('onder')).height + 46; gem?.maat(); if (uitk) grafiek(); };
 
 async function begin(oud) {
+  const adres = !location.hash && oud?.cam && !oud.pres ? '#maquette' : ''; if (adres) { try { history.replaceState(null, '', adres); } catch { /* in een ingesloten venster mag dit soms niet */ } weergave(adres); } // werd de pagina bijgewerkt terwijl je in de maquette bezig was, dan blijf je daar
   if (oud && typeof oud === 'object') { for (const k of ['won', 'jaar', 'tab', 'stijl', 'over', 'knip', 'groei', 'snel', 'jaren']) if (oud[k] != null) T[k] = oud[k]; Object.assign(T.vz, oud.vz); Object.assign(T.gl, oud.gl); Object.assign(T.gm, oud.gm); Object.assign(T.a, oud.a); Object.assign(T.geld, oud.geld); }
   weergave(); D = await laad('data/', f => { $('laadbalk').style.width = f * 100 + '%'; });
   $('laadbytes').textContent = 'De maquette wordt opgebouwd'; await new Promise(r => setTimeout(r, 30));
@@ -230,9 +232,10 @@ async function begin(oud) {
     if (q) { W.zetHef(q.hef, q.boom, sim.rood); if (q.hef > .02 && q.hef < 23.98) W.schaduw(1); const s = (q.t - q.duur * .5) * 2.4, G = W.P.gouwe; const i0 = G.findIndex(p => p[1] > W.HB.y), pos = G[i0][1] + s; const j = G.findIndex(p => p[1] > pos); W.schip.visible = j > 1 && pos > 60; if (W.schip.visible) { const a = G[j - 1], b = G[j], u = (pos - a[1]) / (b[1] - a[1]), c = G[Math.min(G.length - 1, j + 2)], e = G[Math.max(0, j - 3)]; W.schip.position.set(a[0] + (b[0] - a[0]) * u, pos, -1.1); W.schip.rotation.z = Math.atan2(c[1] - e[1], c[0] - e[0]); }
       if (q.t / 60 < 31 && (!live.length || q.t / 60 - live.at(-1)[0] > .15)) { live.push([q.t / 60, sim.wacht[0] + sim.wacht[1]]); if (T.tab === 'verkeer' && tick - gf > .12) { gf = tick; grafiek(); } }
       const w = sim.wacht[0] + sim.wacht[1]; $('v-live').textContent = sim.rood ? `${nl(w)} auto’s wachten` : q.t < q.duur + 900 && w > 3 ? `Rij lost op: nog ${nl(w)}` : 'De rij is weg'; const kan = !sim.rood && w <= 3; if (kan || q.t > q.duur + 1200) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; } $('schip').disabled = !!sim.fase; $('schip').textContent = sim.rood ? 'Er vaart een schip door' : sim.fase ? 'De rij lost op' : 'Laat nog een schip door'; }
+    if (kaderDoel && !pres?.toont) { const k = W.kader, s = W.vliegt ? Math.min(1, dt * 3.2) : 1; k.x += (kaderDoel[0] - k.x) * s; k.y += (kaderDoel[1] - k.y) * s; }
     plaatsLabels(); bouw.plaats(!!film); if (tick - (W.laatst || 0) > 2) { W.laatst = tick; bewaar(); } });
   $('laden').hidden = true; W.start(); begonnen = true; try { sessionStorage.removeItem('opnieuw'); } catch { /* geen opslag */ } window.mq = { W, T, bouw, voorz, geluid, pres, sim, net, get gem() { return gem; }, zetGebied, uitk: () => uitk, zetJaar, stopFilm, plaats, zetTab, zetStijl };
-  const plek = /^#presentatie-?(.*)/.exec(location.hash); if (plek) { if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); } else W.vlieg('overzicht', 0); weergave(); } else if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetDeel(opKaart()); W.schaduw(4); }); }
+  const plek = presPlek(location.hash || adres) !== undefined; if (plek) { if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); } else W.vlieg('overzicht', 0); weergave(); } else if (oud?.cam) { W.cam.position.fromArray(oud.cam[0]); W.oc.target.fromArray(oud.cam[1]); W.schaduw(3); } else if (rust) { W.vlieg('overzicht', 0); W.schaduw(3); } else { zetJaar(1850); W.vlieg('overzicht', 11); speelFilm(1850, EIND, 10.5, () => { W.zetDeel(opKaart()); W.schaduw(4); }); }
   const heelPlek = /^#heel-?(.*)/.exec(location.hash); if (heelPlek || heelOpen && !plek) zetGebied('gemeente', !!heelPlek, ['kruispunten', 'brugweg', 'bentwoudlaan'].find(k => k === heelPlek?.[1]));
   setTimeout(() => bewaarVoorStraks().catch(() => {}), 3000);
 }
@@ -244,11 +247,12 @@ async function bewaarVoorStraks() {
   for (const u of L) { const nieuw = !performance.getEntriesByName(u).length, r = await fetch(u, { cache: 'force-cache' }).catch(() => null); if (r?.ok) await bak.put(u, r).catch(() => {}); if (nieuw) await new Promise(k => setTimeout(k, 700)); } // wat de browser al heeft, halen we niet nog eens op. De rest rustig, een voor een
 }
 
-// ---- maquette of plan
-function weergave() {
-  const plek = /^#presentatie-?(.*)/.exec(location.hash), heel = /^#heel-?(.*)/.exec(location.hash), doel = plek || heel ? $('maquette') : document.getElementById(location.hash.slice(1) || 'maquette'), p = !!doel?.closest('#plan'); if (!plek) pres?.stop(); if (p && $('plan').hidden) { $('plan').hidden = false; doel.scrollIntoView(); } $('plan').hidden = !p; $('maquette').style.display = p ? 'none' : '';
-  $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p && !pres?.aan); $('nav-presentatie').toggleAttribute('aria-current', !!pres?.aan); W?.zetActief(!p); if (plek && begonnen) pres.open(plek[1]); if (heel && begonnen) zetGebied('gemeente', true, ['kruispunten', 'brugweg', 'bentwoudlaan'].find(k => k === heel[1]) || 'kruispunten');
+// ---- welk scherm: met alleen het adres van de site het beginscherm met de drie plannen, en anders een plek in de presentatie, de maquette, heel Waddinxveen of de cijfers
+function presPlek(h) { return h ? /^#presentatie-?(.*)/.exec(h)?.[1] : ''; } // undefined: niet in de presentatie
+function weergave(h = location.hash) {
+  const plek = presPlek(h), pr = plek !== undefined, heel = /^#heel-?(.*)/.exec(h), doel = pr || heel ? $('maquette') : document.getElementById(h.slice(1)), p = !!doel?.closest('#plan'); if (!pr) pres?.stop(); if (p && $('plan').hidden) { $('plan').hidden = false; doel.scrollIntoView(); } $('plan').hidden = !p; $('maquette').style.display = p ? 'none' : '';
+  $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p && !pr); $('nav-presentatie').toggleAttribute('aria-current', pr); W?.zetActief(!p); if (pr && begonnen) pres.open(plek); if (heel && begonnen) zetGebied('gemeente', true, ['kruispunten', 'brugweg', 'bentwoudlaan'].find(k => k === heel[1]) || 'kruispunten');
 }
-addEventListener('hashchange', weergave); weergave();
+addEventListener('hashchange', () => weergave()); weergave();
 const fout = e => { console.error(e); if (!/WebGL|context/i.test(e.message) && window.opnieuw?.()) return; $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). De cijfers en bronnen kun je wel lezen, via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
 const h = window.claude?.hot; h?.ready ? h.ready(d => begin(d).catch(fout)) : begin(h?.data).catch(fout);
