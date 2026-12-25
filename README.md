@@ -1,9 +1,12 @@
 # Maquette Waddinxveen
 
-Een digitale maquette van Waddinxveen op echte open data. Je bouwt de nieuwe wijk op de Noordkade, laat een schip door
-de hefbrug en ziet wat dat doet met verkeer en voorzieningen. De wijk volgt het stedenbouwkundig
-plan van december 2026. Je vergelijkt ook een brug en drie tunnels op kosten en effect, met en zonder een knip in de
-Noordkade. De verkeerscijfers staan naast die van Goudappel en de provincie.
+Waddinxveen verandert. Deze digitale maquette laat vooraf zien wat drie plannen doen met het verkeer, het geluid en de
+buurt: de nieuwe wijk op de Noordkade, een oplossing voor de drukke Brugweg en de nieuwe Bentwoudlaan. Alles rust op
+open data en openbare stukken, zonder oordeel over de plannen.
+
+Op de Noordkade bouw je de wijk uit het stedenbouwkundig plan van december 2026, laat je een schip door de hefbrug en
+zie je hoe lang de rij wordt. Je vergelijkt een brug en drie tunnels op kosten en effect, met en zonder een knip in de
+weg. De verkeerscijfers staan naast die van Goudappel en de provincie.
 
 Je kunt elk bouwveld veranderen: hoger, lager, een park, voorzieningen of een andere verdeling van woningen. De
 maquette rekent grondprijs, bouwkosten en opbrengst mee en toetst het ontwerp aan de spelregels van het plan. Het geld
@@ -21,11 +24,11 @@ vraag: een nieuwe weg bij de Brugweg en de Bentwoudlaan langs de westkant. Je zi
 rustiger wordt, en hoe het klinkt als je er voor de deur staat. Direct openen kan met `#heel`, `#heel-brugweg` en
 `#heel-bentwoudlaan`.
 
-Voor een groot scherm is er een presentatie: een film van 1850 tot 2045 en een route langs elf haltes. De cijfers komen
-uit dezelfde rekenmodellen als de rest van de maquette. Je opent hem met `#presentatie`.
+Voor een groot scherm is er een presentatie, die je opent met `#presentatie`. Je kiest een van de drie plannen en loopt
+langs een vaste route. De Noordkade begint met een film van 1850 tot 2045. De cijfers komen uit dezelfde rekenmodellen
+als de rest van de maquette.
 
-Dit is een werkende eerste versie met een **plan** voor de volgende stappen. Lees
-[`docs/plan.md`](docs/plan.md) voor de stappen, de aannames en wat nog onzeker is.
+Lees [`docs/plan.md`](docs/plan.md) voor de uitkomsten, de aannames, de bronnen en wat nog onzeker is.
 
 ![De Noordkade in hout, de rest van Waddinxveen in karton](maquette/beeld/wijk.jpg)
 
@@ -46,7 +49,7 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 
 | Map | Wat |
 |---|---|
-| `maquette/index.html` | De maquette (`#maquette`) en het plan (`#plan`) |
+| `maquette/index.html` | De maquette (`#maquette`) en de pagina Cijfers en bronnen (`#plan`) |
 | `maquette/verkeer.js` | Routes over het wegennet en de wachtrijformule, met alle aannames bovenaan |
 | `maquette/kruispunten.js` | Hoeveel auto's er in de spits door een rotonde, verkeerslicht of voorrangskruispunt passen, met alle aannames bovenaan |
 | `maquette/stromen.js` | Verkeer in elke straat van de gemeente: per jaar, per bouwplan en per keuze |
@@ -67,7 +70,8 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 | `maquette/scenario.js` | De vragen over de Brugweg en de Bentwoudlaan: keuzes, wie er rijdt en wat er verandert |
 | `maquette/deur.js` | Voor de deur: verkeer dat langskomt, met geluid |
 | `maquette/film.js` | De openingsfilm in getallen: welk jaar, waar de camera kijkt en welke tekst, per seconde |
-| `maquette/presentatie.js` | De presentatie: film afspelen, de route langs elf haltes en de bediening |
+| `maquette/presentatie.js` | De presentatie: kiezen uit drie plannen, de film, de route over de Noordkade en de bediening |
+| `maquette/verhalen.js` | De presentatie over de Brugweg en die over de Bentwoudlaan |
 | `maquette/app.js` | Bediening, tijdlijn, verkeer en losse stukken |
 | `maquette/sw.js` | Laat de maquette ook zonder internet werken |
 | `maquette/lib` | three.js en het lettertype Overpass, met hun licenties |
@@ -88,7 +92,7 @@ RUW=ruw bash pipeline/geluid.sh                  # de geluidskaart rond de Noord
 python3 pipeline/hefbrug.py                      # hefbrug modelleren in Blender
 node pipeline/linten.mjs                         # rode linten voor de beelden berekenen
 python3 pipeline/render.py wijk                  # beelden renderen (wijk of hefbrug)
-python3 pipeline/plantekst.py                    # docs/plan.md maken uit de plantekst in maquette/index.html
+python3 pipeline/plantekst.py                    # docs/plan.md maken uit de pagina Cijfers en bronnen in maquette/index.html
 ```
 
 ## Toetsen

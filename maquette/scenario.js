@@ -76,7 +76,7 @@ export async function maakScenario({ W, T, G, S, P, net, om, beeld, maak, nl, ro
     paneel.append(vanaf([maak('h2', {}, c.vraag), maak('p', { class: 'kort' }, c.kort), d('maat', 'h3'), maak('div', { class: 'opties', role: 'radiogroup', 'aria-labelledby': `s-${n}-maat` }, ...opt), e.route || '', d('blok', 'div', { class: 'blok', 'aria-live': 'polite' }),
       maak('div', { class: 'nalezen' }, maak('details', {}, maak('summary', {}, 'Wat pleit voor en tegen'), maak('h4', {}, 'Voor'), maak('ul', {}, ...c.voor.map(r => maak('li', {}, ...metBron(r)))), maak('h4', {}, 'Tegen'), maak('ul', {}, ...c.tegen.map(r => maak('li', {}, ...metBron(r))))),
       maak('details', {}, maak('summary', {}, 'Wat is er besloten'), maak('dl', { class: 'besluit' }, ...c.besluit.map(([j, ...r]) => maak('div', {}, maak('dt', {}, j), maak('dd', {}, ...metBron(r)))))),
-      maak('details', {}, maak('summary', {}, 'Wat we niet zeker weten'), maak('ul', {}, ...c.weet.map(t => maak('li', {}, ...(Array.isArray(t) ? metBron(t) : [t])))))), maak('p', { class: 'klein' }, 'Gerekend voor 2035, met alle bouwplannen behalve de Noordkade. ', maak('a', { href: '#vraag-' + n }, 'Het hele onderzoek staat in het plan'))], c.tab));
+      maak('details', {}, maak('summary', {}, 'Wat nog niet zeker is'), maak('ul', {}, ...c.weet.map(t => maak('li', {}, ...(Array.isArray(t) ? metBron(t) : [t])))))), maak('p', { class: 'klein' }, 'Gerekend voor 2035, met alle bouwplannen behalve de Noordkade. ', maak('a', { href: '#vraag-' + n }, 'Het hele onderzoek staat in het plan'))], c.tab));
   }
   const vlaggen = maak('div', { id: 'vlaggen', hidden: '' }), hud = maak('div', { id: 'deur', hidden: '' }); toneel.append(vlaggen, hud);
 

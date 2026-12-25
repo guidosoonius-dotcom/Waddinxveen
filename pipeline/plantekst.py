@@ -1,4 +1,4 @@
-# python3 pipeline/plantekst.py: maakt docs/plan.md uit het plan (#plan) in maquette/index.html, zodat beide teksten gelijk blijven
+# python3 pipeline/plantekst.py: maakt docs/plan.md uit de pagina Cijfers en bronnen (#plan) in maquette/index.html, zodat beide teksten gelijk blijven
 import re, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); s = open(f'{R}/maquette/index.html').read()
 art = s[s.index('<article id="plan"'):s.index('</article>')]
@@ -17,7 +17,7 @@ U, punt = [], lambda k: '' if k.endswith('?') else '.'
 for sec in re.findall(r'<section.*?</section>|<figure>.*?</figure>', art, re.S):
     for m in re.finditer(r'<h2>(?P<h2>.*?)</h2>|<h3>(?P<h3>[^<]*)</h3><p>(?P<h3p>.*?)</p>|<h3[^>]*>(?P<kop>[^<]*)</h3>|<div class="groots">(?P<g>.*?)\n  </div>|<table>(?P<t>.*?)</table>|<ol class="fasen">(?P<f>.*?)</ol>|<ul class="bronnen">(?P<b>.*?)</ul>|<blockquote>(?P<q>.*?)</blockquote>|<img src="(?P<i>[^"]+)"[^>]*alt="(?P<ia>[^"]+)"|<p[^>]*>(?P<p>.*?)</p>', sec, re.S):
         d = m.groupdict()
-        if d['h2']: k = t(d['h2']); U.append('## ' + k if U else '# Plan: ' + k[0].lower() + k[1:])
+        if d['h2']: k = t(d['h2']); U.append(('## ' if U else '# ') + k)
         elif d['h3']: U.append(f"**{t(d['h3'])}{punt(t(d['h3']))}** {t(d['h3p'])}")
         elif d['kop']: U.append('### ' + t(d['kop']))
         elif d['g']: U.append('\n'.join(f'- **{t(x)}** {t(y)}' for x, y in re.findall(r'<b>(.*?)</b><span>(.*?)</span>', d['g'], re.S)))

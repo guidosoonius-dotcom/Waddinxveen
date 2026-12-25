@@ -19,8 +19,8 @@ nav{display:flex;gap:4px}nav a{color:#fff;text-decoration:none;padding:9px 16px;
 #labels span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:14px;line-height:1.2;padding:4px 9px;border-radius:4px;background:#fff;color:#0d2b2d;box-shadow:0 2px 8px #0004;will-change:transform}
 #labels span::after{content:"";position:absolute;left:var(--paal,50%);top:100%;width:2px;height:22px;background:#fff}
 #labels .extra{background:var(--rood);color:#fff}#labels .extra::after{background:var(--rood)}#labels .min,#labels .min::after{background:#0b7a7a}
-#laden{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;color:#fff;background:#12494b;width:100%}
-#laden p:first-child{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05}
+#laden{position:absolute;inset:0;z-index:9;display:grid;place-content:center;gap:12px;text-align:center;color:#fff;background:#12494b;width:100%}
+#laden p:first-child{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05;max-width:min(15em,88vw);text-wrap:balance}
 .balk{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden;width:min(360px,76vw);margin:auto}.balk i{display:block;height:100%;width:0;background:var(--hout)}
 .klein{font-size:14px;line-height:1.42;color:var(--zacht)}#laden .klein{color:#cfe0de}
 #jaargroot{position:absolute;left:28px;top:18px;color:#fff;font-weight:800;font-size:clamp(64px,13vw,168px);line-height:1;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 3px 24px #0006}

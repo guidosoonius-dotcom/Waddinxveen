@@ -1,23 +1,23 @@
-# Plan: bouw Waddinxveen en zie meteen wat het doet
+# Waddinxveen verandert. Hier lees je wat dat doet met het verkeer, het geluid en de buurt
 
-De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2026 hem tekent. Je kunt elk bouwveld veranderen en ziet meteen wat dat doet met het verkeer, het geluid, de voorzieningen, het geld en de spelregels. Zoom je uit, dan zie je de spits in heel Waddinxveen en twee wegen waar veel over te doen is. Hier lees je wat eruit komt en hoe zeker dat is.
+Langs de Gouwe komt een nieuwe wijk, de Noordkade. Aan de westkant komt een nieuwe weg, de Bentwoudlaan. En voor de drukke Brugweg wordt nog een oplossing gezocht. De maquette laat vooraf zien wat die plannen betekenen, zodat iedereen erover kan meepraten. Op deze pagina staan de uitkomsten, met bij elk cijfer waar het vandaan komt en hoe zeker het is.
 
 ![Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt](../maquette/beeld/wijk.jpg)
 
-## Met de hele wijk rijdt er 17% meer verkeer over de hefbrug en groeit de wachttijd 27%
+## Met de hele Noordkade rijdt er 17% meer verkeer over de hefbrug en groeit de wachttijd 27%
 
-- **1.544** woningen in de proefverkaveling van het plan, verdeeld over vijf kamers
+- **1.544** woningen in het stedenbouwkundig plan voor de Noordkade, verdeeld over vijf deelgebieden
 - **9.500** ritten per dag van en naar de wijk bij 1.500 woningen. Nu zijn het er 2.700, van de bedrijven
 - **6.844** keer ging de brug het afgelopen jaar open, gemiddeld 5 minuten
 - **+1.800** auto’s per dag op de hefbrug met de hele wijk, boven op de 10.500 van nu
 
 **Waarom wachten harder groeit dan verkeer.** Bij een opening in de spits staan er zonder de wijk ongeveer 74 auto’s. Met de hele wijk worden dat er 87. Die langere rij lost ook langzamer op: in 3,3 minuten in plaats van 2,6, want er komt intussen meer verkeer achteraan.
 
-**Hoe zeker is dat?** Goudappel verwacht in 2040 met de wijk 12.700 auto’s per dag op de brug, de maquette 12.300. Kiezen mensen hun route anders dan ik aanneem, dan worden het er 11.800 tot 12.900. Veel onzekerder is hoe hard het andere verkeer groeit.
+**Hoe zeker is dat?** Goudappel onderzocht het verkeer voor de gemeente en verwacht in 2040 met de wijk 12.700 auto’s per dag op de brug. De maquette komt op 12.300. Kiezen mensen hun route anders dan aangenomen, dan worden het er 11.800 tot 12.900. Veel onzekerder is hoe hard het andere verkeer groeit.
 
 **De brug gaat mee tot ongeveer 2040.** Dat is volgens de provincie de technische levensduur van de hefbrug uit 1936. Het plan rekent op 15 tot 20 jaar bouwen, vanaf 2027. De vraag wat er na de brug komt, valt dus samen met de bouw.
 
-## Nagerekend: bij de hefbrug zijn Goudappel en de maquette het eens, bij de Willem de Zwijgerlaan niet
+## Bij de hefbrug komen Goudappel en de maquette bijna op hetzelfde uit, bij de Willem de Zwijgerlaan niet
 
 | Auto’s per dag | Nu | 2040 met de wijk: Goudappel | 2040 met de wijk: Maquette | 2040 met de wijk en een knip: Goudappel | 2040 met de wijk en een knip: Maquette |
 |---|---|---|---|---|---|
@@ -26,19 +26,19 @@ De Noordkade staat in de maquette zoals het stedenbouwkundig plan van december 2
 | Juliana van Stolberglaan | 10.500 | 7.500 | 7.400 | 11.000 | 11.450 |
 | Willem de Zwijgerlaan | 2.500 | 3.500 | 5.350 | 5.100 | 8.300 |
 
-Goudappel noemt de eigen cijfers inschattingen, waar mogelijk uit een verkeersmodel. De maquette begint bij de cijfers van nu en rekent de verandering zelf uit. Eén uitzondering: de 7.400 op de Juliana van Stolberglaan heb ik op Goudappel afgestemd. Zelf schat de maquette dat de Bentwoudlaan daar 1.800 auto’s per dag weghaalt, bij Goudappel past ongeveer 3.900.
+Goudappel noemt de eigen cijfers inschattingen, waar mogelijk uit een verkeersmodel. De maquette begint bij de cijfers van nu en rekent de verandering zelf uit. Eén uitzondering: de 7.400 op de Juliana van Stolberglaan is afgestemd op Goudappel. Zonder die afstemming haalt de Bentwoudlaan daar 1.800 auto’s per dag weg, bij Goudappel past ongeveer 3.900.
 
-**Drukte op de brug: Goudappel heeft gelijk.** De 10.500 van nu past bij tellingen uit 2003 (10.100) en rond 2012 (11.000). Alleen een ouder verkeersmodel van de provincie zit hoger: 13.700 in 2017. Eerst rekende ik met 15.900 zonder de wijk. Dat was fout: het is een prognose voor 2040 waar de nieuwe woningen al in zitten.
+**De drukte van nu past bij eerdere tellingen.** De 10.500 van nu past bij tellingen uit 2003 (10.100) en rond 2012 (11.000). Alleen een ouder verkeersmodel van de provincie zit hoger: 13.700 in 2017. De provincie noemt ook 15.900. Dat is een prognose voor 2040, waar de nieuwe woningen al in zitten.
 
-**Deel dat over de brug gaat: mijn schatting was te hoog.** Ik ging uit van 53% van de ritten van de wijk. Daarna heb ik al het autoverkeer van Waddinxveen doorgerekend en met 19 telpunten vergeleken. Nu komt de maquette op 26%, en dat past bij de uitkomst van Goudappel.
+**Een kwart van de ritten van de wijk gaat over de brug.** De maquette komt op 26%. Daarvoor is al het autoverkeer van Waddinxveen doorgerekend en vergeleken met 19 telpunten. De uitkomst past bij die van Goudappel.
 
-**Willem de Zwijgerlaan: volg Goudappel.** Hier komt de maquette hoger uit. Waarom kan ik niet nagaan, want het volledige onderzoek is niet openbaar. Goudappel werkt met een uitgebreider verkeersmodel, dus dat cijfer weegt zwaarder.
+**Willem de Zwijgerlaan: het cijfer van Goudappel weegt zwaarder.** Hier komt de maquette hoger uit. Waarom is niet na te gaan, want het volledige onderzoek is niet openbaar. Goudappel werkt met een uitgebreider verkeersmodel.
 
 **Ritten per woning: Goudappel rekent ruim.** Goudappel telt 6,3 ritten per woning, met scholen, zorg en werk erbij. Gemiddeld is dat in Waddinxveen nu ongeveer 4,9. De drukte kan dus meevallen. De maquette houdt het cijfer van Goudappel aan.
 
-**De wachtrij: mijn formule klopt voor één opening.** De provincie simuleerde een ochtendspits met 13.400 auto’s per dag. Na de eerste opening stond er 400 meter file, mijn formule geeft 390. Bij latere openingen liep de file daar door tot op de Juliana van Stolberglaan en de Kanaalstraat. Dat zit niet in de maquette.
+**De wachtrij klopt voor één brugopening.** De provincie simuleerde een ochtendspits met 13.400 auto’s per dag. Na de eerste opening stond er 400 meter file, de maquette komt op 390. Bij latere openingen liep de file daar door tot op de Juliana van Stolberglaan en de Kanaalstraat. Dat zit niet in de maquette.
 
-**De knip: het verkeer verhuist.** De Oranjelaan gaat van 4.750 naar bijna 600 auto’s per dag. Die kiezen vooral de Juliana van Stolberglaan en de Willem de Zwijgerlaan. Op de hefbrug scheelt een knip maar zo’n 500 per dag. Hij staat in het ontwerp voor Sleutelkwartier Noord, als maatregel voor later. De raad stelde de plannen voor dat gebied op 9 december vast. De definitieve tekst vond ik niet, dus of de knip er nog zo in staat, weet ik niet.
+**De knip: het verkeer verhuist.** De Oranjelaan gaat van 4.750 naar bijna 600 auto’s per dag. Die kiezen vooral de Juliana van Stolberglaan en de Willem de Zwijgerlaan. Op de hefbrug scheelt een knip maar zo’n 500 per dag. Hij staat in het ontwerp voor Sleutelkwartier Noord, als maatregel voor later. De raad stelde de plannen voor dat gebied op 9 december vast. De definitieve tekst is nog niet te vinden. Of de knip er nog zo in staat, is dus niet zeker.
 
 > “… het ontwikkelen van een dynamisch verkeersmodel om de gevolgen van woningbouw en de aanleg van wegen inzichtelijk te maken.”
 
@@ -57,7 +57,7 @@ Afspraak uit het coalitieakkoord, aangehaald in het raadsvoorstel van december 2
 
 **Bij de hefbrug.** Zonder wachttijd kiezen zo’n 3.500 auto’s per dag extra deze route, en ook meer mensen uit de nieuwe wijk. De Oranjelaan wordt dan drukker: 5.650 in plaats van 4.750. De hefbrug is een rijksmonument en blijft staan. De hellingen moeten passen tussen de huizen en onder de N207 door. Of dat kan, is niet onderzocht.
 
-**Bij de Noordkade.** Een brug vangt ongeveer het extra verkeer van de wijk op. Een korte tunnel haalt meer weg bij de hefbrug, maar trekt zelf zo’n 9.500 auto’s per dag. Een deel daarvan rijdt over de Willem de Zwijgerlaan. Voor zo’n tunnel vond ik geen onderzoek. De prijs komt van een aquaduct dat Alphen in 2026 raamde.
+**Bij de Noordkade.** Een brug vangt ongeveer het extra verkeer van de wijk op. Een korte tunnel haalt meer weg bij de hefbrug, maar trekt zelf zo’n 9.500 auto’s per dag. Een deel daarvan rijdt over de Willem de Zwijgerlaan. Over zo’n tunnel is geen openbaar onderzoek te vinden. De prijs komt van een aquaduct dat Alphen in 2026 raamde.
 
 **Onder het Gouwebos.** Deze tunnel trekt volgens de provincie 7.300 voertuigen per dag. De hefbrug van Boskoop raakt er 5.400 kwijt, die van Waddinxveen 800. Daar verdwijnt ook 65% van de vrachtwagens. Rond beide bruggen geldt dan wel een lagere snelheid en een verbod voor doorgaand vrachtverkeer. Voor de Noordkade is de tunnel in de maquette meestal omrijden.
 
@@ -89,7 +89,7 @@ Druk is een kruispunt als je op de drukste weg ernaartoe 25 seconden of langer w
 
 **Waar de maquette te rustig is.** De gemeente noemde in 2021 acht kruispunten waar een weg voor 80 tot 90% vol is. Bij zes daarvan ziet de maquette ook drukte. Bij de Willem de Zwijgerlaan met de Juliana van Stolberglaan en bij de Vredenburghlaan is het in de maquette rustiger.
 
-**Zo reken ik de spits.** In het drukste uur rijdt ongeveer 9% van alle auto’s van die dag. De maquette telt per kruispunt hoeveel er linksaf, rechtdoor en rechtsaf gaan. Bekende formules voor rotondes, verkeerslichten en voorrangswegen geven daarna de wachttijd.
+**Zo is de spits berekend.** In het drukste uur rijdt ongeveer 9% van alle auto’s van die dag. De maquette telt per kruispunt hoeveel er linksaf, rechtdoor en rechtsaf gaan. Bekende formules voor rotondes, verkeerslichten en voorrangswegen geven daarna de wachttijd.
 
 **Wat er niet in zit.** Een file die doorloopt tot het volgende kruispunt, verkeerslichten die op elkaar zijn afgestemd, en mensen die omrijden of later vertrekken. In het echt kan het dus op de ene plek slechter gaan en op de andere beter.
 
@@ -166,7 +166,7 @@ De Bentwoudlaan loopt langs de westkant van Waddinxveen, achter ’t Suyt langs.
 
 **Wie eroverheen rijdt.** De helft van de auto’s komt uit Waddinxveen of gaat ernaartoe. 35% rijdt door van of naar Hazerswoude, de N11 en de A4. 14% komt uit Boskoop of gaat ernaartoe.
 
-**Hoeveel vrachtwagens?** Ongeveer 950 per dag bij ’t Suyt, dat is 1 op de 14 voertuigen. Verder naar het noorden is het 1 op de 10. Van elke 20 vrachtwagens daar rijden er 14 tot 17 van of naar het westen, en 3 tot 6 van of naar Boskoop en het bedrijvenpark daar. Dat laatste leid ik zelf af uit de officiële aantallen per weg.
+**Hoeveel vrachtwagens?** Ongeveer 950 per dag bij ’t Suyt, dat is 1 op de 14 voertuigen. Verder naar het noorden is het 1 op de 10. Van elke 20 vrachtwagens daar rijden er 14 tot 17 van of naar het westen, en 3 tot 6 van of naar Boskoop en het bedrijvenpark daar. Dat laatste staat in geen openbaar stuk. Het is afgeleid uit de officiële aantallen per weg.
 
 **Wat de weg oplost.** Op het Noordeinde rijdt ruim 40% minder verkeer dan zonder de weg. Het aantal vrachtwagens daalt er van ongeveer 850 nu naar 350 per dag. Ook de Chopinlaan, de Kerkweg-West en de Dreef worden een stuk rustiger. In de avondspits van 2035 zijn er vijf kruispunten druk of vast, zonder de weg twaalf.
 
@@ -180,7 +180,7 @@ De Bentwoudlaan loopt langs de westkant van Waddinxveen, achter ’t Suyt langs.
 
 **Wat is er besloten?** Provinciale Staten stelden het plan op 28 januari 2026 vast. In juli volgde het eerste besluit over onteigening van grond. Eind 2029 moet de weg open zijn.
 
-**Hoe zeker is dit?** De aantallen per weg komen van de provincie, die met hoge groei rekent. Groeit het verkeer minder hard, dan vallen ze allemaal lager uit. De provincie rekende later opnieuw en kwam juist op meer verkeer uit. Die cijfers per weg heb ik niet gevonden.
+**Hoe zeker is dit?** De aantallen per weg komen van de provincie, die met hoge groei rekent. Groeit het verkeer minder hard, dan vallen ze allemaal lager uit. De provincie rekende later opnieuw en kwam juist op meer verkeer uit. Die cijfers per weg zijn niet openbaar te vinden.
 
 ## Eén laag hoger levert naar schatting € 18 miljoen op en geeft 400 auto’s per dag extra op de hefbrug
 
@@ -201,7 +201,7 @@ Dit is een schatting met openbare kengetallen, exclusief btw. Het is niet de gro
 
 **Hoe zeker is dat?** Het saldo zelf is erg onzeker. Het verschil tussen twee varianten is veel zekerder, want dan zijn de meeste onzekere posten bijna gelijk. Rente en prijsstijging tijdens de 15 tot 20 jaar bouwen zitten er niet in. Vul je in het tabblad Geld de cijfers van de gemeente in, dan wordt de onzekerheid veel kleiner.
 
-**Past dit bij andere cijfers?** Zonder de bijdragen komt de maquette op € 15.000 tekort per woning. Het EIB vond bij vergelijkbare projecten € 11.000 tot 14.000, in prijzen van 2023. Een deel van mijn kosten komt uit dat onderzoek, dus dit is geen onafhankelijke controle. Het aantal woningen is dat wel: volgens het raadsvoorstel is er binnen de spelregels ruimte voor circa 2.000 woningen, en de maquette komt op 1.964.
+**Past dit bij andere cijfers?** Zonder de bijdragen komt de maquette op € 15.000 tekort per woning. Het EIB vond bij vergelijkbare projecten € 11.000 tot 14.000, in prijzen van 2023. Een deel van de kosten in de maquette komt uit dat onderzoek, dus dit is geen onafhankelijke controle. Het aantal woningen is dat wel: volgens het raadsvoorstel is er binnen de spelregels ruimte voor circa 2.000 woningen, en de maquette komt op 1.964.
 
 **Hoger bouwen of meer park.** Met een laag erbij kunnen negen van de 36 bouwvelden park worden, met evenveel woningen en voorzieningen als in het plan. Dat geeft 16.000 m² park erbij voor ongeveer € 1 miljoen. Op 9 december lag er in de raad een voorstel met dit idee: vijf lagen als basis in plaats van vier. Daar was onvoldoende steun voor. De varianten hier blijven binnen de spelregels die wel zijn vastgesteld.
 
@@ -232,7 +232,7 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 | L | 2039 tot 2042 | Niets extra | 7 minuten, straks 5 | 9 minuten, straks 8 | 48 m² |
 | M zuid | 2042 tot 2045 | Niets extra | 7 minuten, straks 2 | 7 minuten | 26 m² |
 
-‘Straks’ betekent: de drie scholen en het gezondheidscentrum uit het plan staan er allemaal. De bouwjaren zijn mijn aanname. Van de gemeente is alleen bekend dat S noord in 2028 begint.
+‘Straks’ betekent: de drie scholen en het gezondheidscentrum uit het plan staan er allemaal. De bouwjaren zijn een aanname. Van de gemeente is alleen bekend dat S noord in 2028 begint.
 
 ![De wijk van bovenaf, met donkerblauwe blokken in het noorden](../maquette/beeld/huisarts-nu.jpg)
 
@@ -242,13 +242,13 @@ Kinderen zijn hier leerlingen van de basisschool. De eerste school is nodig zodr
 
 **Als de scholen volgens planning opengaan.** Met 17 kinderen per 100 woningen wonen er in 2030 nog maar 33 leerlingen in de wijk. Pas vanaf 2038 zijn het er 145, het aantal waarmee een school in Waddinxveen kan blijven bestaan. Tot die tijd moeten er kinderen uit andere wijken komen. De gemeente schrijft zelf dat het tempo meegaat met de bouw, en dat de nieuwe scholen ook kleine tekorten van drie andere scholen kunnen opvangen.
 
-**In het eerste deelgebied is geen plek voor een school.** S noord begint volgens de gemeente in 2028. Op de kaart van het plan staat daar geen plek voor een school, wel in S zuid, M noord en M zuid. Een school die in 2030 opengaat, moet dus in een later deelgebied vooruit gebouwd worden. De maquette zet de eerste twee in S zuid en de derde in M noord. Dat is mijn keuze, en je kunt ze verplaatsen.
+**In het eerste deelgebied is geen plek voor een school.** S noord begint volgens de gemeente in 2028. Op de kaart van het plan staat daar geen plek voor een school, wel in S zuid, M noord en M zuid. Een school die in 2030 opengaat, moet dus in een later deelgebied vooruit gebouwd worden. De maquette zet de eerste twee in S zuid en de derde in M noord. Dat is een keuze van de maquette, en je kunt ze verplaatsen.
 
 **Huisartsen: genoeg patiënten rond 2034.** Volgens de huisartsen hadden ongeveer 1.000 inwoners van Waddinxveen in 2025 geen huisarts. Komen de nieuwe bewoners daarbij, dan zijn er rond 2034 genoeg patiënten voor één huisarts en in 2045 voor twee. In het plan is in de eerste fase ruimte voor ongeveer drie, zonder jaartal. De gemeente onderzoekt ook een gezondheidscentrum op sportpark De Sniep en aan het Zuiveringspad. Komt dat er eerder, dan kan dit later.
 
 **Groen is dichtbij, per woning is het minder dan het richtgetal.** Nieuwe bewoners lopen gemiddeld 2 minuten naar een park van minstens een halve hectare, en hoogstens 5. Per woning is er ongeveer 37 m² openbaar groen. Een veelgebruikt richtgetal is 75 m², maar dat is geen wet. Met de binnentuinen erbij is het 55 m².
 
-**Zo meet ik de afstand.** De maquette zoekt de kortste route te voet, over echte straten, paden en bruggen, met 80 meter per minuut. Nieuwe straten en bruggen tellen mee zodra daar woningen staan. Ik heb twintig routes naast het landelijke wegenbestand gelegd: gemiddeld 1% verschil, per route hoogstens 6%. Klik op een huis en je ziet de route.
+**Zo is de afstand gemeten.** De maquette zoekt de kortste route te voet, over echte straten, paden en bruggen, met 80 meter per minuut. Nieuwe straten en bruggen tellen mee zodra daar woningen staan. Twintig routes zijn vergeleken met het landelijke wegenbestand: gemiddeld 1% verschil, per route hoogstens 6%. Klik op een huis en je ziet de route.
 
 ## Door de wijk krijgen 30 tot 90 woningen merkbaar meer verkeersgeluid. 30 km/u scheelt veel meer dan een tunnel
 
@@ -273,44 +273,46 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Een knip of een tunnel verplaatst het geluid.** Met een knip wordt het aan de Oranjelaan ongeveer 5 dB stiller. De auto’s rijden dan over de Juliana van Stolberglaan en de Willem de Zwijgerlaan, en daar staan meer woningen langs de weg. Een tunnel hoor je zelf niet, maar de straten ernaartoe worden drukker.
 
-**30 km/u scheelt ongeveer 4 dB.** Ik reken dan met 35 km/u, omdat niet iedereen zich eraan houdt. Rijdt iedereen echt 30, dan scheelt het 6 dB. De gemeente schrijft in haar mobiliteitsprogramma van 2025 dat wegen van 50 naar 30 kunnen. Het verkeersmodel van de provincie gaat er voor 2040 al van uit.
+**30 km/u scheelt ongeveer 4 dB.** De maquette rekent dan met 35 km/u, omdat niet iedereen zich eraan houdt. Rijdt iedereen echt 30, dan scheelt het 6 dB. De gemeente schrijft in haar mobiliteitsprogramma van 2025 dat wegen van 50 naar 30 kunnen. Het verkeersmodel van de provincie gaat er voor 2040 al van uit.
 
 **Eén op de vijf nieuwe gevels komt boven de norm.** De norm voor nieuwe woningen is 53 dB langs straten van de gemeente en 50 dB langs de N207. Daarboven mag je alleen bouwen als het niet stiller kan en het binnen stil genoeg is. Bij 6% van de gevels is het meer dan 58 dB. Daar wil de gemeente ook een stille kant aan de woning. Ongeveer 1% komt boven de grens van 60 dB voor de N207.
 
 **De lucht verandert weinig.** Bij de dichtste huizen komt er hoogstens 0,5 microgram stikstofdioxide per kubieke meter bij, en met een knip 1,0. Tot 1,2 noemt de wet dat klein. In 2030 is het bij de meeste huizen 10 tot 15. De Europese grens is dan 20. De Wereldgezondheidsorganisatie adviseert hoogstens 10, en dat halen de meeste huizen ook zonder de wijk niet.
 
-**Hoe goed klopt dit?** Het is een berekening met de officiële rekenregels, geen meting. Ik heb 56 uitkomsten naast het geluidsonderzoek van de provincie gelegd: gemiddeld 0,2 dB verschil, en 95% scheelt minder dan 3 dB. Ook het aantal adressen met veel geluid past bij het Actieplan geluid van de gemeente. Klik op een huis en je hoort het verschil.
+**Hoe goed klopt dit?** Het is een berekening met de officiële rekenregels, geen meting. Vergeleken met 56 uitkomsten uit het geluidsonderzoek van de provincie is het verschil gemiddeld 0,2 dB, en 95% scheelt minder dan 3 dB. Ook het aantal adressen met veel geluid past bij het Actieplan geluid van de gemeente. Klik op een huis en je hoort het verschil.
 
 ![De hefbrug van Waddinxveen als schaalmodel, met de val omhoog en rode linten op de wegen ernaartoe](../maquette/beeld/hefbrug.jpg)
 
 ![Maquette in kleur met de Noordkade tussen de bestaande buurten, de Gouwe en de weilanden](../maquette/beeld/kleur.jpg)
 
-## Voor het grote scherm is er een film en een route langs elf haltes
+## De presentatie laat per plan zien wat er verandert
 
-**De film.** In twee minuten zie je Waddinxveen groeien van 1850 tot nu, en daarna de Noordkade tot 2045. Elk gebouw verschijnt in zijn eigen bouwjaar.
+**Noordkade.** Een film laat Waddinxveen groeien van 1850 tot 2045. Daarna zie je wat de nieuwe wijk doet met de hefbrug, de straten, de scholen, het geluid en het geld.
 
-**De route.** Je loopt langs de wijk, de drukte op de hefbrug, een brugopening, een knip, een brug of tunnel, de kruispunten van heel Waddinxveen, de scholen, het geluid, het geld en zelf bouwen. Onder elk cijfer staat waar het vandaan komt.
+**Brugweg.** Je vliegt over de smalle weg en staat bij iemand voor de deur. Je ziet wat een knip, een nieuwe weg of allebei oplevert, en waar het dan drukker wordt.
 
-**De bediening.** Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette, daarna ga je verder waar je was.
+**Bentwoudlaan.** Je volgt de nieuwe weg langs de westkant. Je ziet waar het rustiger wordt en waar drukker, en je hoort hoe het klinkt in ’t Suyt.
 
-## Nog twee stappen: het Mobiliteitsplan van 2027 en geld door de jaren
+**Bediening.** Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette. Daarna ga je verder waar je was.
 
-1. **Cijfers uit het Mobiliteitsplan.** Het Mobiliteitsplan Noordkade komt in het eerste kwartaal van 2027. Dan kunnen mijn aannames over de hefbrug, de knip, de routes en het parkeren eruit, en de cijfers van de gemeente erin. *Welkom: het hele onderzoek van Goudappel en tellingen per kruispunt in de spits.*
+## Met het Mobiliteitsplan van 2027 worden deze cijfers zekerder
+
+1. **Cijfers uit het Mobiliteitsplan.** Het Mobiliteitsplan Noordkade komt in het eerste kwartaal van 2027. De cijfers van de gemeente kunnen dan de aannames over de hefbrug, de knip, de routes en het parkeren vervangen. *Welkom: het hele onderzoek van Goudappel en tellingen per kruispunt in de spits.*
 2. **Geld door de jaren.** Wanneer vallen de kosten en wanneer komt het geld binnen, met rente en prijsstijging erbij? En wat komt er daarna elk jaar bij voor onderhoud en belasting? *Welkom: eigen cijfers van de gemeente en de bouwplanning per deelgebied.*
 
-## Dit zijn de keuzes die je hebt gemaakt
+## Zo lees je de maquette
 
-**Cijfers en aannames voorop.** Vergelijken is belangrijker dan spelen, en bij elk getal staat de herkomst. De toon blijft neutraal, zonder oordeel over het plan.
+**Geen oordeel.** De maquette zegt niet of een plan goed of slecht is. Ze laat zien wat er verandert, voor wie, en hoe zeker dat is.
 
-**Alle tunnels naast elkaar.** De brug, de korte tunnel, de tunnel van de provincie en een tunnel op de plek van de hefbrug. Elke variant kun je ook met een knip bekijken.
+**Bron of aanname.** Bij elk getal staat of het uit een bron komt of een aanname is. Alle bronnen zijn openbaar, ook de vier raadsstukken van december 2026.
 
-**Karton als basis.** De bestaande stad is wit, wat nieuw is krijgt hout, wat drukker wordt kleurt rood en wat rustiger wordt turquoise. Avond en Kleur blijven beschikbaar.
+**Kleuren.** De bestaande stad is wit, wat nieuw is krijgt hout. Wat drukker of luider wordt kleurt rood, wat rustiger wordt turquoise.
 
-**Laptop met groot scherm.** Je bedient de maquette met de muis, terwijl de zaal meekijkt. De presentatie gaat met toetsen of een klikker.
+**Keuzes naast elkaar.** Voor de hefbrug vergelijk je een brug en drie tunnels, met en zonder knip. Voor de Brugweg vergelijk je een knip, twee nieuwe wegen en een veiliger inrichting.
 
-**Bouwen met regels en budget.** Met grondprijs, bouwkosten, opbrengst en verplichte sociale huur. Dat zit er nu in, per bouwveld.
+**Zelf veranderen.** Elk bouwveld van de Noordkade kun je hoger, lager of groener maken. De spelregels van het plan en het geld rekenen meteen mee.
 
-**Alleen openbare bronnen.** Ook de vier raadsstukken van december 2026 zijn openbaar.
+**Heel Waddinxveen.** Zoom uit en je ziet per kruispunt of de spits erdoor past, nu en in elk jaar tot 2045. Bouwplannen zet je aan en uit.
 
 ## Waar elk getal vandaan komt
 
@@ -329,14 +331,14 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 | Kruispunten | 34 nu en 36 vanaf 2030. Het drukste uur is ongeveer 9% van de dag. Op een rotonde kunnen 1.500 auto’s per uur, min wie er al rijdt. Verkeerslichten hebben rondjes van 40 tot 120 seconden. | **Bron**: luchtfoto en BGT (vorm en rijstroken), CROW (spits per woning), Bovy (rotondes), Webster (verkeerslichten) en de Highway Capacity Manual (voorrang). **Aanname**: de verdeling over de spits van winkels, bedrijven en doorgaand verkeer |
 | Andere bouwplannen | Vijftien plannen met samen 1.545 woningen en 25 hectare bedrijvenpark. Een woning geeft 4,9 autoritten per dag. | **Bron**: overzicht van nieuwbouwprojecten van de gemeente. **Aanname**: de jaren van acht plannen, en 158 ritten per hectare bedrijvenpark |
 | Verkeer op de Brugweg | Ruim 2.000 auto’s per dag, waarvan 150 vrachtwagens, en 2.200 fietsers. De gemeente noemt in 2026 2.500 voertuigen en 60 vrachtwagens. | **Bron**: onderzoek voor de gemeente uit 2022, zoals Hart van Waddinxveen het beschrijft. **Aanname**: 15% van de fietsers rijdt in het drukste uur |
-| Nieuwe weg bij de Brugweg | Twee routes: 1,2 kilometer van de N207 naar de Middelburgseweg, of 1,9 kilometer van de Bloemendaalseweg langs de A12. | **Bron**: schetsen van de gemeente op Waddsup, december 2025. Ik heb ze op de luchtfoto gelegd en overgenomen, op ongeveer een meter nauwkeurig. **Aanname**: gemiddeld 52 km/u, en vrachtverkeer moet eroverheen |
+| Nieuwe weg bij de Brugweg | Twee routes: 1,2 kilometer van de N207 naar de Middelburgseweg, of 1,9 kilometer van de Bloemendaalseweg langs de A12. | **Bron**: schetsen van de gemeente op Waddsup, december 2025. Overgenomen met de luchtfoto eronder, op ongeveer een meter nauwkeurig. **Aanname**: gemiddeld 52 km/u, en vrachtverkeer moet eroverheen |
 | De Brugweg na de herinrichting | Gemiddeld 25 km/u, nu 32. | **Bron**: voorlopig ontwerp van juli 2026, met om de 100 meter een plateau. **Aanname**: de snelheid zelf. Daarom staat er ook bij wat er gebeurt met 22 en 32 km/u |
 | Vracht op de Bentwoudlaan | In 2035 zijn 881 van de 12.546 voertuigen bij ’t Suyt vrachtwagens, en 1.152 van de 12.092 verder naar het noorden. Dat is gemiddeld over de week. Op een werkdag ligt alles wat hoger. | **Bron**: akoestisch onderzoek N207 Zuid, 2022. **Aanname**: vrachtwagens verdelen zich bij de Hoogeveenseweg zoals de aantallen per weg toelaten |
-| Geluid aan de Brugweg en in ’t Suyt | Per gevel berekend voor 138 en 86 huizen, op dezelfde manier als rond de Noordkade. Met het scherm en het stille asfalt uit het plan van de provincie. | **Bron**: Omgevingsregeling en inpassingsplan N207 Zuid. Bij het dichtste huis kom ik op 50 dB, net als de provincie. **Aanname**: 7% vrachtverkeer op beide wegen |
+| Geluid aan de Brugweg en in ’t Suyt | Per gevel berekend voor 138 en 86 huizen, op dezelfde manier als rond de Noordkade. Met het scherm en het stille asfalt uit het plan van de provincie. | **Bron**: Omgevingsregeling en inpassingsplan N207 Zuid. Bij het dichtste huis is de uitkomst 50 dB, net als bij de provincie. **Aanname**: 7% vrachtverkeer op beide wegen |
 | Wachtrij | 5 minuten dicht, 1.450 auto’s per uur per richting na opening, 8,5% van het etmaal in het drukste uur | **Bron**: duur van de opening. **Aanname**: de rest, vergeleken met een simulatie van de provincie |
 | Tunnel Gouwebos | € 774 miljoen exclusief btw, 7.300 voertuigen per dag, 5% minder verkeer op de hefbrug | **Bron**: rapport van de provincie, 1 juli 2026 (van 15.900 naar 15.100 op de hefbrug) |
-| Brug of korte tunnel Noordkade | € 40 en € 70 miljoen. Plek en verkeer zijn mijn eigen schets. | **Bron**: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). **Aanname**: dat die prijzen hier ook gelden |
-| Tunnel bij de hefbrug | € 70 tot 320 miljoen. Plek en lengte zijn mijn eigen schets. | **Aanname**: tussen het aquaduct Gnephoek in open polder en de tunnel door Broek in Waterland (ongeveer € 318 miljoen) |
+| Brug of korte tunnel Noordkade | € 40 en € 70 miljoen. Plek en verkeer zijn een schets van de maquette. | **Bron**: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). **Aanname**: dat die prijzen hier ook gelden |
+| Tunnel bij de hefbrug | € 70 tot 320 miljoen. Plek en lengte zijn een schets van de maquette. | **Aanname**: tussen het aquaduct Gnephoek in open polder en de tunnel door Broek in Waterland (ongeveer € 318 miljoen) |
 | Parkeren | 1.661 plekken: 1.321 in vier hubs en 340 onder binnentuinen. Daarbovenop ongeveer 80 op straat, voor bezoekers, laden en lossen en mindervaliden. | **Bron**: DOSP en raadsvoorstel. Plekken voor scholen en andere functies telt het plan nog niet mee |
 | Spelregels | 36 bouwvelden en vier hubs. Vier lagen, één meer of minder. Per bouwveld mag één blok hoger, tot 8 lagen, en de Parktoren tot 10. Minstens 30% sociale huur, 12% middenhuur en 20% betaalbare koop. | **Bron**: DOSP november 2026, pagina 10, 45, 48 en 119. **Aanname**: de grenzen en nummers van de bouwvelden |
 | Grondprijs per woning | Sociale huur € 20.000, middenhuur € 33.000, betaalbare koop € 52.000 en vrije sector € 114.000 | **Bron**: het Rijk noemt € 18.000 tot 26.000 voor sociale huur. Het verschil met de andere woningen staat in de Nota verevening van de gemeente |
@@ -359,7 +361,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 | Heel Waddinxveen | Alle wegen, water, groen en gebouwen binnen de gemeentegrens: ongeveer 18.500 gebouwen met hun echte hoogte. De snelheid per weg is geschat. | **Bron**: BGT, NWB, BAG en 3D Basisvoorziening (PDOK) en de gemeentegrens van het CBS. **Aanname**: de hoogte van 283 nieuwe huizen die nog niet in de 3D-gegevens staan |
 | Hefbrug | 45 meter hoog, 51 meter lang, gebouwd in 1936. De details zijn een interpretatie. | **Bron**: maten van Wikipedia |
 
-## Wat ik nog niet weet
+## Wat nog niet bekend is
 
 **Hoe hard het andere verkeer groeit.** Goudappel komt in 2040 met de wijk op 12.700 auto’s over de hefbrug, de provincie bij hoge groei op 15.900. Dat verschil is groter dan het effect van de hele wijk. In de maquette kun je tussen beide kiezen.
 
@@ -373,11 +375,11 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Wanneer welk deelgebied aan de beurt is.** Van de gemeente is alleen het begin van S noord bekend. Ook S zuid wordt al uitgewerkt. Het oude pand van Matse in M noord wordt verbouwd tot 66 appartementen, los van de volgorde in de maquette.
 
-**Wat de gemeente zelf rekent.** De grondexploitatie van de Noordkade is niet openbaar. Een deel van de grond is van anderen. Een tekort of overschot daar komt dus niet bij de gemeente terecht. Hoe dat verdeeld is, weet ik niet.
+**Wat de gemeente zelf rekent.** De grondexploitatie van de Noordkade is niet openbaar. Een deel van de grond is van anderen. Een tekort of overschot daar komt dus niet bij de gemeente terecht. Hoe dat verdeeld is, is niet openbaar.
 
-**Waarom twee scholen in het Actieplan hoger uitkomen.** Bij de Theo Thijssenschool komt de maquette op 61 dB, net als het Actieplan geluid. Bij De Regenboog noemt het Actieplan 62 dB en kom ik op 43. Bij de Rehobothschool is dat 63 tegen 52. In de maquette ligt de dichtstbijzijnde drukke weg daar op 165 en 47 meter, te ver voor zoveel geluid. Alleen de gemeente kan zeggen welke gevel of welke weg er bedoeld is.
+**Waarom twee scholen in het Actieplan hoger uitkomen.** Bij de Theo Thijssenschool komt de maquette op 61 dB, net als het Actieplan geluid. Bij De Regenboog noemt het Actieplan 62 dB en de maquette 43. Bij de Rehobothschool is dat 63 tegen 52. In de maquette ligt de dichtstbijzijnde drukke weg daar op 165 en 47 meter, te ver voor zoveel geluid. Alleen de gemeente kan zeggen welke gevel of welke weg er bedoeld is.
 
-**Welke weg mensen kiezen bij 30 km/u.** Rijd je op de hoofdwegen langzamer, dan is een andere weg soms sneller. Dat telt de maquette niet mee. Ook weet ik niet hoeveel mensen zich eraan houden.
+**Welke weg mensen kiezen bij 30 km/u.** Rijd je op de hoofdwegen langzamer, dan is een andere weg soms sneller. Dat telt de maquette niet mee. Ook is niet bekend hoeveel mensen zich eraan houden.
 
 **Of een hoger blok op die plek past.** Hoger dan de basishoogte mag alleen in het midden van het plangebied, niet aan de randen. Dat toetst de maquette niet. Zon, wind, de lengte van gevels en de opening naar de binnentuin ook niet.
 
@@ -389,13 +391,13 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 **Dit vervangt geen onderzoek.** De maquette laat zien hoe het werkt en waar het knelt. Een besluit hoort op de verkeersstudie en de grondexploitatie van de gemeente te rusten.
 
-## Zo is het gemaakt
+## Hoe de maquette rekent
 
-**Van dronegame naar maquette.** Uit je dronegame komt de aanpak: open kaartdata ophalen, inpakken tot een klein bestand en live tekenen in de browser. De hele maquette is samen 8,5 MB aan kaartdata. Daarvan laadt 3 MB pas als je uitzoomt naar heel Waddinxveen.
+**Op de kaart van nu.** Straten, water, groen en ongeveer 18.500 gebouwen komen uit de open kaarten van de overheid, met hun echte plek en hoogte. De nieuwe wijk komt uit het stedenbouwkundig plan.
 
-**Blender doet mee.** De Blender-MCP uit je Gouda-project staat ook in deze repo. De hefbrug is een Blender-model. De twee witte beelden op deze pagina zijn in Blender gerenderd, uit het datapakket van de maquette.
+**Met controle.** Verkeer, kruispunten, wachtrij, geluid, lucht, geld, voorzieningen en looproutes hebben elk een eigen berekening en een eigen toets. De uitkomsten liggen steeds naast die van Goudappel, de provincie en de gemeente.
 
-**Rekenen zonder zwarte doos.** Verkeer, kruispunten, wachtrij, geluid, lucht, geld, voorzieningen en looproutes staan elk in een kort bestand met een eigen toets. Bij de wachtrij zijn de formule en de rijdende auto’s twee losse berekeningen. Bij de langste rij schelen ze meestal zo’n 10%. De toetsen leggen de uitkomsten ook elke keer naast Goudappel en de provincie.
+**Gemaakt met AI.** AI las de stukken, bouwde de rekenmodellen en de 3D-beelden en schreef de teksten. Daarom staat overal de bron bij, zodat je het zelf kunt nagaan.
 
 ## Bronnen
 
@@ -429,7 +431,7 @@ In 2045, vergeleken met hetzelfde jaar zonder de wijk. Doorgerekend zijn 8.675 v
 
 ### Kruispunten, Brugweg en Bentwoudlaan
 
-Het artikel van het AD en het onderzoek uit Bristol kon ik niet zelf openen. Daarvan ken ik alleen de samenvatting uit een zoekmachine.
+Van het artikel van het AD en het onderzoek uit Bristol is alleen de samenvatting uit een zoekmachine gebruikt, niet het hele stuk.
 
 - [Coalitieakkoord Waddinxveen 2026-2030](https://www.waddinxveen.nl/wp-content/uploads/2026/06/Coalitieakkoord-Dichtbij-Waddinxveen-2026-2030.pdf) (Brugweg, N207 Zuid en het dynamisch verkeersmodel)
 - [Gemeente Waddinxveen: verkeer in de polder tussen Waddinxveen en Reeuwijk-Dorp](https://www.waddinxveen.nl/over-waddinxveen/verkeerssituatie-in-poldergebied-tussen-waddinxveen-en-reeuwijk-dorp/)

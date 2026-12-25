@@ -174,8 +174,8 @@ const lettermaat = () => { for (const L of LAB) L.b = L.hoog = 0; }, zetKader = 
 
 async function begin(oud) {
   if (oud && typeof oud === 'object') { for (const k of ['won', 'jaar', 'tab', 'stijl', 'over', 'knip', 'groei', 'snel', 'jaren']) if (oud[k] != null) T[k] = oud[k]; Object.assign(T.vz, oud.vz); Object.assign(T.gl, oud.gl); Object.assign(T.gm, oud.gm); Object.assign(T.a, oud.a); Object.assign(T.geld, oud.geld); }
-  weergave(); D = await laad('data/', (f, b) => { $('laadbalk').style.width = f * 100 + '%'; $('laadbytes').textContent = `${nl(b / 1e6, 1)} van 4,0 MB`; });
-  $('laadtekst').textContent = 'De maquette wordt opgebouwd'; await new Promise(r => setTimeout(r, 30));
+  weergave(); D = await laad('data/', f => { $('laadbalk').style.width = f * 100 + '%'; });
+  $('laadbytes').textContent = 'De maquette wordt opgebouwd'; await new Promise(r => setTimeout(r, 30));
   { const v = D.woningen, n = new Uint32Array(v, 0, 1)[0], x = new Uint16Array(v, 4, n), y = new Uint16Array(v, 4 + 2 * n, n), q = D.plan.q, s = D.plan.shift; D.wx = Float32Array.from(x, a => (a - s) * q); D.wy = Float32Array.from(y, a => (a - s) * q); }
   W = await maakWereld($('doek'), D); net = new Net(D.wegennet); W.P.kamers.forEach(k => { k.knoop = net.wijk[k.n]; k.knoopNu = net.knoopBij(...midden(k.p), 'Noordkade'); }); sim = new Simulatie(net, W.HB.x, W.HB.y);
   bouw = maakBouwen({ W, T, KEN, maak, nl, rond, erbij, knoppen, vulspoor, meld, opnieuw, zetTab, bewaar, hef: () => HEF, bezet: () => !!hand || pres?.toont }); T.jaren ??= planning(W.P.kamers); bouw.in(oud?.ontwerp); bouw.som();
@@ -250,5 +250,5 @@ function weergave() {
   $('nav-plan').toggleAttribute('aria-current', p); $('nav-maquette').toggleAttribute('aria-current', !p && !pres?.aan); $('nav-presentatie').toggleAttribute('aria-current', !!pres?.aan); W?.zetActief(!p); if (plek && begonnen) pres.open(plek[1]); if (heel && begonnen) zetGebied('gemeente', true, ['kruispunten', 'brugweg', 'bentwoudlaan'].find(k => k === heel[1]) || 'kruispunten');
 }
 addEventListener('hashchange', weergave); weergave();
-const fout = e => { console.error(e); if (!/WebGL|context/i.test(e.message) && window.opnieuw?.()) return; $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). Het plan is wel te lezen via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
+const fout = e => { console.error(e); if (!/WebGL|context/i.test(e.message) && window.opnieuw?.()) return; $('laadtekst').textContent = 'De maquette kon niet laden'; $('laadbytes').textContent = /WebGL|context/i.test(e.message) ? 'Deze browser geeft geen 3D-beeld (WebGL). De cijfers en bronnen kun je wel lezen, via de knop rechtsboven.' : 'Ververs de pagina om het opnieuw te proberen. (' + e.message + ')'; };
 const h = window.claude?.hot; h?.ready ? h.ready(d => begin(d).catch(fout)) : begin(h?.data).catch(fout);
