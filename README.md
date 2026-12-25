@@ -1,11 +1,11 @@
 # Maquette Waddinxveen
 
-Waddinxveen verandert. Deze digitale maquette laat vooraf zien wat drie plannen doen met het verkeer, het geluid en de
-buurt: de nieuwe wijk op de Noordkade, een oplossing voor de drukke Brugweg en de nieuwe Bentwoudlaan. Alles rust op
-open data en openbare stukken, zonder oordeel over de plannen.
+Waddinxveen verandert. Deze digitale maquette laat vooraf zien wat vier plannen doen met het verkeer, het geluid en de
+buurt: de nieuwe wijk op de Noordkade, een oplossing voor de drukke Brugweg, de nieuwe Bentwoudlaan en de hefbrug die
+maanden dichtgaat voor onderhoud. Alles rust op open data en openbare stukken, zonder oordeel over de plannen.
 
 Op de Noordkade bouw je de wijk uit het stedenbouwkundig plan van december 2026, laat je een schip door de hefbrug en
-zie je hoe lang de rij wordt. Je vergelijkt een brug en drie tunnels op kosten en effect, met en zonder een knip in de
+zie je hoe lang de rij wordt en hoe die door het verkeerslicht op de N207 weer oplost. Je vergelijkt een brug en drie tunnels op kosten en effect, met en zonder een knip in de
 weg. De verkeerscijfers staan naast die van Goudappel en de provincie.
 
 Je kunt elk bouwveld veranderen: hoger, lager, een park, voorzieningen of een andere verdeling van woningen. De
@@ -19,12 +19,12 @@ Een geluidskaart laat per huis zien hoeveel verkeersgeluid erbij komt en wat een
 asfalt scheelt. Klik op een huis en je hoort het verschil. Ook de lucht langs de straat rekent mee.
 
 Met **Heel Waddinxveen** zoom je uit naar de hele gemeente. Je ziet per kruispunt of de spits erdoor past, nu en in elk
-jaar tot 2045, met zestien bouwplannen die je aan en uit zet. Twee wegen waar veel over te doen is, hebben een eigen
-vraag: een nieuwe weg bij de Brugweg en de Bentwoudlaan langs de westkant. Je ziet wie er rijdt, waar het drukker en
-rustiger wordt, en hoe het klinkt als je er voor de deur staat. Direct openen kan met `#heel`, `#heel-brugweg` en
-`#heel-bentwoudlaan`.
+jaar tot 2045, met zestien bouwplannen die je aan en uit zet. Drie onderwerpen hebben een eigen vraag: een nieuwe weg bij
+de Brugweg, de Bentwoudlaan langs de westkant en de hefbrug als die maanden dicht is. Je ziet wie er rijdt, waar het
+drukker en rustiger wordt, en hoe het is als je er voor de deur staat. Direct openen kan met `#heel`, `#heel-brugweg`,
+`#heel-bentwoudlaan` en `#heel-hefbrug`.
 
-De site opent op het beginscherm van de presentatie. Je kiest een van de drie plannen en loopt langs een vaste route, ook
+De site opent op het beginscherm van de presentatie. Je kiest een van de vier plannen en loopt langs een vaste route, ook
 op een groot scherm. De Noordkade begint met een film van 1850 tot 2045. De cijfers komen uit dezelfde rekenmodellen als de
 rest van de maquette. Met Zelf aan de slag ga je naar de maquette. Die open je ook rechtstreeks, met `#maquette`.
 
@@ -59,7 +59,7 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 | `maquette/lopen.js` | De kortste looproute vanaf elke woning |
 | `maquette/geluidmodel.js` | Geluid op de gevel volgens de officiële rekenregels, met alle normen en aannames bovenaan |
 | `maquette/luchtmodel.js` | Stikstofdioxide en fijnstof langs de straat |
-| `maquette/simulatie.js` | Auto's die rijden, remmen en wachten voor de brug |
+| `maquette/simulatie.js` | Auto's die rijden, remmen en wachten voor de brug en het verkeerslicht |
 | `maquette/wereld.js` | De 3D-scène en de drie stijlen: Karton, Avond en Kleur |
 | `maquette/bouwen.js` | Bouwvelden kiezen en verslepen, varianten, en de tabbladen Geld en Bouwen |
 | `maquette/voorzieningen.js` | Het tabblad Voorzieningen: tijdlijn, looproutes en groen per deelgebied |
@@ -67,11 +67,12 @@ Vercel zet de map `maquette` bij elke push online. `maquette/vercel.json` houdt 
 | `maquette/gemeente.js` | Heel Waddinxveen: kruispunten aanklikken, bouwplannen aan en uit, en zelf een plan neerzetten |
 | `maquette/gemeentebeeld.js` | De wegen, wachtrijen en rijdende auto's op de kaart van de hele gemeente |
 | `maquette/omgeving.js` | Gebouwen, water en groen buiten de kern. Laadt pas als je Heel Waddinxveen opent |
-| `maquette/scenario.js` | De vragen over de Brugweg en de Bentwoudlaan: keuzes, wie er rijdt en wat er verandert |
+| `maquette/scenario.js` | De vragen over de Brugweg, de Bentwoudlaan en de afgesloten hefbrug: keuzes, wie er rijdt en wat er verandert |
 | `maquette/deur.js` | Voor de deur: verkeer dat langskomt, met geluid |
+| `maquette/pont.js` | Bij de afgesloten hefbrug: een pont met fietsers en een schip onder de brug |
 | `maquette/film.js` | De openingsfilm in getallen: welk jaar, waar de camera kijkt en welke tekst, per seconde |
-| `maquette/presentatie.js` | De presentatie: kiezen uit drie plannen, de film, de route over de Noordkade en de bediening |
-| `maquette/verhalen.js` | De presentatie over de Brugweg en die over de Bentwoudlaan |
+| `maquette/presentatie.js` | De presentatie: kiezen uit vier plannen, de film, de route over de Noordkade en de bediening |
+| `maquette/verhalen.js` | De presentaties over de Brugweg, de Bentwoudlaan en de hefbrug |
 | `maquette/muziek.js` | De achtergrondmuziek bij de presentatie: begint na een tik, gaat zachter op de haltes en zwijgt als je het verkeer hoort |
 | `maquette/app.js` | Bediening, tijdlijn, verkeer en losse stukken |
 | `maquette/sw.js` | Laat de maquette ook zonder internet werken |
@@ -102,8 +103,8 @@ python3 pipeline/plantekst.py                    # docs/plan.md maken uit de pag
 
 ```
 node pipeline/toets-verkeer.mjs                  # rekenregels, plus vergelijking met Goudappel en de provincie
-RUW=ruw node pipeline/toets-kruispunten.mjs      # kruispunten en de twee wegvragen, plus vergelijking met Goudappel en de provincie
-node pipeline/toets-simulatie.mjs                # rijdende auto's tegen de wachtrijformule
+RUW=ruw node pipeline/toets-kruispunten.mjs      # kruispunten, de wegvragen en de afgesloten hefbrug, plus vergelijking met Goudappel en de provincie
+node pipeline/toets-simulatie.mjs                # rijdende auto's en het verkeerslicht tegen de wachtrijformule
 node pipeline/toets-budget.mjs                   # geld en spelregels, plus vergelijking met de nota's, het EIB en het raadsvoorstel
 node pipeline/toets-voorzieningen.mjs            # scholen, zorg, groen en looproutes, plus vergelijking met de gemeente en het CBS
 RUW=ruw node pipeline/toets-geluid.mjs           # geluid en lucht, plus vergelijking met de provincie en het Actieplan geluid (zonder RUW alleen het model)

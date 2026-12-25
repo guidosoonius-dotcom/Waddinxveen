@@ -1,30 +1,34 @@
-// De presentatie van twee wegen: een extra weg voor de Brugweg, en de Bentwoudlaan. Per verhaal de haltes, met beeld, tekst en bron. Alles voor 2035, zonder de Noordkade.
+// Drie verhalen voor de presentatie: een extra weg voor de Brugweg, de Bentwoudlaan, en de hefbrug die maanden dichtgaat. Per verhaal de haltes, met beeld, tekst en bron. De twee wegen voor 2035, de hefbrug voor 2029 en 2030, alles zonder de Noordkade.
 // De cijfers komen uit scenario.js, dezelfde als in het paneel. Het afspelen zit in presentatie.js.
 import { kromme } from './film.js';
-import { AUTO, VRW, icoon, verdeel, GROEP, FIETS } from './scenario.js';
+import { AUTO, VRW, icoon, verdeel, GROEP, FIETS, RIJ } from './scenario.js';
 
 // ---- een vlucht langs de weg: [seconde, waar de camera naar kijkt (x, y, z), richting, hoek, afstand]
 const baan = L => { const f = kromme(L.map(p => [...p.slice(0, 6), Math.log(p[6])])); return Object.assign(t => { const [x, y, z, az, pol, r] = f(t); return [[x, y, z], az, pol, Math.exp(r)]; }, { duur: L.at(-1)[0] }); };
 export const VLUCHT = {
   brugweg: baan([[0, 1540, 832, 0, -1.0, 1.02, 980], [5, 1850, 824, 0, -1.3, 1.2, 430], [13, 2430, 830, 0, -1.36, 1.24, 330], [18, 2640, 830, 0, -1.2, 1.1, 640], [25, 2330, 800, 0, -.62, .92, 1650]]),
+  hefbrug: baan([[0, 1560, 420, 0, -.12, 1.02, 1500], [7, 1545, 770, 0, -.3, 1.2, 420], [14, 1540, 815, 6, -.95, 1.25, 215], [21, 1540, 819, 6, -2.0, 1.2, 260], [29, 1540, 830, 0, -.8, 1.0, 780]]),
   bentwoudlaan: baan([[0, -1050, 260, 0, -.62, 1.0, 1500], [6, -760, 910, 0, -.5, 1.18, 700], [12, -400, 1680, 0, -.3, 1.18, 660], [18, -372, 2700, 0, 0, 1.16, 760], [23, -620, 3650, 0, .1, 1.05, 1300], [31, -250, 1750, 0, -.35, .76, 6300]]),
 };
 
 export function maakVerhalen({ e, nl, rond, getal, sleutel, spitsen, spits, slot, gem }) {
-  const S = gem.scen, Q = S.cijfers(), B = Q.brugweg, W = Q.west, J = Math.round, af = q => nl(rond(q, q < 500 ? 10 : 50)), stel = gm => ({ tab: 'gemeente', jaar: 2026, gm }), brug = (b, kijk = 'wat', r = '') => stel({ deel: 'brugweg', b, r, kijk }), west = (w, kijk = 'wat') => stel({ deel: 'bentwoudlaan', w, kijk });
+  const S = gem.scen, Q = S.cijfers(), B = Q.brugweg, W = Q.west, J = Math.round, af = q => nl(rond(q, q < 500 ? 10 : 50)), stel = gm => ({ tab: 'gemeente', jaar: 2026, gm }), brug = (b, kijk = 'wat', r = '') => stel({ deel: 'brugweg', b, r, kijk }), west = (w, kijk = 'wat') => stel({ deel: 'bentwoudlaan', w, kijk }), hef = (h, kijk = 'wat') => stel({ deel: 'hefbrug', h, kijk });
   const tijd = s => s < 90 ? `${J(s)} seconden` : `${J(s / 60)} minuten`, VERKEER = () => sleutel('Auto’s per dag', ['#ff4a1c', 'drukker', 'lijn'], ['#0fa3a3', 'rustiger', 'lijn']), HERKOMST = t => () => sleutel('', ['#7a3fa0', t, 'lijn']);
 
   // ---- beelden
   // twintig auto's of vrachtwagens, per kleur waar ze vandaan komen of heen gaan
   const twintig = (delen, teken = AUTO) => e('p', { class: 'wagens', 'aria-hidden': 'true' }, ...verdeel(delen, 20).flatMap((n, i) => Array.from({ length: n }, () => icoon(teken, i))));
   const soort = (i, n, t) => e('li', { style: `--k:var(--g${i})` }, e('b', {}, n), t), wie = n => () => { const d = Q[n].delen, k = verdeel(d, 20); return e('div', {}, twintig(d), e('ul', { class: 'soorten' }, ...GROEP[n].map(([t], i) => k[i] ? soort(i, nl(k[i]), t) : ''))); };
-  // per weg hoeveel er rijdt zonder en met de nieuwe weg: het deel dat verdwijnt is open, het deel dat erbij komt is rood
-  const wegen = L => () => { const D = L.map(([t, naam = t]) => ({ t: naam, a: W.zonder.weg[t], b: W.met.weg[t] })), top = Math.max(...D.flatMap(q => [q.a, q.b])); return e('div', { class: 'vanaar' }, ...D.map(({ t, a, b }) => { const i = e('i', { class: b > a ? 'erbij' : 'eraf' }), v = J((b / a - 1) * 100); i.style.setProperty('--a', Math.min(a, b) / top); i.style.setProperty('--b', Math.abs(b - a) / top); return e('div', {}, e('span', {}, t), e('small', {}, `${af(a)} → ${af(b)}`), e('b', {}, `${v > 0 ? '+' : '−'}${Math.abs(v)}%`), i); }), e('p', {}, 'Auto’s per dag in 2035, zonder en met de nieuwe weg')); };
+  // per weg hoeveel er eerst rijdt en daarna: het deel dat verdwijnt is open, het deel dat erbij komt is rood. Tenzij je iets anders vraagt: zonder en met de Bentwoudlaan
+  const wegen = (L, va = W.zonder, na = W.met, onder = 'Auto’s per dag in 2035, zonder en met de nieuwe weg') => () => { const D = L.map(([t, naam = t]) => ({ t: naam, a: va.weg[t], b: na.weg[t] })), top = Math.max(...D.flatMap(q => [q.a, q.b])); return e('div', { class: 'vanaar' }, ...D.map(({ t, a, b }) => { const i = e('i', { class: b > a ? 'erbij' : 'eraf' }), v = J((b / a - 1) * 100); i.style.setProperty('--a', Math.min(a, b) / top); i.style.setProperty('--b', Math.abs(b - a) / top); return e('div', {}, e('span', {}, t), e('small', {}, `${af(a)} → ${af(b)}`), e('b', {}, `${v > 0 ? '+' : '−'}${Math.abs(v)}%`), i); }), e('p', {}, onder)); };
   // de keuzes voor de Brugweg onder elkaar. Het beeld blijft staan, de gekozen rij licht op. a12: de cijfers van de route langs de A12
   const KEUS = [['straks', 'Zoals het nu is'], ['dertig', 'Veiliger inrichten'], ['knip', 'Alleen een knip'], ['weg', 'Alleen een nieuwe weg'], ['wegknip', 'Nieuwe weg en knip']], TABEL = { id: 'keus', maak: () => e('div', { class: 'over keuzes' }, e('div', { class: 'kop' }, e('span', {}, 'Auto’s per dag in 2035'), e('span', {}, 'Brugweg'), e('span', {}, 'Bloemen\u00addaalseweg')), ...KEUS.map(([k, t]) => e('div', { class: 'rij2', 'data-k': k }, e('span', {}, t), e('div', {}, e('i'), e('b')), e('b')))),
     zet: (el, z) => { const a12 = z.endsWith('2'), k = z.replace('2', ''); for (const r of el.querySelectorAll('[data-k]')) { const q = B[a12 ? r.dataset.k.replace('weg', 'weg2') : r.dataset.k] ?? B[r.dataset.k], i = r.querySelector('i'); r.classList.toggle('aan', r.dataset.k === k); i.style.setProperty('--b', q.dag / B.straks.dag * 100 + '%'); i.nextSibling.textContent = af(q.dag); r.lastChild.textContent = af(q.weg.Bloemendaalseweg); } el.classList.toggle('kiest', !!k); } };
-  const lijstjes = (voor, tegen) => () => e('div', { class: 'voortegen' }, ...[['Voor', voor], ['Tegen', tegen]].map(([k, L]) => e('div', {}, e('h3', {}, k), e('ul', {}, ...L.map(t => e('li', {}, t))))));
+  const lijstjes = (voor, tegen, k1 = 'Voor', k2 = 'Tegen') => () => e('div', { class: 'voortegen' }, ...[[k1, voor], [k2, tegen]].map(([k, L]) => e('div', {}, e('h3', {}, k), e('ul', {}, ...L.map(t => e('li', {}, t))))));
   const mijlpalen = L => () => e('ol', { class: 'mijlpalen' }, ...L.map(([j, t, open]) => e('li', { class: open ? 'open' : '' }, e('b', {}, j), e('span', {}, t))));
+
+  // welke weg twintig auto's van de hefbrug nemen als die dicht is
+  const heen = L => () => e('ul', { class: 'heen' }, ...L.map(({ n, t }) => e('li', {}, e('b', {}, nl(n)), e('span', {}, t), e('p', { 'aria-hidden': 'true' }, ...Array.from({ length: n }, () => icoon(AUTO, 'p'))))));
 
   // ---- 1. de Brugweg
   const s = B.straks, wk = B.wegknip, scheelt = J((1 - wk.dag / s.dag) * 100), door = 20 - J(B.knip.dag / s.dag * 20), [mh, ma, mb] = Q.luider, meer = (k, w) => af(B[k].weg[w] - s.weg[w]), dag35 = 'Berekend in de maquette, met alle bouwplannen behalve de Noordkade.';
@@ -100,5 +104,42 @@ export function maakVerhalen({ e, nl, rond, getal, sleutel, spitsen, spits, slot
       tekst: [], bron: 'Bron: provincie Zuid-Holland.' }) },
     { id: 'bentwoudlaan-slot', h: 10, stel: { ...west('met'), avond: 1 }, kijk: [[-200, 1700, 0], -.5, .98, 3800], ...slot(['Kijk zelf wie eroverheen rijdt, waar het rustiger wordt en wat je hoort in ’t Suyt.']) },
   ] };
-  return { brugweg, bentwoudlaan };
+
+  // ---- 3. de hefbrug maanden dicht. In 2029 ligt de Bentwoudlaan er nog niet, in 2030 wel
+  const H = Q.hefbrug, kb = k => spits(gem, S.stand(k, 'hefbrug')), KB = { open: kb('open'), voor: kb('voor'), openna: kb('openna'), na: kb('na') }, h20 = verdeel(H.delen, 20), naar = (k, ...L) => H[k].heen.filter(q => L.includes(q.naam)).reduce((a, q) => a + q.n, 0), WEGEN = ['Coenecoopbrug', 'Beijerincklaan'], AVOND = () => sleutel('Avondspits', ['#0b7a7a', 'vlot'], ['#f0a400', 'druk'], ['#d92d1a', 'vast']);
+  const drukst = [[800, 60, 0], -.3, .62, 12600], plannen29 = 'Berekend in de maquette, met de bouwplannen die in 2029 klaar zijn, zonder de Noordkade.', kr29 = (jaar, dicht) => ({ tab: 'gemeente', jaar, gm: { deel: 'kruispunten', wijk: false, dicht } });
+  const hefbrug = { haltes: ['De brug gaat dicht', 'Eerdere keren', 'Wie er rijdt', 'De omweg', 'Waar het drukker wordt', 'De avondspits', 'Met de Bentwoudlaan', 'Fietsers', 'In dezelfde jaren', 'Wat nog open is', 'Slot'], stappen: [
+    { id: 'hefbrug-dicht', h: 0, stel: hef('open', 'deur'), reis: VLUCHT.hefbrug, kaart: () => ({
+      kop: 'Tussen 2028 en 2030 gaat de hefbrug dicht voor onderhoud', beeld: () => getal(af(H.dag), 'auto’s per dag moeten dan een andere weg zoeken'),
+      tekst: ['Hoelang de brug dichtgaat, is nog niet bekend. Het vorige grote onderhoud, in 2012, duurde vijf maanden.'], bron: 'Bronnen: Omroep West, 2012 en 2026. Aantal auto’s: Goudappel, 2024/2025.' }) },
+    { id: 'hefbrug-eerder', h: 1, stel: hef('open', 'deur'), kijk: [[1540, 812, 8], .62, 1.24, 270], kaart: () => ({
+      kop: 'Er ging al vaker een brug lang dicht', beeld: mijlpalen([['1964', 'Drie maanden dicht. Er vaart een boot.'], ['2012', 'Vijf maanden dicht. Er vaart een pont.'], ['2015', 'Zeven maanden dicht, na een aanvaring.'], ['2018', 'Ruim twee weken dicht voor auto’s.'], ['2021', 'Een maand dicht, met een drijvende brug.'], ['2025', 'De Coenecoopbrug is tien weken dicht. In de spits staan er files op de N207.']]),
+      tekst: [], bron: 'Bronnen: Infrasite, Omroep West, Wikipedia, provincie Zuid-Holland en Gouwe IJssel Nieuws.' }) },
+    { id: 'hefbrug-wie', h: 2, stel: hef('open', 'wie'), kijk: [[900, 700, 0], -.3, .64, 10600], kaart: () => ({
+      kop: `${20 - h20[3]} van de 20 auto’s op de brug rijden van of naar Waddinxveen`, beeld: wie('hefbrug'), sleutel: HERKOMST('waar de auto’s vandaan komen of heen gaan'),
+      tekst: ['Het dorp ligt vooral ten westen van de Gouwe, de N207 loopt aan de oostkant. De brug verbindt die twee.'], bron: 'Berekend met het verkeersmodel van de maquette. Dat is afgestemd op 28 telpunten. De provincie zag in 2026 hetzelfde in gegevens van navigatie.' }) },
+    { id: 'hefbrug-omweg', h: 3, stel: hef('voor', 'wie'), kijk: [[900, 700, 0], -.3, .64, 10600], kaart: () => ({
+      kop: `${naar('voor', ...WEGEN)} van de 20 auto’s rijden dan over de Coenecoopbrug of de Beijerincklaan`, beeld: heen(H.voor.heen), sleutel: HERKOMST('waar de auto’s van de hefbrug dan rijden'),
+      tekst: [`Ze zijn gemiddeld ${J(H.voor.min)} minuten langer onderweg. Voor 1 op de ${J(1 / H.voor.veel)} is het minstens 5 minuten. Files tellen daarin niet mee.`], bron: 'Berekend voor 2029, als de Bentwoudlaan er nog niet ligt. Aanname: iedereen rijdt om. In het echt pakt een deel de fiets of vertrekt op een ander moment.' }) },
+    { id: 'hefbrug-drukker', h: 4, stel: hef('voor'), kijk: [[850, 250, 0], -.32, .7, 8200], kaart: () => ({
+      kop: `De Coenecoopbrug krijgt er ${af(H.voor.weg.Coenecoopbrug - H.open.weg.Coenecoopbrug)} auto’s per dag bij`, beeld: wegen([['Coenecoopbrug'], ['Kanaaldijk'], ['Beijerincklaan'], ['Henegouwerweg (N207)', 'Henegouwerweg']], H.open, H.voor, 'Auto’s per dag in 2029, met de hefbrug open en dicht'), sleutel: VERKEER,
+      tekst: [`Gaat die brug open, dan wachten daar in de spits ${nl(H.voor.rij.n)} auto’s, in plaats van ${nl(H.open.rij.n)}.`], bron: `${plannen29} De Coenecoopbrug is gemiddeld ${String(RIJ).replace('.', ',')} minuten open (brugopeningen in 2026).` }) },
+    { id: 'hefbrug-spits', h: 5, stel: kr29(2029, true), kijk: drukst, kaart: () => ({
+      kop: `In de avondspits zijn er ${nl(zwaar(KB.voor))} kruispunten druk of vast, in plaats van ${nl(zwaar(KB.open))}`, beeld: () => spitsen([['2029, hefbrug open', KB.open], ['2029, hefbrug dicht', KB.voor]]), sleutel: AVOND,
+      tekst: ['Het kruispunt van de Dreef en de Zuidplaslaan loopt dan vast. Op die hoek is ook de nieuwe brandweerkazerne gepland.'], bron: `${plannen29} Kazerne: Gouwe IJssel Nieuws, december 2025.` }) },
+    { id: 'hefbrug-na', h: 6, stel: kr29(2030, true), kijk: drukst, kaart: () => ({
+      kop: `Ligt de Bentwoudlaan er al, dan blijft het bij ${nl(zwaar(KB.na))} drukke of vaste kruispunten`, beeld: () => spitsen([['2030, hefbrug open', KB.openna], ['2030, hefbrug dicht', KB.na]]), sleutel: AVOND,
+      tekst: [`${naar('na', 'Bentwoudlaan')} van de 20 auto’s nemen dan de nieuwe weg. Op de Coenecoopbrug wordt het wel drukker dan in 2029: ${af(H.na.weg.Coenecoopbrug)} auto’s per dag, in plaats van ${af(H.voor.weg.Coenecoopbrug)}.`], bron: 'Berekend in de maquette, met de bouwplannen die in 2030 klaar zijn, zonder de Noordkade.' }) },
+    { id: 'hefbrug-fiets', h: 7, stel: hef('voor', 'deur'), kijk: [[1540, 795, 14], -.42, 1.26, 162], kaart: () => ({
+      kop: `Voor fietsers is het zonder pont ${J(H.fiets / 1000)} kilometer om`, beeld: () => getal(`${J(H.fiets / 1000)} km`, 'naar de overkant, in plaats van 200 meter'),
+      tekst: ['In 2012 voer er een pont voor 35 fietsers tegelijk, en in 2021 lag er een drijvende brug. Wat er nu komt, is nog niet bekend.'], bron: 'Omweg over de Coenecoopbrug, gemeten op de kaart. Eerdere keren: Omroep West, 2012, en Gouwe IJssel Nieuws, 2021. De pont en het schip zijn een voorbeeld en varen hier sneller dan in het echt.' }) },
+    { id: 'hefbrug-jaren', h: 8, stel: hef('voor'), kijk: [[950, 1500, 0], -.3, .66, 9800], kaart: () => ({ sleutel: VERKEER,
+      kop: 'In dezelfde jaren gebeurt er meer', beeld: mijlpalen([['Vanaf 2027', 'De eerste woningen van de Noordkade worden gebouwd.'], ['Najaar 2027', 'Het werk aan de Brugweg kan op zijn vroegst beginnen.'], ['2028 tot 2030', 'Ook de hefbruggen in Boskoop en Alphen gaan dicht voor onderhoud.'], ['Eind 2029', 'De Bentwoudlaan moet open zijn.', 1]]),
+      tekst: ['Gaat de brug in Boskoop tegelijk dicht, dan wordt het drukker dan hier is berekend.'], bron: 'Bronnen: gemeente Waddinxveen, provincie Zuid-Holland en Omroep West, 2026.' }) },
+    { id: 'hefbrug-vragen', h: 9, stel: hef('voor', 'deur'), kijk: [[1540, 812, 8], -1.05, 1.14, 400], kaart: () => ({
+      kop: 'Wat bekend is, en wat nog niet', beeld: lijstjes(['De hefbrug gaat tussen 2028 en 2030 dicht voor onderhoud.', 'Groot onderhoud is eens in de vijftien jaar nodig.', 'De Bentwoudlaan moet eind 2029 open zijn.'], ['Wanneer de brug precies dichtgaat, en hoelang.', 'Of er een pont of een drijvende brug komt voor fietsers.', 'Hoe brandweer en ambulance aan de overkant komen.', 'Of de brug in Boskoop tegelijk dichtgaat.'], 'Bekend', 'Nog niet bekend'),
+      tekst: [], bron: 'Bronnen: Omroep West en provincie Zuid-Holland, 2026.' }) },
+    { id: 'hefbrug-slot', h: 10, stel: { ...hef('voor', 'deur'), avond: 1 }, kijk: [[1540, 805, 6], -.55, 1.16, 330], ...slot(['Kies zelf wanneer de brug dichtgaat, en kijk op de kaart of bij de brug wat er verandert.']) },
+  ] };
+  return { brugweg, bentwoudlaan, hefbrug };
 }

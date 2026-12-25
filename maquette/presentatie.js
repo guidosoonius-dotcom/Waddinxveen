@@ -1,8 +1,8 @@
-// Presentatie voor het grote scherm. Op het beginscherm kies je een van drie plannen. De Noordkade begint met een film van Waddinxveen door de jaren, elk plan heeft een vaste route langs een paar haltes.
+// Presentatie voor het grote scherm. Op het beginscherm kies je een van vier plannen. De Noordkade begint met een film van Waddinxveen door de jaren, elk plan heeft een vaste route langs een paar haltes.
 // Elk cijfer komt bij het openen uit dezelfde rekenmodellen als het paneel. De scène zit in wereld.js, app.js geeft de toestand T en wat hulpjes mee.
 import { OEVERS, GETELD, GOUDAPPEL_BRUG, AANNAMES, TOTAAL_PLAN } from './verkeer.js';
 import { START, EIND, planning } from './planning.js';
-import { DUUR, JAREN, CAMERA, SCENE, AVOND, SCHIP, OPENINGEN, gebouwen, tekst, tussen, zacht } from './film.js';
+import { DUUR, JAREN, CAMERA, SCENE, AVOND, SCHIP, gebouwen, tekst, tussen, zacht } from './film.js';
 import { GELD, VARIANT, Ontwerp, bereken, regels, band } from './budget.js';
 import { NORM, PLEK, KIND_START } from './behoefte.js';
 import { LOOP, GELUID } from './wereld.js';
@@ -12,11 +12,12 @@ import { maakMuziek } from './muziek.js';
 
 const $ = id => document.getElementById(id);
 
-// de plannen op het beginscherm: naam, hoever het is, waar het om gaat, en de plek op de kaart. De route van de Noordkade staat hieronder, die van de twee wegen in verhalen.js
+// de plannen op het beginscherm: naam, hoever het is, waar het om gaat, en de plek op de kaart. De route van de Noordkade staat hieronder, die van de andere drie in verhalen.js
 const PLANNEN = [
-  ['noordkade', 'Noordkade', `Bouw vanaf ${START}`, 'Een nieuwe wijk langs de Gouwe. Kan de hefbrug het extra verkeer aan?', 1590, 1950, 0],
+  ['noordkade', 'Noordkade', `Bouw vanaf ${START}`, 'Een nieuwe wijk langs de Gouwe. Kan de hefbrug het extra verkeer aan?', 1590, 1950, -.6],
   ['brugweg', 'Brugweg', 'Nog geen besluit', 'Een smalle weg met veel verkeer. Wat helpt: een knip, een nieuwe weg of allebei?', 2300, 826, 1],
   ['bentwoudlaan', 'Bentwoudlaan', 'Open eind 2029', 'Een nieuwe weg langs de westkant. Waar wordt het rustiger, en waar drukker?', -400, 1600, -1],
+  ['hefbrug', 'Hefbrug', 'Tussen 2028 en 2030', 'De brug gaat dicht voor onderhoud. Waar rijden 10.500 auto’s dan heen?', 1500, 834, -1],
 ];
 
 // ---- de presentatie
@@ -24,7 +25,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   const NASTAAN = 9, rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
   let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0, verhaal = 'noordkade', wegen = null, onderweg = false; // plek: 'start', 'film' of het nummer van een stap. verhaal: welk plan
   const V = {}, gezien = new Set();
-  const maat = { u: 10, links: 0, onder: 0, breed: true, smal: false }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50)), opsom = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} en ${L.at(-1)}` : L.join('');
+  const maat = { u: 10, links: 0, onder: 0, breed: true, smal: false }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50)), kwart = m => nl(rond(m, 5)), opsom = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} en ${L.at(-1)}` : L.join('');
 
   const spits = (g, A) => { const L = g.S.kruispunten(A, 1).map((r, i) => r && { klasse: r.klasse, naam: g.P.K[i].kort }).filter(Boolean).sort((a, b) => b.klasse - a.klasse); return { L, n: L.length, druk: L.filter(r => r.klasse === 1).length, vast: L.filter(r => r.klasse === 2) }; }; // de avondspits op alle kruispunten
 
@@ -33,7 +34,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   async function telAlles() {
     const heel = app.laadGemeente(), c = {}, s = app.stand(), u = s.uitk, ids = Object.values(GETELD).map(g => g.id), straten = () => Object.fromEntries(Object.entries(GETELD).map(([n, g]) => [g.id, app.straat(n)]));
     c.won = bouw.N; c.inw = rond(u.w * KEN.inw, 50); c.nu = rond(s.basis, 50); c.bij = rond(s.extra, 50); c.straks = rond(s.basis + s.extra, 50); c.pct = s.extra / s.basis * 100; c.aandeel = u.brug / u.tot * 100;
-    c.wachtNu = u.nu.n; c.wacht = u.straks.n; c.herstelNu = u.nu.herstel; c.herstel = u.straks.herstel; c.langer = (u.straks.verlies / u.nu.verlies - 1) * 100;
+    c.wachtNu = u.nu.n; c.wacht = u.straks.n; c.herstelNu = u.nu.herstel; c.herstel = u.straks.herstel; c.langer = (u.straks.verlies / u.nu.verlies - 1) * 100; c.rest = u.straks.rest;
     const open = straten(); while (!Object.keys(OEVERS).every(k => app.VAR()[k]?.stand === app.stand().stand)) await wacht(15); // de andere varianten komen er een voor een bij
     c.over = Object.fromEntries(Object.entries(app.VAR()).filter(([k]) => OEVERS[k]).map(([k, q]) => [k, { dag: rond(s.basis + q.extra, q.o.ruw ? 500 : 50), n: q.rij.n, scheelt: q.extra - s.extra, anders: q.dorp }]));
     T.over = 'tunnel'; app.reken(true); c.tunnel = rond(app.stand().uitk.nieuw, 500); T.over = 'geen'; T.knip = true; app.reken(true); const dicht = straten(); T.knip = false; app.reken(true); c.knip = ids.map(id => [id, open[id], dicht[id]]);
@@ -68,10 +69,10 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
       kop: `De hefbrug krijgt er ${nl(C.bij)} auto’s per dag bij`, beeld: () => { const d = e('div', { class: 'groei' }, e('b', {}, `+${nl(C.pct)}%`), e('div', {}, e('i', {}, e('span', {}, `Nu ${nl(C.nu)}`)), e('i', { class: 'rood' })), e('p', {}, e('span', {}, `Straks ${nl(C.straks)}`))); d.style.setProperty('--b', C.nu / C.straks * 100 + '%'); return d; },
       tekst: [`${nl(C.aandeel)}% van de autoritten van en naar de wijk gaat over de hefbrug. De rest rijdt door de straten ten westen van de Gouwe.`], sleutel: DRUKTE,
       bron: `De ${nl(C.nu)} van nu komt van Goudappel. De groei is berekend in de maquette. Goudappel verwacht in 2040 met de wijk ${nl(GOUDAPPEL_BRUG[0])} per dag.` }) },
-    { id: 'brug', h: 2, stel: { doe: () => sim.open() }, kijk: [[1532, 812, 6], -.66, 1.13, 500], borden: /^$/, extra: ['Nog een schip', () => sim.open()], teken: 'M4 15h15l-3 4H7zM10 15V4l6 8h-6', kaart: () => ({
-      kop: `Bij een open brug wachten er straks ${nl(C.wacht)} auto’s in plaats van ${nl(C.wachtNu)}`, beeld: () => e('div', { class: 'staven' }, staaf('Verkeer op de brug', C.pct / C.langer, `+${nl(C.pct)}%`, 'wit'), staaf('Wachttijd van iedereen samen', 1, `+${nl(C.langer)}%`, 'rood')),
-      tekst: [`Het wachten groeit harder dan het verkeer. Een langere rij lost ook langzamer op: in ${nl(C.herstel, 1)} minuten in plaats van ${nl(C.herstelNu, 1)}.`], sleutel: () => sleutel('Auto’s', ['#ffc21f', 'van of naar de nieuwe wijk'], ['#3f5559', 'ander verkeer']),
-      bron: `Berekend in de maquette, voor één opening van ${nl(AANNAMES.dicht)} minuten in het drukste uur. De brug ging het afgelopen jaar ${nl(OPENINGEN)} keer open (RTV Midden-Holland).` }) },
+    { id: 'brug', h: 2, stel: { doe: () => sim.open() }, kijk: [[1532, 812, 6], -.66, 1.13, 500], borden: /^Verkeerslicht$/, extra: ['Nog een schip', () => sim.open()], teken: 'M4 15h15l-3 4H7zM10 15V4l6 8h-6', kaart: () => ({
+      kop: `Bij een open brug wachten er straks ${nl(C.wacht)} auto’s in plaats van ${nl(C.wachtNu)}`, beeld: () => e('div', { class: 'staven' }, staaf('Verkeer op de brug', C.pct / C.langer, `+${nl(C.pct)}%`, 'wit'), staaf('Wachttijd van iedereen samen', 1, `+${nl(rond(C.langer, 10))}%`, 'rood')),
+      tekst: [`Na het zakken moeten ze door het verkeerslicht op de N207. Nu is de rij na ongeveer ${kwart(C.herstelNu)} minuten weg. Met de wijk duurt dat ongeveer ${kwart(C.herstel)} minuten${C.rest >= 3 ? ', en dan is de brug vaak alweer open' : ''}.`], sleutel: () => sleutel('Auto’s', ['#ffc21f', 'van of naar de nieuwe wijk'], ['#3f5559', 'ander verkeer']),
+      bron: `Berekend in de maquette, voor een opening van ${nl(AANNAMES.dicht)} minuten in het drukste uur. Aanname: het licht laat ${nl(AANNAMES.licht)} auto’s per uur van en naar de brug door. In de avondspits gaat de brug gemiddeld vijf keer open (milieurapport N207 Zuid, 2022).` }) },
     { id: 'knip', h: 3, stel: { knip: true, lint: true }, kijk: [[1330, 1230, 0], -.5, .8, 2300], kaal: true, borden: /^(Oranjelaan|W\. de Zwijgerlaan|J\. van Stolberglaan|Knip|Noordkade)/, kaart: () => ({
       kop: 'Een knip maakt de Oranjelaan rustig en andere straten drukker', beeld: () => { const top = Math.max(...C.knip.flatMap(q => q.slice(1))); return e('div', { class: 'paren' }, ...C.knip.map(([id, a, b]) => e('div', {}, e('h3', {}, Object.keys(GETELD).find(n => GETELD[n].id === id)), staaf('zonder', a / top, klein(a), 'wit'), staaf('met knip', b / top, klein(b), b < a ? 'turq' : 'rood')))); },
       tekst: ['Auto’s kunnen dan niet meer van de Noordkade naar de Oranjelaan. Fietsers en hulpdiensten wel.'], sleutel: DRUKTE,
@@ -115,14 +116,14 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   function cijfers() { location.hash = '#plan'; } function slot(wat) { return { extra: ['Cijfers en bronnen', cijfers], kort: 'Cijfers', kaart: () => ({ kop: 'Wat wil je uitproberen?', knop: () => [e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'), e('button', { type: 'button', class: 'dun', onclick: () => start() }, 'Een ander plan bekijken')], tekst: wat, bron: 'Gemaakt met AI en openbare gegevens. Elke bron en elke aanname is na te lezen.' }) }; }
   V.noordkade = { haltes: HALTES, stappen: STAPPEN };
   const route = () => (V[verhaal]?.stappen || []).filter(s => !s.nodig || C?.[s.nodig]);
-  // de twee wegen hebben de hele gemeente nodig. Lukt het laden niet, dan mag het later nog een keer
+  // de andere plannen hebben de hele gemeente nodig. Lukt het laden niet, dan mag het later nog een keer
   const laadWegen = () => wegen ??= (async () => { await tellen; const gem = await app.laadGemeente(); if (!gem) throw new Error('heel Waddinxveen kon niet laden'); const { maakVerhalen } = await import('./verhalen.js'); Object.assign(V, maakVerhalen({ e, nl, rond, getal, sleutel, spitsen, spits, slot, gem })); return true; })().catch(f => { console.error(f); wegen = null; return false; });
 
   // ---- de maquette klaarzetten
   const schemer = u => { W.U.uLamp.value = u; if (u > 0 && u < 1) W.mengStijl('karton', 'avond', u); else app.zetStijl(u ? 'avond' : 'karton'); }; // van dag naar avond, met straatlantaarns
   const planStand = () => ({ won: TOTAAL_PLAN, jaar: EIND, tab: 'verkeer', stijl: 'karton', over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: planning(P.kamers), a: { ...AANNAMES }, geld: { ...GELD }, vz: VZ(), gl: GL(), ontwerp: { o: [], k: null }, st: [] });
   function stel({ tab = 'verkeer', over = 'geen', knip = false, jaar = EIND, lint = false, avond = 0, hoger: h = false, loop = 'school', maat: m = 'geen', gm } = {}) {
-    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; const g = app.gem(), was = T.gm.deel; if (tab === 'gemeente') Object.assign(T.gm, { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [], b: 'straks', r: '', w: 'met', kijk: 'wat' }, gm); if (tab === 'gemeente' && g?.aan && was !== T.gm.deel) g.zetDeel(T.gm.deel);
+    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; const g = app.gem(), was = T.gm.deel; if (tab === 'gemeente') Object.assign(T.gm, { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [], b: 'straks', r: '', w: 'met', h: 'open', dicht: false, kijk: 'wat' }, gm); if (tab === 'gemeente' && g?.aan && was !== T.gm.deel) g.zetDeel(T.gm.deel);
     app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
   }
   const staand = () => { const v = innerWidth / innerHeight; return v >= 1.3 ? 1 : Math.min(1.9, (1.3 / v) ** .55); }; // op een staand scherm gaat de camera van de film verder weg, anders valt de helft buiten beeld
@@ -154,7 +155,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
 
   // ---- start, film en route
   function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles(); laadWegen().then(ok => { if (ok && aan && plek === 'start' && !onderweg) start(); }); }
-  // het beginscherm: links de drie plannen, op de kaart waar ze liggen. De rest van de gemeente komt erbij zodra die geladen is
+  // het beginscherm: links de vier plannen, op de kaart waar ze liggen. De rest van de gemeente komt erbij zodra die geladen is
   const plekken = e('div', { id: 'pr-plekken', hidden: '' }, ...PLANNEN.map(([id, naam]) => e('button', { type: 'button', tabindex: -1, 'data-k': id, onclick: () => kies(id) }, naam))); huis.prepend(plekken);
   const wijst = (id, aan) => { for (const b of huis.querySelectorAll('[data-k]')) b.classList.toggle('wijst', aan && b.dataset.k === id); }; for (const b of plekken.children) wijzer(b); function wijzer(b) { b.onpointerenter = b.onfocus = () => wijst(b.dataset.k, true); b.onpointerleave = b.onblur = () => wijst(b.dataset.k, false); return b; }
   function start(mis) {
@@ -173,10 +174,10 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     if (t >= SCHIP && !f.schip) { f.schip = true; T.snel = 16; sim.open(); } if (t > 69 && T.snel !== 10) T.snel = 10;
     const u = rust ? +(tc > 92) : zacht(...AVOND, t); if (u !== licht) { licht = lichtDoel = u; schemer(u); }
     const v = filmt(tc); if (t >= DUUR) { f.na = (f.na || 0) + (f.pauze ? 0 : dt); if (!rust) v[1] += .16 * Math.sin(f.na / 14); if (!f.door) { f.door = knop('Bekijk de gevolgen', () => naar(0), 'groot door'); f.teller.replaceWith(f.door); } f.door.style.setProperty('--p', Math.min(100, f.na / NASTAAN * 100) + '%'); if (f.na >= NASTAAN) return void naar(0); } else if (f.door) { f.door.replaceWith(f.teller); f.door = null; } W.vlieg(v, 0); // na de laatste vraag gaat de film vanzelf door naar de route, tenzij je op pauze drukt
-    const [b, teller] = f.teller.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? sim.rood || sim.wacht[0] + sim.wacht[1] > 3 ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : 'de rij is weg' : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
+    const [b, teller] = f.teller.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
     const q = tekst(C, nl).find(([a, z]) => t >= a && t < z), p = plint.firstChild, s = q ? q[2] : ''; if (p.dataset.t !== s) { p.dataset.t = s; if (s) p.replaceChildren(e('span', {}, s, ...(q[3] ? [e('small', {}, q[3])] : []))); p.classList.toggle('weg', !s); }
   }
-  // de cijfers en, voor de twee wegen, de rest van de gemeente. Zolang dat nog laadt, staat dat op het beginscherm
+  // de cijfers en, voor alles behalve de Noordkade, de rest van de gemeente. Zolang dat nog laadt, staat dat op het beginscherm
   async function gereed() { onderweg = true; try { return await haal(); } finally { onderweg = false; } }
   async function haal() { const id = verhaal, wacht = () => { if (plek === 'start') { const b = kolom.querySelector(`[data-k=${id}]`); b?.classList.add('bezig'); const q = b?.querySelector('em'); if (q) q.textContent = 'Wordt geladen'; } }; if (!C) wacht(); await tellen; if (V[id]) return true; wacht(); if (await laadWegen()) return true; if (aan && verhaal === id) start('Dit plan kon niet laden. Controleer de internetverbinding en probeer het nog een keer.'); return false; }
   async function naar(i) {
@@ -184,7 +185,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     const oudDeur = app.gem()?.scen.voordeur; stel(s.stel); toonKaart(s); kleed(); kijkNaar(s, s.deur || oudDeur ? 3.2 : eerst ? 3 : 2.6); hash(s.id); if (s.stel?.doe) s.stel.doe();
   }
   const laatste = () => route().length - 1, eersteNieuwe = () => (PLANNEN.find(q => !gezien.has(q[0])) || PLANNEN[0])[0], begint = () => plek !== 'start' && (verhaal === 'noordkade' ? startFilm() : naar(0));
-  const volgende = () => plek === 'start' ? kies(eersteNieuwe()) : plek === 'film' ? naar(0) : plek < laatste() ? naar(plek + 1) : start(), vorige = () => plek === 'film' || plek === 0 && verhaal !== 'noordkade' ? start() : plek === 0 ? startFilm() : typeof plek === 'number' && naar(plek - 1); // met alleen een klikker loop je zo langs alle drie de plannen
+  const volgende = () => plek === 'start' ? kies(eersteNieuwe()) : plek === 'film' ? naar(0) : plek < laatste() ? naar(plek + 1) : start(), vorige = () => plek === 'film' || plek === 0 && verhaal !== 'noordkade' ? start() : plek === 0 ? startFilm() : typeof plek === 'number' && naar(plek - 1); // met alleen een klikker loop je zo langs alle plannen
   const pauze = () => { if (!film) return; film.pauze = !film.pauze; toonBalk(); };
   function zelfKijken() { if (typeof plek !== 'number') return; zelf = true; licht = lichtDoel; schemer(licht); app.zetTab(T.tab); zweef = null; $('pr-zwart').hidden = true; kleed(); }
   function verder() { if (!zelf) return; zelf = false; app.herstel(planStand()); hoger = false; vorig = null; naar(plek); }
@@ -192,7 +193,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     if (!aan) return; const h = /^(#presentatie.*)?$/.test(location.hash) ? '#maquette' : location.hash; aan = zelf = false; film = null; beurt++; zweef = null; tellers = []; W.U.uLamp.value = 0; $('pr-zwart').hidden = true; const o = oud, cam = o.cam, { x, y } = W.kader; oud = null; app.herstel(o); if (cam) W.vlieg({ p: new W.THREE.Vector3(...cam[0]), t: new W.THREE.Vector3(...cam[1]) }, h === '#maquette' && !rust ? 2 : 0); if (W.vliegt) Object.assign(W.kader, { x, y }); plek = null; kleed(); wekker?.release?.().catch(() => {}); wekker = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (h !== location.hash) { try { history.replaceState(null, '', h); } catch { /* zie hash */ } } app.weergave(h);
   }
-  function open(h) { if (aan && zelf) { zelf = false; app.herstel(planStand()); hoger = false; vorig = null; } const nieuw = !aan; if (nieuw) begin(); verhaal = ['brugweg', 'bentwoudlaan'].find(k => h.startsWith(k)) || 'noordkade'; if (!h || nieuw) start(); waker(!!h); if (h === 'film' || h === 'noordkade') startFilm(); else if (h) { const b = beurt; gereed().then(ok => { if (ok && aan && b === beurt) naar(Math.max(0, route().findIndex(s => s.id === h))); }); } }
+  function open(h) { if (aan && zelf) { zelf = false; app.herstel(planStand()); hoger = false; vorig = null; } const nieuw = !aan; if (nieuw) begin(); verhaal = PLANNEN.find(([k]) => h.startsWith(k))?.[0] || 'noordkade'; if (!h || nieuw) start(); waker(!!h); if (h === 'film' || h === 'noordkade') startFilm(); else if (h) { const b = beurt; gereed().then(ok => { if (ok && aan && b === beurt) naar(Math.max(0, route().findIndex(s => s.id === h))); }); } }
 
   // ---- volledig scherm, wakker blijven en de muis verbergen
   const groot = () => { if (document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, volledig = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : groot();
@@ -203,7 +204,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   $('doek').addEventListener('pointerdown', () => { zweef = null; }); addEventListener('resize', () => { if (aan) meet(); }); { const r = new ResizeObserver(() => { if (aan && !zelf) meet(); }); r.observe(kolom); r.observe(plint); } // ook als het lettertype later binnenkomt
 
   // ---- toetsen: ook een klikker (PageDown, PageUp, F5, punt) werkt
-  const TOETS = { ArrowRight: volgende, ArrowDown: volgende, PageDown: volgende, Enter: volgende, ' ': () => film ? pauze() : volgende(), ArrowLeft: vorige, ArrowUp: vorige, PageUp: vorige, Home: () => plek !== 'start' && naar(0), End: () => plek !== 'start' && naar(laatste()), Escape: stop, F5: () => plek === 'start' ? volgende() : begint(), 1: () => plek === 'start' && kies(PLANNEN[0][0]), 2: () => plek === 'start' && kies(PLANNEN[1][0]), 3: () => plek === 'start' && kies(PLANNEN[2][0]), b: () => zwart(), '.': () => zwart(), f: volledig }, zwart = () => { $('pr-zwart').hidden = !$('pr-zwart').hidden; sfeer(); };
+  const TOETS = { ArrowRight: volgende, ArrowDown: volgende, PageDown: volgende, Enter: volgende, ' ': () => film ? pauze() : volgende(), ArrowLeft: vorige, ArrowUp: vorige, PageUp: vorige, Home: () => plek !== 'start' && naar(0), End: () => plek !== 'start' && naar(laatste()), Escape: stop, F5: () => plek === 'start' ? volgende() : begint(), ...Object.fromEntries(PLANNEN.map(([id], i) => [i + 1, () => plek === 'start' && kies(id)])), b: () => zwart(), '.': () => zwart(), f: volledig }, zwart = () => { $('pr-zwart').hidden = !$('pr-zwart').hidden; sfeer(); };
   addEventListener('keydown', q => {
     if (!aan || q.ctrlKey || q.metaKey || q.altKey) return; const op = document.activeElement?.closest?.('#presentatie button')?.matches(':focus-visible'); if (zelf) { if (q.key === 'PageDown' || q.key === 'PageUp') { q.preventDefault(); q.stopImmediatePropagation(); verder(); } return; } if (op && (q.key === 'Enter' || q.key === ' ')) return;
     const f = TOETS[q.key.length === 1 ? q.key.toLowerCase() : q.key]; if (!f) return; q.preventDefault(); q.stopImmediatePropagation(); if (!$('pr-zwart').hidden && f !== zwart && f !== stop && !/^[b.]$/i.test(q.key)) return zwart(); f();

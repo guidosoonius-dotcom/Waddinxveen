@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Maquette Waddinxveen</title>
 <meta name="description" content="Zie vooraf wat een nieuwe wijk en nieuwe wegen in Waddinxveen doen met het verkeer, het geluid en de buurt.">
-<meta name="claude:search" content="Interactieve 3D-maquette van Waddinxveen die vooraf laat zien wat bouwplannen en nieuwe wegen doen met verkeer, wachtrij, geluid, scholen, zorg en geld. Je kiest uit drie plannen: de nieuwe wijk Noordkade met de hefbrug, de Brugweg en de Bentwoudlaan. Elk plan heeft een presentatie voor het grote scherm. Daarna verander je het plan zelf: bouw hoger of groener, vergelijk een knip, een brug en drie tunnels, en zie per kruispunt of de spits erdoor past. Op de pagina Cijfers en bronnen staat bij elk cijfer de bron. Digitale stadsmaquette, verkeerssimulatie, gebiedsontwikkeling.">
+<meta name="claude:search" content="Interactieve 3D-maquette van Waddinxveen die vooraf laat zien wat bouwplannen en nieuwe wegen doen met verkeer, wachtrij, geluid, scholen, zorg en geld. Je kiest uit vier plannen: de nieuwe wijk Noordkade, de Brugweg, de Bentwoudlaan en de hefbrug die maanden dichtgaat. Elk plan heeft een presentatie voor het grote scherm. Daarna verander je het plan zelf: bouw hoger of groener, vergelijk een knip, een brug en drie tunnels, en zie per kruispunt of de spits erdoor past. Op de pagina Cijfers en bronnen staat bij elk cijfer de bron. Digitale stadsmaquette, verkeerssimulatie, gebiedsontwikkeling.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="lib/overpass-5.3.1/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stijl.css">
@@ -74,12 +74,13 @@
       <div class="tussen"><span id="v-live" class="klein"></span><span class="rij" id="snelheid" role="group" aria-label="Snelheid van de simulatie"></span></div>
       <svg id="rijgrafiek" role="img" aria-labelledby="v-rij"></svg>
       <p id="v-rij"></p>
+      <p id="v-weer" class="klein"></p>
       <h3>Zo is het opgebouwd</h3>
       <dl id="v-cijfers"></dl>
       <h3>Straten waar nader onderzoek nodig is</h3>
       <dl id="straten"></dl>
       <p class="klein">Auto’s per dag, volgens de maquette. De lijst komt uit het raadsvoorstel van december 2026. Vanaf 2030 haalt de Verlengde Bentwoudlaan verkeer weg van de Juliana van Stolberglaan. ± is een grove schatting.</p>
-      <details id="aannames"><summary>Aannames bijstellen</summary><div id="schuiven"></div><p class="klein">Het aantal ritten volgt Goudappel: 9.500 per dag bij 1.500 woningen, nu 2.700. De laatste drie schuiven bepalen de wachtrij. De 10.500 auto’s op de hefbrug zijn van 2024/2025 en komen ook van Goudappel.</p><button type="button" id="herstel" class="stil">Terug naar de startwaarden</button></details>
+      <details id="aannames"><summary>Aannames bijstellen</summary><div id="schuiven"></div><p class="klein">Het aantal ritten volgt Goudappel: 9.500 per dag bij 1.500 woningen, nu 2.700. De laatste vier schuiven bepalen de wachtrij. De 10.500 auto’s op de hefbrug zijn van 2024/2025 en komen ook van Goudappel.</p><button type="button" id="herstel" class="stil">Terug naar de startwaarden</button></details>
     </div>
 
     <div role="tabpanel" id="p-voorzieningen" aria-labelledby="tab-voorzieningen">
@@ -191,14 +192,14 @@
 <section class="held">
   <div>
     <h2>Waddinxveen verandert. Hier lees je wat dat doet met het verkeer, het geluid en de buurt</h2>
-    <p>Langs de Gouwe komt een nieuwe wijk, de Noordkade. Aan de westkant komt een nieuwe weg, de Bentwoudlaan. En voor de drukke Brugweg wordt nog een oplossing gezocht. De maquette laat vooraf zien wat die plannen betekenen, zodat iedereen erover kan meepraten. Op deze pagina staan de uitkomsten, met bij elk cijfer waar het vandaan komt en hoe zeker het is.</p>
+    <p>Langs de Gouwe komt een nieuwe wijk, de Noordkade. Aan de westkant komt een nieuwe weg, de Bentwoudlaan. Voor de drukke Brugweg wordt nog een oplossing gezocht. En tussen 2028 en 2030 gaat de hefbrug dicht voor onderhoud. De maquette laat vooraf zien wat dat betekent, zodat iedereen erover kan meepraten. Op deze pagina staan de uitkomsten, met bij elk cijfer waar het vandaan komt en hoe zeker het is.</p>
     <p><a class="knop" href="#presentatie">Bekijk de presentatie</a> <a class="knop dun" href="#maquette">Open de maquette</a> <a class="knop dun" href="#heel">Bekijk heel Waddinxveen</a></p>
   </div>
   <img src="beeld/wijk.jpg" width="1800" height="1150" alt="Witte maquette van Waddinxveen met de nieuwe wijk Noordkade in hout, de parkeerhubs in grijs en rode linten waar verkeer bijkomt">
 </section>
 
 <section class="band wit">
-  <h2>Met de hele Noordkade rijdt er 17% meer verkeer over de hefbrug en groeit de wachttijd 27%</h2>
+  <h2>Met de hele Noordkade rijdt er 17% meer verkeer over de hefbrug en verdubbelt de wachttijd bijna</h2>
   <div class="groots">
     <div><b>1.544</b><span>woningen in het stedenbouwkundig plan voor de Noordkade, verdeeld over vijf deelgebieden</span></div>
     <div><b>9.500</b><span>ritten per dag van en naar de wijk bij 1.500 woningen. Nu zijn het er 2.700, van de bedrijven</span></div>
@@ -206,8 +207,10 @@
     <div class="r"><b>+1.800</b><span>auto’s per dag op de hefbrug met de hele wijk, boven op de 10.500 van nu</span></div>
   </div>
   <div class="kol">
-    <div><h3>Waarom wachten harder groeit dan verkeer</h3><p>Bij een opening in de spits staan er zonder de wijk ongeveer 74 auto’s. Met de hele wijk worden dat er 87. Die langere rij lost ook langzamer op: in 3,3 minuten in plaats van 2,6, want er komt intussen meer verkeer achteraan.</p></div>
-    <div><h3>Hoe zeker is dat?</h3><p>Goudappel onderzocht het verkeer voor de gemeente en verwacht in 2040 met de wijk 12.700 auto’s per dag op de brug. De maquette komt op 12.300. Kiezen mensen hun route anders dan aangenomen, dan worden het er 11.800 tot 12.900. Veel onzekerder is hoe hard het andere verkeer groeit.</p></div>
+    <div><h3>Waarom wachten harder groeit dan verkeer</h3><p>Bij een opening in de spits staan er zonder de wijk ongeveer 74 auto’s te wachten, met de hele wijk 87. Als de brug zakt, moeten ze nog door het verkeerslicht op de N207. Dat laat ongeveer 1.200 auto’s per uur van en naar de brug door. Nu komen er in de spits 900 per uur aan, met de wijk 1.050. Er blijft dan weinig ruimte over om de rij weg te werken.</p></div>
+    <div><h3>Van 15 naar 35 minuten</h3><p>Nu is de rij ongeveer 15 minuten na het zakken weg, met de wijk pas na ongeveer 35 minuten. In de avondspits gaat de brug gemiddeld om de 24 minuten open. Met de wijk staan er dan nog zo’n 30 auto’s van de vorige keer. Wie achteraan staat als de brug zakt, is na ongeveer 4 minuten door het licht.</p></div>
+    <div><h3>Hoe zeker is de wachttijd?</h3><p>Hoe het verkeerslicht precies is ingesteld, is niet openbaar. De 1.200 is berekend met rondjes van 2 minuten. Gaan er 100 minder door, dan is de rij nu na ruim 20 minuten weg en blijft hij met de wijk de hele spits staan. Gaan er 100 meer door, dan is hij na ongeveer 10 en 20 minuten weg. In al die gevallen groeit de wachttijd door de wijk met 70 tot 90%.</p></div>
+    <div><h3>Hoe zeker is de drukte?</h3><p>Goudappel onderzocht het verkeer voor de gemeente en verwacht in 2040 met de wijk 12.700 auto’s per dag op de brug. De maquette komt op 12.300. Kiezen mensen hun route anders dan aangenomen, dan worden het er 11.800 tot 12.900. Veel onzekerder is hoe hard het andere verkeer groeit.</p></div>
     <div><h3>De brug gaat mee tot ongeveer 2040</h3><p>Dat is volgens de provincie de technische levensduur van de hefbrug uit 1936. Het plan rekent op 15 tot 20 jaar bouwen, vanaf 2027. De vraag wat er na de brug komt, valt dus samen met de bouw.</p></div>
   </div>
 </section>
@@ -229,7 +232,7 @@
     <div><h3>Een kwart van de ritten van de wijk gaat over de brug</h3><p>De maquette komt op 26%. Daarvoor is al het autoverkeer van Waddinxveen doorgerekend en vergeleken met 19 telpunten. De uitkomst past bij die van Goudappel.</p></div>
     <div><h3>Willem de Zwijgerlaan: het cijfer van Goudappel weegt zwaarder</h3><p>Hier komt de maquette hoger uit. Waarom is niet na te gaan, want het volledige onderzoek is niet openbaar. Goudappel werkt met een uitgebreider verkeersmodel.</p></div>
     <div><h3>Ritten per woning: Goudappel rekent ruim</h3><p>Goudappel telt 6,3 ritten per woning, met scholen, zorg en werk erbij. Gemiddeld is dat in Waddinxveen nu ongeveer 4,9. De drukte kan dus meevallen. De maquette houdt het cijfer van Goudappel aan.</p></div>
-    <div><h3>De wachtrij klopt voor één brugopening</h3><p>De provincie simuleerde een ochtendspits met 13.400 auto’s per dag. Na de eerste opening stond er 400 meter file, de maquette komt op 390. Bij latere openingen liep de file daar door tot op de Juliana van Stolberglaan en de Kanaalstraat. Dat zit niet in de maquette.</p></div>
+    <div><h3>De rij past bij een simulatie van de provincie</h3><p>De provincie speelde in 2022 een spits na met 13.400 auto’s per dag, met het verkeerslicht zoveel mogelijk zoals het toen stond. Na de eerste opening in de ochtend stond er 400 meter file, en die bleef de rest van de spits staan. De maquette komt op 390 meter en ruim anderhalf uur. Bij latere openingen liep de file daar door tot op de Juliana van Stolberglaan en de Kanaalstraat. Dat zit niet in de maquette.</p></div>
     <div><h3>De knip: het verkeer verhuist</h3><p>De Oranjelaan gaat van 4.750 naar bijna 600 auto’s per dag. Die kiezen vooral de Juliana van Stolberglaan en de Willem de Zwijgerlaan. Op de hefbrug scheelt een knip maar zo’n 500 per dag. Hij staat in het ontwerp voor Sleutelkwartier Noord, als maatregel voor later. De raad stelde de plannen voor dat gebied op 9 december vast. De definitieve tekst is nog niet te vinden. Of de knip er nog zo in staat, is dus niet zeker.</p></div>
   </div>
 </section>
@@ -244,11 +247,11 @@
   <div class="scroll"><table>
     <thead><tr><th>Keuze, bij 1.544 woningen</th><th>Kosten</th><th>Drukte bij de hefbrug</th><th>Wachtrij per opening in de spits</th></tr></thead>
     <tbody>
-      <tr><td>Ter vergelijking: zonder de wijk</td><td>Geen kosten</td><td>10.500 per dag</td><td>74 auto’s</td></tr>
-      <tr><td>Geen extra verbinding</td><td>Geen kosten</td><td>12.300 per dag</td><td>87 auto’s</td></tr>
-      <tr><td>Brug bij de Noordkade</td><td>Ongeveer € 40 miljoen</td><td>Rond 10.000 per dag (9.500 tot 11.000)</td><td>73 auto’s, plus een rij bij de nieuwe brug</td></tr>
-      <tr><td>Korte tunnel bij de Noordkade</td><td>Ongeveer € 70 miljoen (50 tot 85)</td><td>Rond 9.000 per dag (7.500 tot 10.000)</td><td>63 auto’s</td></tr>
-      <tr><td>Tunnel onder het Gouwebos</td><td>€ 774 miljoen (580 tot 1.083), in een open bak € 533 miljoen</td><td>11.800 per dag</td><td>84 auto’s</td></tr>
+      <tr><td>Ter vergelijking: zonder de wijk</td><td>Geen kosten</td><td>10.500 per dag</td><td>74 auto’s, na ongeveer 15 minuten weg</td></tr>
+      <tr><td>Geen extra verbinding</td><td>Geen kosten</td><td>12.300 per dag</td><td>87 auto’s, na ongeveer 35 minuten weg</td></tr>
+      <tr><td>Brug bij de Noordkade</td><td>Ongeveer € 40 miljoen</td><td>Rond 10.000 per dag (9.500 tot 11.000)</td><td>73 auto’s, na ongeveer 15 minuten weg, plus een rij bij de nieuwe brug</td></tr>
+      <tr><td>Korte tunnel bij de Noordkade</td><td>Ongeveer € 70 miljoen (50 tot 85)</td><td>Rond 9.000 per dag (7.500 tot 10.000)</td><td>63 auto’s, na ongeveer 10 minuten weg</td></tr>
+      <tr><td>Tunnel onder het Gouwebos</td><td>€ 774 miljoen (580 tot 1.083), in een open bak € 533 miljoen</td><td>11.800 per dag</td><td>84 auto’s, na ongeveer 25 minuten weg</td></tr>
       <tr><td>Tunnel bij de hefbrug</td><td>Geen raming. Vergelijkbare tunnels: € 70 tot 320 miljoen</td><td>Rond 16.500 per dag, door de tunnel (15.500 tot 21.500)</td><td>Niemand wacht</td></tr>
     </tbody>
   </table></div>
@@ -366,7 +369,46 @@
   <p style="margin-top:22px"><a class="knop" href="#heel-bentwoudlaan">Bekijk de Bentwoudlaan</a></p>
 </section>
 
-<section class="band" id="budget">
+<section class="band" id="vraag-hefbrug">
+  <h2>Hefbrug dicht: zonder de Bentwoudlaan zijn er 12 kruispunten druk of vast in plaats van 8, met die weg blijven het er 5</h2>
+  <p style="margin:0 0 20px">Wat gebeurt er als de hefbrug maanden dichtgaat voor onderhoud? Dat staat gepland tussen 2028 en 2030. Elke dag zoeken dan 10.500 auto’s een andere weg. Ligt de Bentwoudlaan er al, dan vangt die een deel op. Ligt hij er nog niet, dan rijden de meeste over de Coenecoopbrug en de Beijerincklaan.</p>
+  <div class="scroll"><table>
+    <thead><tr><th rowspan="2">Auto’s per dag</th><th colspan="3">2029, nog zonder de Bentwoudlaan</th><th colspan="3">2030, met de Bentwoudlaan</th></tr><tr><th>Brug open</th><th>Brug dicht</th><th>Verschil</th><th>Brug open</th><th>Brug dicht</th><th>Verschil</th></tr></thead>
+    <tbody>
+      <tr><td>Hefbrug</td><td data-k="2029 open">10.500</td><td data-k="2029 dicht">0</td><td data-k="Verschil">−100%</td><td data-k="2030 open">10.500</td><td data-k="2030 dicht">0</td><td data-k="Verschil">−100%</td></tr>
+      <tr><td>Coenecoopbrug</td><td data-k="2029 open">15.500</td><td data-k="2029 dicht">19.300</td><td data-k="Verschil">+24%</td><td data-k="2030 open">18.000</td><td data-k="2030 dicht">20.650</td><td data-k="Verschil">+15%</td></tr>
+      <tr><td>Kanaaldijk</td><td data-k="2029 open">12.000</td><td data-k="2029 dicht">15.650</td><td data-k="Verschil">+30%</td><td data-k="2030 open">11.000</td><td data-k="2030 dicht">13.700</td><td data-k="Verschil">+25%</td></tr>
+      <tr><td>Beijerincklaan</td><td data-k="2029 open">17.900</td><td data-k="2029 dicht">20.800</td><td data-k="Verschil">+16%</td><td data-k="2030 open">18.750</td><td data-k="2030 dicht">19.700</td><td data-k="Verschil">+5%</td></tr>
+      <tr><td>Vredenburghlaan</td><td data-k="2029 open">10.950</td><td data-k="2029 dicht">13.800</td><td data-k="Verschil">+26%</td><td data-k="2030 open">18.150</td><td data-k="2030 dicht">21.400</td><td data-k="Verschil">+18%</td></tr>
+      <tr><td>Dreef</td><td data-k="2029 open">11.300</td><td data-k="2029 dicht">13.050</td><td data-k="Verschil">+15%</td><td data-k="2030 open">7.200</td><td data-k="2030 dicht">7.300</td><td data-k="Verschil">+1%</td></tr>
+      <tr><td>Bentwoudlaan</td><td data-k="2029 open">–</td><td data-k="2029 dicht">–</td><td data-k="Verschil">–</td><td data-k="2030 open">12.900</td><td data-k="2030 dicht">15.250</td><td data-k="Verschil">+18%</td></tr>
+      <tr><td>Henegouwerweg (N207)</td><td data-k="2029 open">17.250</td><td data-k="2029 dicht">14.050</td><td data-k="Verschil">−19%</td><td data-k="2030 open">18.500</td><td data-k="2030 dicht">16.200</td><td data-k="Verschil">−12%</td></tr>
+      <tr><td>Juliana van Stolberglaan</td><td data-k="2029 open">10.300</td><td data-k="2029 dicht">8.500</td><td data-k="Verschil">−18%</td><td data-k="2030 open">6.400</td><td data-k="2030 dicht">4.700</td><td data-k="Verschil">−27%</td></tr>
+      <tr><td>Kruispunten druk of vast in de avondspits</td><td data-k="2029 open">8</td><td data-k="2029 dicht">12</td><td data-k="Verschil">+4</td><td data-k="2030 open">5</td><td data-k="2030 dicht">5</td><td data-k="Verschil">0</td></tr>
+    </tbody>
+  </table></div>
+  <p class="klein" style="margin:14px 0 28px">De bouwplannen die in dat jaar klaar zijn, tellen mee. De Noordkade niet, want die wijk is dan nog in aanbouw. Over de hefbrug in Boskoop komen er 1.000 tot 1.250 auto’s per dag bij.</p>
+  <div class="beelden los">
+    <figure><img src="beeld/hefbrug-heen.jpg" width="1400" height="894" loading="lazy" alt="Waddinxveen van bovenaf met paarse linten op de wegen die de auto’s van de hefbrug dan nemen, vooral over de Coenecoopbrug en de Beijerincklaan"><figcaption>Waar de auto’s van de hefbrug heen gaan als de brug dicht is en de Bentwoudlaan er nog niet ligt.</figcaption></figure>
+    <figure><img src="beeld/hefbrug-dicht.jpg" width="1400" height="894" loading="lazy" alt="Waddinxveen van bovenaf. De Coenecoopbrug, de Kanaaldijk en de Beijerincklaan zijn rood, de N207 en de Juliana van Stolberglaan turquoise"><figcaption>Brug dicht in 2029. Rood wordt drukker, turquoise rustiger.</figcaption></figure>
+    <figure><img src="beeld/hefbrug-dicht-na.jpg" width="1400" height="894" loading="lazy" alt="Dezelfde kaart in 2030, met de Bentwoudlaan aan de westkant in rood. In het dorp is het rood dunner"><figcaption>Brug dicht in 2030. De Bentwoudlaan neemt een deel over, en door het dorp komt er weinig bij.</figcaption></figure>
+    <figure><img src="beeld/hefbrug-pont.jpg" width="1400" height="894" loading="lazy" alt="De hefbrug omhoog, met een schip eronder, een pont met fietsers en rood-witte hekken op de weg"><figcaption>Bij de brug: dicht voor auto’s, met een pont voor fietsers als voorbeeld.</figcaption></figure>
+  </div>
+  <div class="kol">
+    <div><h3>Waar het verkeer heen gaat</h3><p>Ligt de Bentwoudlaan er nog niet, dan rijden van elke 20 auto’s er 8 over de Coenecoopbrug, 7 over de Beijerincklaan en 3 over de hefbrug in Boskoop. De andere 2 rijden langs een andere weg. Met de Bentwoudlaan zijn het er 7, 3 en 3. Dan nemen er 4 de nieuwe weg.</p></div>
+    <div><h3>Hoeveel langer je onderweg bent</h3><p>Gemiddeld 3 minuten per rit. Voor 1 op de 5 auto’s is het minstens 5 minuten. Files tellen daarin niet mee, dus in de spits duurt het langer.</p></div>
+    <div><h3>De Coenecoopbrug gaat ook open</h3><p>Dat duurt gemiddeld 5,7 minuten. In de spits wachten daar dan 156 auto’s, in plaats van 125. Die rij lost langzamer op, want de rotonde bij de Zuidelijke Rondweg zit dan voor 89% vol, in plaats van 66%. Ligt de Bentwoudlaan er al, dan wachten er 167 auto’s in plaats van 145.</p></div>
+    <div><h3>Waar het vastloopt</h3><p>Op het kruispunt van de Dreef en de Zuidplaslaan. Dat is nu al druk. Is de hefbrug dicht en ligt de Bentwoudlaan er nog niet, dan loopt het vast. Op die hoek is ook de nieuwe brandweerkazerne gepland. De rotonde van de Beijerincklaan en de Sterrenlaan loopt in 2029 ook met een open brug vast.</p></div>
+    <div><h3>Op de fiets</h3><p>Zonder pont is het 6 kilometer om naar de overkant, over de Coenecoopbrug. In 2012 voer er een pont voor 35 fietsers tegelijk, met een wachttijd van 5 tot 10 minuten. In 2021 lag er een drijvende brug, die een paar keer per dag opzij voer voor schepen. Wat er nu komt, is nog niet bekend.</p></div>
+    <div><h3>De brug was vaker lang dicht</h3><p>In 2012 vijf maanden voor groot onderhoud, en in 2015 zeven maanden nadat er een schip tegenaan was gevaren. In 2021 was hij een maand dicht. Groot onderhoud is ongeveer eens in de vijftien jaar nodig.</p></div>
+    <div><h3>Wat er in dezelfde jaren gebeurt</h3><p>Ook de hefbruggen in Boskoop en Alphen gaan tussen 2028 en 2030 dicht. Gaat die in Boskoop tegelijk dicht, dan wordt het op de andere wegen drukker dan hier staat. De Bentwoudlaan moet eind 2029 open zijn. Het werk aan de Brugweg begint op zijn vroegst in het najaar van 2027.</p></div>
+    <div><h3>Wat nog niet bekend is</h3><p>Wanneer de brug precies dichtgaat, en hoelang. Ook niet hoe brandweer en ambulance dan aan de overkant komen.</p></div>
+    <div><h3>Hoe zeker is dit?</h3><p>De maquette laat iedereen omrijden. In het echt pakt een deel de fiets, werkt thuis of vertrekt op een ander moment, en dan valt het mee. Dat bijna al het verkeer op de brug van of naar Waddinxveen rijdt, zag de provincie in 2026 ook in gegevens van navigatie. In de zomer van 2025 was de Coenecoopbrug tien weken dicht, en stonden er in de spits files op de N207. De maquette rekent dan 39% meer verkeer op de hefbrug uit. Openbare tellingen van die zomer zijn niet gevonden.</p></div>
+  </div>
+  <p style="margin-top:22px"><a class="knop" href="#heel-hefbrug">Bekijk de hefbrug</a></p>
+</section>
+
+<section class="band wit" id="budget">
   <h2>Eén laag hoger levert naar schatting € 18 miljoen op en geeft 400 auto’s per dag extra op de hefbrug</h2>
   <div class="scroll"><table>
     <thead><tr><th>Variant</th><th>Woningen</th><th>Geld</th><th>Hefbrug per dag</th><th>Spelregels</th></tr></thead>
@@ -392,7 +434,7 @@
   </div>
 </section>
 
-<section class="band wit" id="scholen">
+<section class="band" id="scholen">
   <h2>Met vooral appartementen is er één nieuwe basisschool nodig, rond 2032. Een tweede en derde pas als er veel gezinnen komen</h2>
   <div class="scroll"><table>
     <thead><tr><th>Wie er komt wonen</th><th>Leerlingen in 2045</th><th>Eerste school nodig</th><th>Tweede school nodig</th><th>Derde school nodig</th></tr></thead>
@@ -432,7 +474,7 @@
   </div>
 </section>
 
-<section class="band" id="geluid">
+<section class="band wit" id="geluid">
   <h2>Door de wijk krijgen 30 tot 90 woningen merkbaar meer verkeersgeluid. 30&nbsp;km/u scheelt veel meer dan een tunnel</h2>
   <div class="scroll"><table>
     <thead><tr><th>Met de hele wijk en</th><th>Woningen merkbaar harder</th><th>Woningen merkbaar stiller</th><th>Woningen boven 60&nbsp;dB</th><th>Vooral waar</th></tr></thead>
@@ -473,6 +515,7 @@
     <div><h3>Noordkade</h3><p>Een film laat Waddinxveen groeien van 1850 tot 2045. Daarna zie je wat de nieuwe wijk doet met de hefbrug, de straten, de scholen, het geluid en het geld.</p></div>
     <div><h3>Brugweg</h3><p>Je vliegt over de smalle weg en staat bij iemand voor de deur. Je ziet wat een knip, een nieuwe weg of allebei oplevert, en waar het dan drukker wordt.</p></div>
     <div><h3>Bentwoudlaan</h3><p>Je volgt de nieuwe weg langs de westkant. Je ziet waar het rustiger wordt en waar drukker, en je hoort hoe het klinkt in ’t Suyt.</p></div>
+    <div><h3>Hefbrug</h3><p>Je ziet waar 10.500 auto’s per dag heen gaan als de brug dicht is voor onderhoud, wat de Bentwoudlaan dan scheelt, en hoe fietsers aan de overkant kunnen komen.</p></div>
     <div><h3>Bediening</h3><p>Verder ga je met de spatiebalk, de pijltjes of een klikker. Met Zelf kijken verander je tussendoor de maquette. Daarna ga je verder waar je was. Met de muzieknoot zet je de muziek uit of aan.</p></div>
   </div>
   <p style="margin-top:22px"><a class="knop" href="#presentatie">Kies een plan</a></p>
@@ -520,7 +563,8 @@
       <tr><td>De Brugweg na de herinrichting</td><td>Gemiddeld 25 km/u, nu 32.</td><td><span class="bron">Bron</span>: voorlopig ontwerp van juli 2026, met om de 100 meter een plateau. <span class="aanname">Aanname</span>: de snelheid zelf. Daarom staat er ook bij wat er gebeurt met 22 en 32 km/u</td></tr>
       <tr><td>Vracht op de Bentwoudlaan</td><td>In 2035 zijn 881 van de 12.546 voertuigen bij ’t Suyt vrachtwagens, en 1.152 van de 12.092 verder naar het noorden. Dat is gemiddeld over de week. Op een werkdag ligt alles wat hoger.</td><td><span class="bron">Bron</span>: akoestisch onderzoek N207 Zuid, 2022. <span class="aanname">Aanname</span>: vrachtwagens verdelen zich bij de Hoogeveenseweg zoals de aantallen per weg toelaten</td></tr>
       <tr><td>Geluid aan de Brugweg en in ’t Suyt</td><td>Per gevel berekend voor 138 en 86 huizen, op dezelfde manier als rond de Noordkade. Met het scherm en het stille asfalt uit het plan van de provincie.</td><td><span class="bron">Bron</span>: Omgevingsregeling en inpassingsplan N207 Zuid. Bij het dichtste huis is de uitkomst 50 dB, net als bij de provincie. <span class="aanname">Aanname</span>: 7% vrachtverkeer op beide wegen</td></tr>
-      <tr><td>Wachtrij</td><td>5 minuten dicht, 1.450 auto’s per uur per richting na opening, 8,5% van het etmaal in het drukste uur</td><td><span class="bron">Bron</span>: duur van de opening. <span class="aanname">Aanname</span>: de rest, vergeleken met een simulatie van de provincie</td></tr>
+      <tr><td>Wachtrij</td><td>De brug is 5 minuten open voor een schip, in de avondspits om de 24 minuten. Daarna laat het verkeerslicht op de N207 1.200 auto’s per uur van en naar de brug door. In het drukste uur rijdt 8,5% van de auto’s van die dag.</td><td><span class="bron">Bron</span>: duur van de opening, en gemiddeld vijf openingen in de avondspits (provincie, 2022). <span class="aanname">Aanname</span>: de rest. De 1.200 is berekend met rondjes van 2 minuten. De uitkomst is vergeleken met een simulatie van de provincie</td></tr>
+      <tr><td>Hefbrug maanden dicht</td><td>Alle 10.500 auto’s per dag nemen de snelste andere weg. In 2029 is dat zonder de Bentwoudlaan, vanaf 2030 met. De Coenecoopbrug is gemiddeld 5,7 minuten open.</td><td><span class="bron">Bron</span>: Omroep West (dicht tussen 2028 en 2030) en brugopeningen in 2026. <span class="aanname">Aanname</span>: iedereen blijft met de auto gaan, en de hefbrug in Boskoop is open</td></tr>
       <tr><td>Tunnel Gouwebos</td><td>€ 774 miljoen exclusief btw, 7.300 voertuigen per dag, 5% minder verkeer op de hefbrug</td><td><span class="bron">Bron</span>: rapport van de provincie, 1 juli 2026 (van 15.900 naar 15.100 op de hefbrug)</td></tr>
       <tr><td>Brug of korte tunnel Noordkade</td><td>€ 40 en € 70 miljoen. Plek en verkeer zijn een schets van de maquette.</td><td><span class="bron">Bron</span>: schatting voor een brug bij Boskoop (2022) en raming van het aquaduct Gnephoek (2026). <span class="aanname">Aanname</span>: dat die prijzen hier ook gelden</td></tr>
       <tr><td>Tunnel bij de hefbrug</td><td>€ 70 tot 320 miljoen. Plek en lengte zijn een schets van de maquette.</td><td><span class="aanname">Aanname</span>: tussen het aquaduct Gnephoek in open polder en de tunnel door Broek in Waterland (ongeveer € 318 miljoen)</td></tr>
@@ -590,7 +634,7 @@
     <li><a href="https://repository.officiele-overheidspublicaties.nl/Bijlagen/TerInzageLegging/2026/til-2026-23765/1/bijlage/Sleutelkwartier_Noord_Gebiedsvisie.pdf">Gemeente Waddinxveen: Gebiedsvisie Sleutelkwartier Noord, ontwerp uit 2026</a> (cijfers van Goudappel per straat, met en zonder knip, pagina 47 tot 49, en de knip zelf op pagina 80)</li>
     <li><a href="https://www.waddinxveen.nl/actueel/nieuwe-plannen-maken-sleutelkwartier-noord-nog-aantrekkelijker">Gemeente Waddinxveen: plannen Sleutelkwartier Noord, 10 december 2026</a> (raadsbesluit van 9 december)</li>
     <li><a href="https://lokaleregelgeving.overheid.nl/CVDR743680/1">Gemeente Waddinxveen: Omgevingsprogramma Mobiliteit en Verkeer</a> (waar het verkeer heen gaat en welke straten hoofdweg zijn)</li>
-    <li><a href="https://www.zuid-holland.nl/publish/besluitenattachments/pip-n207-zuid/d81-tsm-ka-2100005-achtergrondrapport-verkeer-en-vervoer-tbv-mer-n207-zuid-pdf.pdf">Provincie Zuid-Holland: verkeersrapport N207 Zuid, 2022</a> (simulatie van de brugopeningen, pagina 65)</li>
+    <li><a href="https://www.zuid-holland.nl/publish/besluitenattachments/pip-n207-zuid/d81-tsm-ka-2100005-achtergrondrapport-verkeer-en-vervoer-tbv-mer-n207-zuid-pdf.pdf">Provincie Zuid-Holland: verkeersrapport N207 Zuid, 2022</a> (simulatie van de brugopeningen met het verkeerslicht, vanaf pagina 65)</li>
     <li><a href="https://www.zuid-holland.nl/publish/besluitenattachments/pip-n207-zuid/bijlage-v-bij-mer-deel-a-rapport-verkeersberekeningen-n207-zuid-2019-pdf.pdf">Goudappel: verkeersberekeningen N207 Zuid, 2019</a> (drukte per straat in 2017)</li>
     <li><a href="https://www.zuid-holland.nl/onderwerpen/verkeer-vervoer/wegverkeer/alle-n-wegen/wegen/n207/n207-zuid">Provincie Zuid-Holland: N207 Zuid</a> (nieuwe randweg klaar eind 2029)</li>
     <li><a href="https://www.odmh.nl/publish/pages/114/technische_rapportage_verkeersmodel_midden-holland_5-0_018967-20250630-r1-02_1_.pdf">Regionaal Verkeersmodel Midden-Holland 5.0, 2025</a> (aantal ritten van en naar Waddinxveen)</li>
@@ -608,7 +652,7 @@
     <li><a href="https://nl.wikipedia.org/wiki/Hefbrug_Waddinxveen">Wikipedia: hefbrug Waddinxveen</a></li>
     <li><a href="https://www.pdok.nl">PDOK</a>: BAG, BGT en NWB van het Kadaster en Rijkswaterstaat, kerncijfers per buurt van het CBS, 3D Basisvoorziening © Kadaster (CC BY 4.0)</li>
   </ul>
-  <h3 id="heelbron">Kruispunten, Brugweg en Bentwoudlaan</h3>
+  <h3 id="heelbron">Kruispunten, Brugweg, Bentwoudlaan en hefbrug</h3>
   <p class="klein" style="margin:0 0 10px">Van het artikel van het AD en het onderzoek uit Bristol is alleen de samenvatting uit een zoekmachine gebruikt, niet het hele stuk.</p>
   <ul class="bronnen">
     <li><a href="https://www.waddinxveen.nl/wp-content/uploads/2026/06/Coalitieakkoord-Dichtbij-Waddinxveen-2026-2030.pdf">Coalitieakkoord Waddinxveen 2026-2030</a> (Brugweg, N207 Zuid en het dynamisch verkeersmodel)</li>
@@ -634,6 +678,13 @@
     <li><a href="https://www.zuid-holland.nl/publish/besluitenattachments/stand-van-zaken-provinciaal-inpassingsplan-n207-zuid/bijlage-a-provinciaal-inpassingsplan-n207-zuid-20-jan-2023-pdf.pdf">Provincie Zuid-Holland: inpassingsplan N207 Zuid, 2023</a> (geluid in ’t Suyt, scherm en stil asfalt, pagina 112 tot 114)</li>
     <li><a href="https://www.zuid-holland.nl/publish/besluitenattachments/stand-van-zaken-provinciaal-inpassingsplan-n207-zuid/p01260-nota-van-beantwoording-zienswijzen-pip-n207-zuid-en-mer-definitief-202302.pdf">Provincie Zuid-Holland: antwoord op de zienswijzen, 2023</a> (wat voor- en tegenstanders zeggen)</li>
     <li><a href="https://www.zuid-holland.nl/politiek-bestuur/gedeputeerde-staten/besluiten/besluit/n207-zuid-vaststellen-en-terinzageleggen-onteigeningsbeschikking-en-zienswijzenn">Provincie Zuid-Holland: onteigening N207 Zuid, juli 2026</a></li>
+    <li><a href="https://www.omroepwest.nl/verkeer/5124849/acht-bruggen-minimaal-halfjaar-dicht-grote-impact-verwacht-voor-verkeer">Omroep West: onderhoud aan bruggen, juli 2026</a> (de hefbruggen in Waddinxveen, Boskoop en Alphen gaan tussen 2028 en 2030 dicht)</li>
+    <li><a href="https://www.omroepwest.nl/nieuws/1756518/hefbrug-waddinxveen-vijf-maanden-dicht">Omroep West: hefbrug vijf maanden dicht, 2012</a> (met een pont voor fietsers)</li>
+    <li><a href="https://gouweijsselnieuws.nl/2021/06/02/onderhoud-aan-hefbrug-in-waddinxveen-en-n207-tussen-gouda-en-waddinxveen">Gouwe IJssel Nieuws: hefbrug een maand dicht, 2021</a> (met een drijvende brug)</li>
+    <li><a href="https://www.zuid-holland.nl/publish/pages/20343/veelgesteldevragengrootonderhoudn207bijwaddinxveen.pdf">Provincie Zuid-Holland: vragen over het onderhoud aan de N207, 2018</a></li>
+    <li><a href="https://gouweijsselnieuws.nl/2025/09/15/coenecoopbrug-waddinxveen-weer-open-voor-verkeer">Gouwe IJssel Nieuws: Coenecoopbrug weer open, september 2025</a> (tien weken dicht, en files op de N207)</li>
+    <li><a href="https://reiger.vertrekinfo.nl/brug/coenecoopbrug">Brugopeningen van de Coenecoopbrug, 2026</a> (gemiddeld 5,7 minuten open)</li>
+    <li><a href="https://gouweijsselnieuws.nl/2025/12/14/waddinxveen-krijgt-een-nieuwe-brandweerkazerne">Gouwe IJssel Nieuws: nieuwe brandweerkazerne, december 2025</a> (op de hoek van de Dreef en de Zuidplaslaan)</li>
     <li><a href="https://kennisbank.crow.nl/public/gastgebruiker/WOBU/Handboek_wegontwerp_buiten_de_bebouwde_kom/Methode_Webster/120840">CROW: methode Webster</a> (verkeerslichten)</li>
     <li><a href="https://www.verkeersontwerpen.nl/?page_id=979">Verkeersontwerpen: capaciteit van een rotonde</a> (formule van Bovy)</li>
     <li><a href="https://ocw.tudelft.nl/wp-content/uploads/CTB1420-deel-3-versie-2a.pdf">TU Delft: capaciteit van kruispunten</a> (voorrang)</li>

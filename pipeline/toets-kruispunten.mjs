@@ -1,5 +1,5 @@
-// node pipeline/toets-kruispunten.mjs — klopt het rekenwerk van de kruispunten en van de twee wegvragen, en past het bij wat Goudappel en de provincie vonden?
-import fs from 'fs'; import assert from 'assert'; import { Net } from '../maquette/verkeer.js'; import { beoordeel, wacht, SPITS } from '../maquette/kruispunten.js'; import { Stromen } from '../maquette/stromen.js'; import { verdeel, aandelen, ingehaald, GROEP } from '../maquette/scenario.js';
+// node pipeline/toets-kruispunten.mjs — klopt het rekenwerk van de kruispunten, de twee wegvragen en de dichte hefbrug, en past het bij wat Goudappel en de provincie vonden?
+import fs from 'fs'; import assert from 'assert'; import { Net, wachtrij, AANNAMES, BRUG_NU, LICHT } from '../maquette/verkeer.js'; import { beoordeel, wacht, SPITS } from '../maquette/kruispunten.js'; import { Stromen } from '../maquette/stromen.js'; import { verdeel, aandelen, ingehaald, GROEP, HEF, RIJ } from '../maquette/scenario.js'; import { fietsers, waarIs, pontplek, schipplek, RONDE, OVER } from '../maquette/pont.js';
 const lees = f => JSON.parse(fs.readFileSync(new URL('../maquette/data/' + f, import.meta.url))), P = lees('kruispunten.json'), X = lees('scenario.json'), net = new Net(lees('wegennet.json')), S = new Stromen(P, net), nr = id => { const i = P.K.findIndex(k => k.id === id); assert(i >= 0, id); return i; }, k2 = v => v.toFixed(2).replace('.', ','), nl = v => Math.round(v).toLocaleString('nl-NL'), som = L => L.reduce((a, b) => a + b, 0);
 
 console.log('Rekenregels'); {
@@ -31,6 +31,11 @@ console.log('\nNu, naast de Wegenscan van de gemeente (2021): bij deze kruispunt
   assert(v.filter(q => q > .55).length >= 6, 'de meeste zijn hier ook druk'); console.log(`  ${v.filter(q => q > .55).length} van de ${ids.length} zitten hier boven 0,55. Te rustig in de maquette: ${ids.filter((_, i) => v[i] <= .6).join(' en ')}`);
 }
 
+console.log('\nHoeveel auto’s van en naar de hefbrug het verkeerslicht aankan'); { // al het brugverkeer groeit gelijk op tot het rondje vol is. Eén keer per rondje: linksaf en rechtdoor vanaf Gouda of andersom, dan het dorp uit, dan de Brugweg
+  const j = nr('hefbrug'), kan = (Q, C) => { let lo = .2, hi = 4; const vol = f => { const q = Q.map((R, i) => R.map((v, k) => v * (i === 3 || k === 3 ? f : 1) * 1.08)); return Math.max(q[2][3] / 1700 + q[0][2] / 1900, (q[2][0] + q[2][1]) / 1750 + q[0][1] / 1700) + (q[3][0] + q[3][1] + q[3][2]) / 1750 + Math.max(6 / C, (q[1][0] + q[1][2] + q[1][3]) / 1750); }; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (vol(m) < 1 - 4 * LICHT.wissel / C) lo = m; else hi = m; } return lo * (som(Q[3]) + som(Q.map(r => r[3]))); };
+  for (const [naam, o] of [['nu', { nu: true }], ['2035', { jaar: 2035 }]]) { const Q = S.bocht.tabel(S.stand(o).S[1], j), L = [90, 120, 150].map(C => kan(Q, C)); console.log(`  ${naam.padEnd(5)} avondspits, rondje van 90, 120 en 150 seconden: ${L.map(nl).join(', ')} per uur (aanname ${nl(AANNAMES.licht)})`); assert(L[0] < L[1] && L[1] < L[2] && Math.abs(L[naam === 'nu' ? 1 : 2] - AANNAMES.licht) < 100); }
+}
+
 console.log('\nBouwplannen en oeververbindingen'); {
   const tel = o => [0, 1].map(t => S.tel(S.kruispunten(S.stand(o), t))), alles = { jaar: 2045, brug: 12300 }; const A = tel(alles), B = tel({ ...alles, weg: false }), C = tel({ ...alles, uit: new Set(P.plannen.map(p => p.id)) });
   console.log(`  2045, avond: vlot, druk en vast ${A[1].join(', ')} | zonder de Bentwoudlaan ${B[1].join(', ')} | zonder de ${P.plannen.length} andere bouwplannen ${C[1].join(', ')}`); assert(B[1][0] < A[1][0] - 3 && C[1][0] >= A[1][0], 'zonder de weg lopen er meer kruispunten vol, zonder bouwplannen minder');
@@ -51,5 +56,19 @@ console.log('\nBrugweg en Bentwoudlaan'); {
   const H = X.west.huizen.filter(h => h[2]), j = Object.fromEntries(X.west.standen.map((s, i) => [s, i + 3])), top = s => Math.max(...H.map(h => h[j[s]])); console.log(`  't Suyt, hoogste gevel: nu ${k2(top('nu'))} dB, met de weg ${k2(top('met'))}, zonder scherm en stil asfalt ${k2(top('kaal'))}`);
   // het akoestisch onderzoek (2022) komt aan de rand van 't Suyt op 48,2 dB na de aftrek van 2 dB, dus 50,2 zonder die aftrek. Zonder maatregelen 54,4 en 56,4
   assert(Math.abs(top('met') - 50.2) < 2 && Math.abs(top('kaal') - 56.4) < 2, 'past bij het geluidsonderzoek van de provincie');
+}
+
+console.log('\nDe hefbrug maanden dicht'); {
+  const A = Object.fromEntries(Object.entries(HEF).map(([k, o]) => [k, S.stand({ brug: BRUG_NU, ...o })])), F = (k, v) => S.F(A[k], v), COEN = 1105, vol = k => S.tel(S.kruispunten(A[k], 1)), j = nr('hefbrug'), PAAR = [['open', 'voor', 'nu'], ['openna', 'na', 'straks']];
+  for (const [o, d, s] of PAAR) { const D = P.dicht[s], w = Object.values(D.waar), K = P.kies.hefbrug[s];
+    assert(F(d, net.brug) === 0 && Math.abs(F(o, net.brug) - BRUG_NU) < 1, 'geen auto over de brug'); assert([A[d].F, ...A[d].S].every(X => X.every(q => q >= 0)), 'nergens minder dan niets'); assert(Math.abs(som(w) - BRUG_NU) < 5, 'elke auto vindt een andere weg');
+    assert(K.F.every((q, i) => q + D.F[i] >= -25), 'wie omrijdt, haalt nergens meer verkeer weg dan er reed'); const T = [0, 1].map(t => S.bocht.tabel(A[d].S[t], j)); assert(T.every(t => som(t[3]) + som(t.map(r => r[3])) < 15), 'bij de brug slaat niemand meer af');
+    assert(D.min > 2 && D.min < 4 && Math.abs(som(D.lang) - BRUG_NU) < 5); const a = aandelen(K.W, 'hefbrug'); assert(Math.abs(som(a) - 1) < 1e-9 && a.length === GROEP.hefbrug.length && a.at(-1) < .15, 'vooral verkeer van of naar Waddinxveen, zoals de provincie zag (EB-25014257)');
+    const [x, y] = [o, d].map(k => wachtrij(F(k, COEN), { ...AANNAMES, dicht: RIJ })); assert(y.n > x.n); const [ra, rb] = [o, d].map(k => S.kruispunten(A[k], 1)[nr('kouwehoek')].takken[1].vol); assert(rb > ra + .1 && rb < 1, 'de rotonde aan de dorpskant van die brug raakt voller'); console.log(`  ${HEF[d].jaar}: Coenecoopbrug ${nl(F(o, COEN))} → ${nl(F(d, COEN))}, rij als die opengaat ${nl(x.n)} → ${nl(y.n)} auto’s, rotonde ernaast ${nl(ra * 100)} → ${nl(rb * 100)}% vol | druk of vast in de avond ${vol(o)[1] + vol(o)[2]} → ${vol(d)[1] + vol(d)[2]} | gemiddeld ${k2(D.min)} minuten langer, ${k2(som(D.lang.slice(5)) / som(D.lang) * 100)}% minstens vijf`); }
+  const druk = k => vol(k)[1] + vol(k)[2]; assert(druk('voor') >= druk('open') + 3 && druk('na') <= druk('openna') + 1 && druk('na') < druk('open'), 'vóór de Bentwoudlaan komen er drukke kruispunten bij, erna niet');
+  assert.equal(Math.round((P.proef.hefbrug / BRUG_NU - 1) * 100), 39, 'zo staat het in scenario.js'); console.log(`  de zomer van 2025, met de Coenecoopbrug dicht: hefbrug ${nl(BRUG_NU)} → ${nl(P.proef.hefbrug)}, N207 ten zuiden ervan ${nl(P.proef.n207_zuid)}`); assert(P.fiets > 5500 && P.fiets < 7000); console.log(`  met de fiets ${nl(P.fiets)} meter om`);
+  // de pont: niemand staat op het water, niemand springt, en de pont en het schip zitten elkaar niet in de weg
+  const L = fietsers(); assert.equal(L.length, som(OVER.map(o => o[3]))); let snel = 0; for (const f of L) { assert(f.K.every((k, i) => !i || k[0] >= f.K[i - 1][0] - 1e-9), 'de tijd loopt vooruit'); let v = null; for (let t = 0; t <= RONDE; t += .1) { const w = waarIs(f, t); if (w && v) snel = Math.max(snel, Math.hypot(w[0] - v[0], w[1] - v[1]) / .1); v = w; } }
+  for (let t = 0; t < RONDE; t += .1) { const s = schipplek(t); if (s !== null && Math.abs(s) < 30) assert.equal(pontplek(t), pontplek(t + .1), 'de pont ligt stil als er een schip langskomt'); } assert(snel < 8, `${snel}`); console.log(`  pont: ${L.length} fietsers per ronde, hooguit ${k2(snel)} meter per tel`);
 }
 console.log('ok');

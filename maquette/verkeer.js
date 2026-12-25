@@ -13,10 +13,16 @@ export const AANNAMES = {              // startwaarden; elk schuifje in de maque
   functies: 3950,                      // ritten per etmaal van en naar scholen, zorg en werk in de wijk, als die af is
   mijden: 3,                           // minuten die mensen willen omrijden om de brug te mijden
   spits: 8.5,                          // % van het etmaal in het drukste uur
-  richting: 55,                        // % in de drukste richting
-  afrij: 1450,                         // voertuigen per uur per richting die na opening wegrijden
+  richting: 55,                        // % in de drukste richting, in de avondspits het dorp in
+  licht: 1200,                         // auto's per uur van en naar de hefbrug, beide kanten samen, die het verkeerslicht op de N207 aankan (zie LICHT)
   dicht: 5,                            // minuten dat de weg dicht is per opening
+  tussen: 24,                          // minuten van opening tot opening: in de avondspits (twee uur) gaat de brug gemiddeld vijf keer open (milieurapport N207 Zuid, verkeer en vervoer, 2022, met de openingen van mei 2019)
 };
+// Het verkeerslicht op de N207 staat 36 meter van het midden van de brug. Iedereen die over de brug komt of erheen wil, moet erlangs. De 1.200 volgt uit het kruispuntmodel (kruispunten.js, getoetst in pipeline/toets-kruispunten.mjs):
+// een rondje van 120 seconden, min 14 seconden om te wisselen, min het groen voor de N207 zelf en de Brugweg. Met rondjes van 90 of 150 seconden wordt het 1.100 of 1.250. AANNAME: hoe het licht echt staat afgesteld, is niet openbaar.
+// Bij 13.400 auto's per dag gaat de rij zo de hele spits niet meer weg. Dat zag de provincie ook in haar simulatie van 2022.
+export const LICHT = { rondje: 120, rustig: 90, wissel: 3.5, stroom: 1620, rechts: .215, vlot: 1000 }; // seconden per rondje (na een opening en normaal), seconden verlies per keer wisselen, en auto's per uur per rijstrook als het groen is
+// rechts: het deel dat vanaf Boskoop rechtsaf het dorp in gaat. Die auto's krijgen groen samen met twee andere richtingen. Zij zijn dus zo weg, met vlot auto's per uur
 
 export const BEDRIJF_NU = 2700;        // ritten van en naar het gebied zoals het nu is (Goudappel)
 export const TOTAAL_PLAN = 1544;       // woningen in de proefverkaveling van het stedenbouwkundig plan, november 2026
@@ -56,7 +62,7 @@ export const OEVERS = {
 };
 // [minuten op de nieuwe verbinding, minuten op de hefbrug] die mensen willen omrijden om die route te mijden
 export const weerstand = (o, mijden) => o.vrij ? [0, mijden * o.rem] : [mijden * (o.rem || 0), mijden];
-export const GEEN_RIJ = { uur: 0, per: [], n: 0, herstel: 0, over: () => 0, verlies: 0 };
+export const GEEN_RIJ = { uur: 0, n: 0, herstel: 0, achteraan: 0, rest: 0, over: () => 0, verlies: 0 };
 
 // Routekeuze. Niet iedereen neemt dezelfde weg: er zijn twaalf soorten automobilisten, elk met een eigen voorkeur per straat. Per soort is er een snelste route met en een zonder de hefbrug,
 // en daartussen verdeelt het verkeer zich naar reistijd plus 'mijden'. De waarden passen bij de tellingen en bij wat Goudappel voor de knip berekende (pipeline/ijken.mjs en toets-verkeer.mjs).
@@ -143,11 +149,11 @@ export class Net {
   }
 }
 
-// Wachtrij bij één opening in de spits (deterministische wachtrij, per richting)
+// Wachtrij bij één opening in de spits. Als de brug weer dicht is, moet iedereen door het verkeerslicht op de N207. Dat verdeelt het groen over beide kanten van de brug, en intussen sluiten er achteraan nieuwe auto's aan.
+// n: wachtend als de brug zakt, herstel: minuten tot de rij weg is, achteraan: minuten tot de laatste van die wachtenden door het licht is, rest: wat er nog staat als de brug weer opengaat
+// verlies: uren wachten van iedereen samen, tot de rij weg is of tot de brug weer opengaat
 export function wachtrij(etmaal, a) {
-  const uur = etmaal * a.spits / 100, r = [uur * a.richting / 100, uur * (1 - a.richting / 100)];
-  const per = r.map(q => { const vast = q >= a.afrij * .985, leeg = vast ? Infinity : q * a.dicht / (a.afrij - q); return { q, n: q * a.dicht / 60, leeg }; });
-  const over = t => per.reduce((s, p) => s + (t <= a.dicht ? p.q * t / 60 : Math.max(0, p.n - (a.afrij - p.q) * (t - a.dicht) / 60)), 0);
-  return { uur, per, n: per[0].n + per[1].n, herstel: Math.max(per[0].leeg, per[1].leeg), over,
-    verlies: per.reduce((s, p) => s + (isFinite(p.leeg) ? p.n * (a.dicht + p.leeg) / 2 / 60 : NaN), 0) };
+  const uur = etmaal * a.spits / 100, n = uur * a.dicht / 60, R = LICHT.rechts, kort = n * R / (LICHT.vlot - uur * R) * 60; // kort: minuten tot iedereen die rechtsaf gaat weg is
+  const lang = t => (1 - R) * Math.max(0, n - (a.licht - uur) * (t - a.dicht) / 60), over = t => t <= a.dicht ? uur * t / 60 : lang(t) + R * n * Math.max(0, 1 - (t - a.dicht) / kort), herstel = uur < a.licht ? n / (a.licht - uur) * 60 : Infinity, rest = over(a.tussen);
+  return { uur, n, herstel, achteraan: n / a.licht * 60, rest, over, verlies: (n * a.dicht + (lang(a.dicht) + lang(a.tussen)) * Math.min(herstel, a.tussen - a.dicht) + R * n * kort) / 120 };
 }

@@ -18,13 +18,15 @@ export class Stromen {
   plan(p, weg) { const k = p.id + weg; if (!this.memo.has(k)) { const [F, ...S] = p[weg ? 'nieuw' : 'oud'], vol = (L, n) => { const A = new Float32Array(n); for (let i = 0; i < L.length; i += 2) A[L[i]] = L[i + 1]; return A; }; this.memo.set(k, { F: vol(F, this.n), S: S.map(X => vol(X, this.m)) }); } return this.memo.get(k); }
   // jaar; weg: ligt de Bentwoudlaan er; uit: bouwplannen die niet doorgaan; variant: sleutels uit P.var (een brug, tunnel of knip, of iets op de Brugweg)
   // wijk: wat de Noordkade brengt, als { F, S }. eigen: eigen plannen, [{ F, S }]. brug: hoeveel auto's per dag er over de hefbrug rijden als alle plannen doorgaan en de Bentwoudlaan er ligt (dat rekent het tabblad Verkeer uit)
-  stand({ jaar, weg = true, uit = new Set(), variant = [], wijk = null, eigen = [], brug = null }) {
+  // dicht: de hefbrug is maanden dicht. Wie eroverheen zou rijden, neemt dan de snelste weg zonder die brug (P.dicht, uit straten.mjs)
+  stand({ jaar, weg = true, uit = new Set(), variant = [], wijk = null, eigen = [], brug = null, dicht = false }) {
     const later = jaar >= OPEN, straks = later && weg, basis = !later ? 'nu' : weg ? 'straks' : 'zonder', A = this.van(basis), L = this.P.plannen.map(p => [this.plan(p, straks), deelKlaar(p, jaar), uit.has(p.id)]);
     for (const [p, d] of L) { const f = later ? d - 1 : d; if (f) this.op(A, p, f); } // de prognose voor later bevat al woningbouw: wat er dan nog niet staat, gaat eraf
     let oever = 0, polder = 0; for (const k of variant) { const v = this.P.var[k]; if (!v) continue; this.op(A, { F: v.F, S: v.spits }, 1, 10); oever ||= v.oever || 0; polder ||= v.weg || 0; } if (wijk) this.op(A, wijk);
     if (brug !== null) { const k = this.P.kies.hefbrug[basis], f = (brug + (basis === 'zonder' ? this.P.F.zonder[this.brug] * 10 - BRUG_NU : 0) - A.F[this.brug]) / (k.F[this.brug] * 10); this.op(A, { F: k.F, S: k.spits }, f, 10); } // al het verkeer dat over de brug gaat groeit of krimpt mee, op de hele route
     for (const [p, d, niet] of L) if (niet && d) this.op(A, p, -d); for (const p of eigen) this.op(A, p);
-    for (const X of [A.F, ...A.S]) for (let i = 0; i < X.length; i++) if (X[i] < 0) X[i] = 0; return { ...A, straks, later, basis, oever, polder };
+    if (dicht) { const d = this.P.dicht[basis]; this.op(A, { F: d.F, S: d.spits }, A.F[this.brug] / (this.P.F[basis][this.brug] * 10), 10); A.F[this.brug] = 0; }
+    for (const X of [A.F, ...A.S]) for (let i = 0; i < X.length; i++) if (X[i] < 0) X[i] = 0; return { ...A, straks, later, basis, oever, polder, dicht };
   }
   // het oordeel over elk kruispunt in de ochtend (0) of avond (1). null: dat kruispunt ligt er dan nog niet, of (niet) het ligt buiten de kaart en dient alleen om te ijken
   kruispunten(A, t) { return this.K.map((k, j) => k.niet || k.straks && !k.straks.soort && !A.straks ? null : beoordeel(k, this.bocht.tabel(A.S[t], j), A.straks)); }
