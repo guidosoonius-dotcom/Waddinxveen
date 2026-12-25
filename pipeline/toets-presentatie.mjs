@@ -34,7 +34,7 @@ console.log('De film');
 }
 console.log('De opmaak');
 { // een naam die de presentatie gebruikt, mag buiten haar eigen deel van stijl.css niet los worden opgemaakt: dan verandert de presentatie ongemerkt mee
-  const lees = f => fs.readFileSync(new URL('../maquette/' + f, import.meta.url), 'utf8'), js = lees('presentatie.js'), stijl = lees('stijl.css').replace(/\/\* heel Waddinxveen \*\//, '@@').replace(/\/\*\s*presentatie:[\s\S]*?@@/, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const lees = f => fs.readFileSync(new URL('../maquette/' + f, import.meta.url), 'utf8'), js = lees('presentatie.js') + lees('verhalen.js'), stijl = lees('stijl.css').replace(/\/\* heel Waddinxveen \*\//, '@@').replace(/\/\*\s*presentatie:[\s\S]*?@@/, '').replace(/\/\*[\s\S]*?\*\//g, '');
   const eigen = new Set([...js.matchAll(/class: ?[^}]*?'([^']*)'/g)].flatMap(m => m[1].split(/\s+/)).filter(k => /^[a-z][\w-]*$/.test(k))), mag = new Set(['kop', 'groot', 'bron']), mis = new Set(); // deze drie krijgen in de presentatie met opzet eigen regels eroverheen
   for (const m of stijl.matchAll(/([^{}]+)\{/g)) for (const q of m[1].split(/,(?![^(]*\))/)) { const deel = q.trim(), namen = [...deel.matchAll(/\.([a-z][\w-]*)/g)].map(x => x[1]); if (namen.length && !/[#@]/.test(deel) && namen.every(k => eigen.has(k)) && !namen.some(k => mag.has(k))) mis.add(deel); }
   eis(eigen.size > 25, 'namen gevonden', eigen.size); eis(!mis.size, 'geen botsende namen in stijl.css', [...mis].join(' | '));

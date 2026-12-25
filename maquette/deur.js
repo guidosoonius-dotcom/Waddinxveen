@@ -62,6 +62,8 @@ export function maakDeur(W) {
       V = []; tel = [0, 0, 0]; tijd = 0; energie = 10 ** (o.stil / 10); o.volg = [tussen(o.q[0]), tussen(o.q[1])]; o.volgF = [tussen(o.qF[0]), tussen(o.qF[1])]; for (const d of [0, 1]) for (const [q, v, f] of [[o.q[d], o.snel / 3.6, 0], [o.qF[d], 4.7, 1]]) { let s = tussen(q) * v; while (s < L) { komt(f ? 'fiets' : soortVan(), d, s); s += Math.max(f ? 4 : 18, tussen(q) * v); } } g.visible = true; if (klinkt) geluid(true); return oud; },
     stop() { g.visible = false; o = null; V = []; if (ac) ac.suspend(); }, geluid, get klinkt() { return klinkt; }, get aan() { return !!o; }, get auto() { return V; },
     stap(dt) { if (!o) return null; let t = Math.min(.25, dt); tijd += t; while (t > 0) { beweeg(Math.min(.05, t)); t -= .05; } teken(Math.min(.25, dt)); return { tel, tijd, dB: 10 * Math.log10(energie) }; },
+    // laat over een paar tellen een vrachtwagen langskomen, zodat je er niet op hoeft te wachten
+    vrachtwagen() { const w = sc - o.snel / 3.6 * 5, c = V.filter(q => !q.d && q.k !== 'fiets').sort((a, b) => Math.abs(a.s - w) - Math.abs(b.s - w))[0]; if (c) Object.assign(c, { k: 'vracht', S: SOORT.vracht, s: Math.max(1, w) }); else komt('vracht', 0, Math.max(1, w)); },
     // voor de toets: laat een uur voorbijgaan zonder beeld
     reken(s) { for (let i = Math.round(s * 10); i--;) beweeg(.1); tijd += s; return tel; },
   };

@@ -1,4 +1,4 @@
-// Presentatie voor het grote scherm: een openingsfilm van Waddinxveen door de jaren en een vaste route langs elf haltes.
+// Presentatie voor het grote scherm. Op het beginscherm kies je een van drie plannen. De Noordkade begint met een film van Waddinxveen door de jaren, elk plan heeft een vaste route langs een paar haltes.
 // Elk cijfer komt bij het openen uit dezelfde rekenmodellen als het paneel. De scène zit in wereld.js, app.js geeft de toestand T en wat hulpjes mee.
 import { OEVERS, GETELD, GOUDAPPEL_BRUG, AANNAMES, TOTAAL_PLAN } from './verkeer.js';
 import { START, EIND, planning } from './planning.js';
@@ -11,11 +11,21 @@ import { GL } from './geluid.js';
 
 const $ = id => document.getElementById(id);
 
+// de plannen op het beginscherm: naam, hoever het is, waar het om gaat, en de plek op de kaart. De route van de Noordkade staat hieronder, die van de twee wegen in verhalen.js
+const PLANNEN = [
+  ['noordkade', 'Noordkade', `Bouw vanaf ${START}`, 'Een nieuwe wijk langs de Gouwe. Kan de hefbrug het extra verkeer aan?', 1590, 1950, 0],
+  ['brugweg', 'Brugweg', 'Nog geen besluit', 'Een smalle weg met veel verkeer. Wat helpt: een knip, een nieuwe weg of allebei?', 2300, 826, 1],
+  ['bentwoudlaan', 'Bentwoudlaan', 'Open eind 2029', 'Een nieuwe weg langs de westkant. Waar wordt het rustiger, en waar drukker?', -400, 1600, -1],
+];
+
 // ---- de presentatie
 export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond, erbij, KEN, app }) {
   const NASTAAN = 9, rust = matchMedia('(prefers-reduced-motion: reduce)').matches, P = W.P, huis = $('presentatie'), kolom = $('pr-kolom'), plint = $('pr-plint'), balk = $('pr-balk'), lijf = document.body;
-  let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0; // plek: 'start', 'film' of het nummer van een stap
+  let aan = false, zelf = false, plek = null, film = null, C = null, tellen = null, oud = null, hoger = false, licht = 0, lichtDoel = 0, zweef = null, tellers = [], vorig = null, wekker = null, beurt = 0, verhaal = 'noordkade', wegen = null, onderweg = false; // plek: 'start', 'film' of het nummer van een stap. verhaal: welk plan
+  const V = {}, gezien = new Set();
   const maat = { u: 10, links: 0, onder: 0, breed: true }, e = maak, mln = v => `€ ${nl(Math.round(Math.abs(v) / 1e6))} miljoen`, zo = n => n < 20 ? nl(n) : nl(rond(n, 10)), klein = v => v <= 500 ? 'minder dan 500' : nl(rond(v, 50)), opsom = L => L.length > 1 ? `${L.slice(0, -1).join(', ')} en ${L.at(-1)}` : L.join('');
+
+  const spits = (g, A) => { const L = g.S.kruispunten(A, 1).map((r, i) => r && { klasse: r.klasse, naam: g.P.K[i].kort }).filter(Boolean).sort((a, b) => b.klasse - a.klasse); return { L, n: L.length, druk: L.filter(r => r.klasse === 1).length, vast: L.filter(r => r.klasse === 2) }; }; // de avondspits op alle kruispunten
 
   // ---- alle cijfers, met het plan zoals het er ligt: de hele wijk in 2045, geen extra verbinding, geen knip
   const wacht = ms => new Promise(k => setTimeout(k, ms));
@@ -29,14 +39,15 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     c.school = Math.round(voorz.B.nodig.s1); c.zorg = Math.round(voorz.B.nodig.zorg); c.lln = voorz.B.lln(EIND);
     const o = new Ontwerp(P); VARIANT.hoger.maak(o); const v = bereken(o, 0, T.geld), p = bouw.af; c.saldo = p.saldo; c.marge = band(p); c.hoger = { won: rond(v.won, 1), bij: rond(bouw.brug(v), 50), saldo: v.saldo }; const telR = (ont, som) => { const L = regels(ont, som).L.filter(r => !r.streven); return [L.filter(r => r.ok).length, L.length]; }; c.regels = telR(bouw.O, p); c.hoger.regels = telR(o, v);
     try { await Promise.race([geluid.laad(), wacht(12000).then(() => { throw new Error('geluid laadt te traag, de route slaat het over'); })]); const wijk = geluid.tel('geen', false, 'geen'); c.geluid = { alles: wijk.n, wijk, knip: geluid.tel('geen', true, 'geen'), hefbrug: geluid.tel('hefbrug', false, 'geen'), dertig: geluid.tel('geen', false, 'dertig') }; } catch (f) { console.error(f); }
-    try { const g = await Promise.race([heel, wacht(12000)]); if (!g) throw new Error('heel Waddinxveen laadt te traag, de route slaat het over'); const stand = o => { const L = g.S.kruispunten(o.nu ? g.stand(o) : g.stand({ jaar: EIND, weg: true, uit: [], eigen: [], wijk: true, ...o }), 1).map((r, i) => r && { klasse: r.klasse, naam: g.P.K[i].kort }).filter(Boolean).sort((a, b) => b.klasse - a.klasse); return { L, n: L.length, druk: L.filter(r => r.klasse === 1).length, vast: L.filter(r => r.klasse === 2) }; }; c.heel = { nu: stand({ nu: true }), zonder: stand({ wijk: false }), met: stand({}) }; } catch (f) { console.error(f); }
+    try { const g = await Promise.race([heel, wacht(12000)]); if (!g) throw new Error('heel Waddinxveen laadt te traag, de route slaat het over'); const stand = o => spits(g, o.nu ? g.stand(o) : g.stand({ jaar: EIND, weg: true, uit: [], eigen: [], wijk: true, ...o })); c.heel = { nu: stand({ nu: true }), zonder: stand({ wijk: false }), met: stand({}) }; } catch (f) { console.error(f); }
     return C = c;
   }
 
   // ---- beelden voor in de kolom
   const getal = (b, onder, van) => e('div', { class: 'getal' }, ...(van === undefined ? [] : [e('em', {}, nl(van)), e('i', { 'aria-label': 'wordt' }, '→')]), e('b', {}, b), e('span', {}, onder));
   const staaf = (naam, deel, waarde, k = '') => { const i = e('i', { class: k }); i.style.setProperty('--b', deel * 100 + '%'); return e('div', { class: 'staaf' }, e('span', {}, naam), e('div', {}, i, e('b', {}, waarde))); };
-  const sleutel = (naam, ...L) => [e('b', {}, naam), ...L.map(([k, t, soort = '']) => { const s = e('span', { class: soort }, t); s.style.setProperty('--k', k); return s; })];
+  const sleutel = (naam, ...L) => [...(naam ? [e('b', {}, naam)] : []), ...L.map(([k, t, soort = '']) => { const s = e('span', { class: soort }, t); s.style.setProperty('--k', k); return s; })];
+  const spitsen = L => e('div', { class: 'spitsen' }, ...L.map(([t, q]) => e('div', {}, e('span', {}, t), e('b', {}, `${q.vast.length} vast, ${q.druk} druk`), e('p', {}, ...q.L.map(r => e('i', { class: 'k' + r.klasse }))))));
   const DRUKTE = () => sleutel('Auto’s per dag', ['#ff5a2a', 'drukker', 'lijn'], ['#19b3b0', 'rustiger', 'lijn']), HARD = () => sleutel('Verkeersgeluid', [GELUID.licht.meer[1], 'luider'], [GELUID.licht.minder[1], 'stiller']);
   const telOp = (el, van, tot, f = nl, na = .5, duur = 1.1) => { if (rust) { el.textContent = f(tot); return; } el.textContent = f(van); tellers.push({ el, van, tot, f, t: -na, duur }); };
 
@@ -72,7 +83,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
       ['over-bos', 'bos', [[1450, 1500, 0], -.55, .86, 3300], () => `De tunnel bij het Gouwebos scheelt hier ${nl(rond(-C.over.bos.scheelt, 50))} auto’s per dag`, () => ['De tunnel helpt vooral Boskoop: daar scheelt het ruim een kwart van het verkeer. De provincie schrapte dit plan in 2026.']],
     ].map(([id, k, kijk, kop, tekst]) => ({ id, h: 4, stel: { over: k || 'geen', lint: true }, kijk, borden: /./, kaart: () => ({ kop: kop(), beeld: OVER, zet: k, tekst: tekst(), sleutel: DRUKTE, bron: 'Auto’s op de hefbrug, berekend in de maquette. ± is een grove schatting. Kosten: provincie Zuid-Holland (Gouwebos) en vergelijkbare projecten elders.' }) })),
     { id: 'heel', h: 5, nodig: 'heel', stel: { tab: 'gemeente' }, kijk: [[800, 60, 0], -.3, .62, 12600], borden: /^$/, kaart: () => ({
-      kop: `In ${EIND} loopt de avondspits op ${nl(C.heel.met.vast.length)} van de ${nl(C.heel.met.n)} kruispunten vast`, beeld: () => e('div', { class: 'spitsen' }, ...[['Nu', C.heel.nu], [`${EIND} zonder de Noordkade`, C.heel.zonder], [`${EIND} met de Noordkade`, C.heel.met]].map(([t, q]) => e('div', {}, e('span', {}, t), e('b', {}, `${q.vast.length} vast, ${q.druk} druk`), e('p', {}, ...q.L.map(r => e('i', { class: 'k' + r.klasse })))))),
+      kop: `In ${EIND} loopt de avondspits op ${nl(C.heel.met.vast.length)} van de ${nl(C.heel.met.n)} kruispunten vast`, beeld: () => spitsen([['Nu', C.heel.nu], [`${EIND} zonder de Noordkade`, C.heel.zonder], [`${EIND} met de Noordkade`, C.heel.met]]),
       tekst: [`Bij ${opsom(C.heel.met.vast.map(r => 'de ' + (r.naam === 'Hefbrug' ? 'hefbrug' : r.naam)))} komen er meer auto’s dan erdoor passen. De Noordkade maakt ${nl(C.heel.met.druk - C.heel.zonder.druk)} andere kruispunten druk.`], sleutel: () => sleutel('Avondspits', ['#0b7a7a', 'vlot'], ['#f0a400', 'druk'], ['#d92d1a', 'vast']),
       bron: 'Berekend in de maquette, met de Bentwoudlaan en vijftien andere bouwplannen. De Sterrenlaan is onzeker: die staat niet in de lijst met volle kruispunten van Goudappel (2019).' }) },
     { id: 'school', h: 6, stel: { tab: 'voorzieningen', loop: 'school' }, kijk: [[1430, 1720, 0], -.8, .9, 2000], borden: /./, kaart: () => ({
@@ -97,53 +108,64 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
       kop: 'Wat als elk blok een laag hoger wordt?', beeld: LAGEN, zet: false, tekst: ['Je kunt elk blok optillen en elk bouwveld veranderen in een park of een school. De maquette rekent alles meteen mee.'], bron: 'Dit is het plan van december 2026.' }) },
     { id: 'bouwen-hoger', h: 9, stel: { tab: 'bouwen', hoger: true }, kijk: [[1575, 1760, 0], -.86, 1.06, 1250], borden: /^$/, kaart: () => ({
       kop: `Een laag hoger geeft ${nl(C.hoger.won - C.won)} woningen erbij, binnen de spelregels`, beeld: LAGEN, zet: true, tekst: [`Er komt een laag bij op elk blok waar dat volgens het plan mag. Dat scheelt ongeveer ${mln(C.hoger.saldo - C.saldo)}, maar het wordt ook drukker op de hefbrug.`], bron: 'Berekend in de maquette. Volgens het raadsvoorstel is er binnen de spelregels ruimte voor ongeveer 2.000 woningen.' }) },
-    { id: 'slot', h: 10, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, extra: ['Cijfers en bronnen', () => location.hash = '#plan'], kaart: () => ({
-      kop: 'Wat wil je uitproberen?', knop: () => e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'),
-      tekst: ['Verander een bouwveld, laat een schip door de brug of verplaats een school.', 'Je ziet meteen wat dat betekent, nog voordat er iets besloten of gebouwd is.'], bron: 'Gemaakt met AI en openbare gegevens. Elke bron en elke aanname is na te lezen.' }) },
+    { id: 'slot', h: 10, stel: { avond: 1 }, kijk: [[1300, 1100, 0], -.72, 1.02, 3300], borden: /^$/, ...slot(['Verander een bouwveld, laat een schip door de brug of verplaats een school. Je ziet meteen wat dat betekent.']) },
   ];
-  const route = () => STAPPEN.filter(s => !s.nodig || C?.[s.nodig]);
+  // elk verhaal eindigt hetzelfde: zelf iets proberen, of een ander plan bekijken
+  function slot(wat) { return { extra: ['Cijfers en bronnen', () => location.hash = '#plan'], kaart: () => ({ kop: 'Wat wil je uitproberen?', knop: () => [e('button', { type: 'button', class: 'groot', onclick: zelfKijken }, 'Zelf aan de slag'), e('button', { type: 'button', class: 'dun', onclick: () => start() }, 'Een ander plan bekijken')], tekst: wat, bron: 'Gemaakt met AI en openbare gegevens. Elke bron en elke aanname is na te lezen.' }) }; }
+  V.noordkade = { haltes: HALTES, stappen: STAPPEN };
+  const route = () => (V[verhaal]?.stappen || []).filter(s => !s.nodig || C?.[s.nodig]);
+  // de twee wegen hebben de hele gemeente nodig. Lukt het laden niet, dan mag het later nog een keer
+  const laadWegen = () => wegen ??= (async () => { await tellen; const gem = await app.laadGemeente(); if (!gem) throw new Error('heel Waddinxveen kon niet laden'); const { maakVerhalen } = await import('./verhalen.js'); Object.assign(V, maakVerhalen({ e, nl, rond, getal, sleutel, spitsen, spits, slot, gem })); return true; })().catch(f => { console.error(f); wegen = null; return false; });
 
   // ---- de maquette klaarzetten
   const schemer = u => { W.U.uLamp.value = u; if (u > 0 && u < 1) W.mengStijl('karton', 'avond', u); else app.zetStijl(u ? 'avond' : 'karton'); }; // van dag naar avond, met straatlantaarns
   const planStand = () => ({ won: TOTAAL_PLAN, jaar: EIND, tab: 'verkeer', stijl: 'karton', over: 'geen', knip: false, groei: 'gelijk', snel: 10, jaren: planning(P.kamers), a: { ...AANNAMES }, geld: { ...GELD }, vz: VZ(), gl: GL(), ontwerp: { o: [], k: null }, st: [] });
-  function stel({ tab = 'verkeer', over = 'geen', knip = false, jaar = EIND, lint = false, avond = 0, hoger: h = false, loop = 'school', maat: m = 'geen' } = {}) {
-    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; if (tab === 'gemeente') Object.assign(T.gm, { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [] }); app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
+  function stel({ tab = 'verkeer', over = 'geen', knip = false, jaar = EIND, lint = false, avond = 0, hoger: h = false, loop = 'school', maat: m = 'geen', gm } = {}) {
+    if (h !== hoger) { hoger = h; bouw.verander(o => h ? VARIANT.hoger.maak(o) : o.terug(), true); } T.kies = null; T.vz.loop = loop; T.vz.gebied = null; T.gl.maat = m; T.gl.kaart = 'verschil'; T.snel = 10; const g = app.gem(), was = T.gm.deel; if (tab === 'gemeente') Object.assign(T.gm, { deel: 'kruispunten', spits: 1, kaart: 'druk', weg: true, wijk: true, uit: [], eigen: [], b: 'straks', r: '', w: 'met', kijk: 'wat' }, gm); if (tab === 'gemeente' && g?.aan && was !== T.gm.deel) g.zetDeel(T.gm.deel);
+    app.zetAlles({ tab, over, knip, jaar }); W.toonLinten(lint); lichtDoel = avond;
   }
   const staand = () => { const v = innerWidth / innerHeight; return v >= 1.3 ? 1 : Math.min(1.9, (1.3 / v) ** .55); }; // op een staand scherm gaat de camera van de film verder weg, anders valt de helft buiten beeld
   const filmt = t => { const [x, y, z, az, pol, r] = CAMERA(t), s = staand(); return [[x - (s - 1) * 150 * Math.max(0, 1 - t / 8), y, z], az, pol, Math.exp(r) * s]; };
   const vrijeMaat = () => { const w = innerWidth - maat.links, h = innerHeight; return maat.breed ? Math.max(1, 1.12 / (w / h)) : 1; }; // op een smaller scherm gaat de camera wat verder weg
-  function kijkNaar([p, az, pol, r], duur) { const v = [p, az, pol, r * vrijeMaat() * (!maat.breed && r > 9000 ? 1.75 : 1)]; // heel Waddinxveen past op een telefoon alleen van verder weg
-    W.vlieg(v, rust ? 0 : duur); W.schaduw(3); zweef = rust ? null : { v, t: 0 }; }
+  function kijkNaar(s, duur) { const ver = ([p, az, pol, r]) => [p, az, pol, s.deur ? r : r * vrijeMaat() * (!maat.breed && r > 5000 ? 1.75 : 1)], v = ver(s.deur ? app.gem().scen.plek() : s.reis ? s.reis(s.reis.duur) : s.kijk); // heel Waddinxveen past op een telefoon alleen van verder weg
+    W.vlieg(s.reis && !rust ? ver(s.reis(0)) : v, rust ? 0 : duur); W.schaduw(3); zweef = rust ? null : { v, t: 0, A: s.deur ? .03 : .09, reis: s.reis && (t => ver(s.reis(t))), duur: s.reis?.duur || 0 }; }
 
   // ---- scherm: kolom, plint en balk
-  const meet = () => { const w = innerWidth, h = innerHeight; maat.breed = w > 860; maat.u = maat.breed ? Math.max(9, Math.min(w / 100, h / 56.25)) : tussen(9, w / 39, 13); lijf.style.setProperty('--u', maat.u + 'px'); lijf.style.setProperty('--m', maat.u / 11); const k = !zelf && typeof plek === 'number', p = !zelf && !k; maat.links = k && maat.breed ? kolom.offsetWidth : 0; maat.onder = k && !maat.breed ? kolom.offsetHeight : p ? plint.offsetHeight : 0; lijf.style.setProperty('--onder', maat.onder + 'px'); app.gemeten(); };
+  const meet = () => { const w = innerWidth, h = innerHeight, was = maat.breed; maat.breed = w > 860; if (was !== maat.breed && aan && !zelf) toonBalk(); maat.u = maat.breed ? Math.max(9, Math.min(w / 100, h / 56.25)) : tussen(9, w / 39, 13); lijf.style.setProperty('--u', maat.u + 'px'); lijf.style.setProperty('--m', maat.u / 11); const k = !zelf && plek !== 'film' && plek !== null, p = !zelf && !k; maat.links = k && maat.breed ? kolom.offsetWidth : 0; maat.onder = k && !maat.breed ? kolom.offsetHeight : p ? plint.offsetHeight : 0; lijf.style.setProperty('--onder', maat.onder + 'px'); app.gemeten(); };
   const knop = (t, f, k = '') => e('button', { type: 'button', class: k, onclick: q => { const b = q.currentTarget; f(); if (!b.matches(':focus-visible')) b.blur(); } }, t);
+  const tekenknop = (naam, pad, f, aan) => { const b = knop('', f, 'teken'); b.innerHTML = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${pad}"/></svg>`; b.title = naam; b.setAttribute('aria-label', naam); if (aan !== undefined) b.setAttribute('aria-pressed', aan); return b; }, VOL = ['M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5', 'M8 3v5H3M19 8h-5V3M14 19v-5h5M3 14h5v5'];
+  const stap = (naam, f) => maat.breed ? knop(naam, f) : tekenknop(naam, naam === 'Vorige' ? 'M14 4l-7 7 7 7' : 'M8 4l7 7-7 7', f); // op een telefoon past de balk zo op een regel
   function toonBalk() {
-    const k = typeof plek === 'number', s = k ? route()[plek] : null, vol = document.fullscreenEnabled ? [knop(document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm', volledig)] : [];
-    balk.replaceChildren(...(plek === 'film' ? [knop(film?.pauze ? 'Verder' : 'Pauze', pauze), knop('Film overslaan', () => naar(0))] : k ? [...(s.extra ? [knop(...s.extra)] : []), knop('Vorige', vorige), knop('Volgende', volgende), knop('Zelf kijken', zelfKijken)] : []), ...vol, knop('Stoppen', stop));
+    const k = typeof plek === 'number', s = k ? route()[plek] : null, hoor = s?.deur && app.gem()?.scen.deur, klank = () => { hoor.geluid(!hoor.klinkt); toonBalk(); }, extra = hoor ? (naam => maat.breed ? knop(naam, klank) : tekenknop(naam, 'M4 8.5v5h3.2L12 18V4L7.2 8.5zM' + (hoor.klinkt ? '15.5 8a4.6 4.6 0 0 1 0 6M18 5.5a8 8 0 0 1 0 11' : '15.5 8.5l5 5M20.5 8.5l-5 5'), klank))(hoor.klinkt ? 'Geluid uit' : 'Geluid aan') : s?.extra && knop(...s.extra), vol = document.fullscreenEnabled && maat.breed ? [tekenknop(document.fullscreenElement ? 'Klein scherm' : 'Volledig scherm', VOL[+!!document.fullscreenElement], volledig)] : [];
+    balk.replaceChildren(...(plek === 'start' ? [] : [knop(maat.breed ? 'Andere plannen' : 'Plannen', () => start())]), ...(plek === 'film' ? [knop(film?.pauze ? 'Verder' : 'Pauze', pauze), knop('Film overslaan', () => naar(0))] : k ? [...(extra ? [extra] : []), stap('Vorige', vorige), stap('Volgende', volgende), ...(plek === laatste() ? [] : [knop('Zelf kijken', zelfKijken)])] : []), ...vol, knop(plek === 'start' ? 'Zelf aan de slag' : 'Stoppen', stop));
   }
   function toonKaart(s) {
     const K = s.kaart(), B = K.beeld, vast = !!B?.maak, zelfde = vast && vorig?.id === B.id, el = zelfde ? vorig.el : vast ? B.maak() : B?.(); if (vast) B.zet(el, K.zet); vorig = vast ? { id: B.id, el } : null;
-    const L = route(), deel = HALTES.map((naam, h) => { const S = L.filter(q => q.h === h), i = S.indexOf(s); return e('button', { type: 'button', title: naam, 'aria-label': `Naar ${naam}`, class: h < s.h ? 'af' : h === s.h ? 'nu' : '', style: `--d:${h < s.h ? 1 : h > s.h ? 0 : (i + 1) / S.length}`, onclick: q => { q.currentTarget.blur(); naar(L.findIndex(q => q.h === h)); } }, e('i')); });
-    const kaart = e('div', { class: 'kaart' }, e('h2', {}, K.kop), ...(el ? [e('div', { class: zelfde ? 'beeld blijft' : 'beeld' }, el)] : []), e('div', { class: 'tekst' }, ...K.tekst.map(t => e('p', {}, t)), ...(K.knop ? [K.knop()] : [])), e('p', { class: 'bron' }, K.bron)); kolom.replaceChildren(kaart, e('div', { id: 'pr-gang', role: 'group', 'aria-label': 'Haltes' }, ...deel)); kolom.scrollTop = 0; $('pr-sleutel').hidden = !K.sleutel; if (K.sleutel) $('pr-sleutel').replaceChildren(...K.sleutel());
+    const L = route(), deel = V[verhaal].haltes.map((naam, h) => { const S = L.filter(q => q.h === h), i = S.indexOf(s); return e('button', { type: 'button', title: naam, 'aria-label': `Naar ${naam}`, class: h < s.h ? 'af' : h === s.h ? 'nu' : '', style: `--d:${h < s.h ? 1 : h > s.h ? 0 : (i + 1) / S.length}`, onclick: q => { q.currentTarget.blur(); naar(L.findIndex(q => q.h === h)); } }, e('i')); });
+    const kaart = e('div', { class: 'kaart' }, e('h2', {}, K.kop), ...(el ? [e('div', { class: zelfde ? 'beeld blijft' : 'beeld' }, el)] : []), e('div', { class: 'tekst' }, ...K.tekst.map(t => e('p', {}, t)), ...(K.knop ? K.knop() : [])), e('p', { class: 'bron' }, K.bron)); kolom.replaceChildren(kaart, e('div', { id: 'pr-gang', role: 'group', 'aria-label': 'Haltes' }, ...deel)); kolom.scrollTop = 0; $('pr-sleutel').hidden = !K.sleutel; if (K.sleutel) $('pr-sleutel').replaceChildren(...K.sleutel());
   }
   function kleed() { // wat er in beeld staat, hangt af van waar je bent
-    const k = typeof plek === 'number'; lijf.classList.toggle('pres', aan); lijf.classList.toggle('zelf', aan && zelf); huis.hidden = !aan || zelf; huis.dataset.waar = k ? 'route' : plek || ''; $('nav-presentatie').replaceChildren(...(zelf ? ['Verder', e('span', { class: 'lang' }, ' met de presentatie')] : ['Presentatie'])); W.oc.enabled = plek !== 'film' || zelf; app.lettermaat(); meet(); if (aan) toonBalk(); if (!aan || zelf) app.kader();
+    const k = typeof plek === 'number'; lijf.classList.toggle('pres', aan); lijf.classList.toggle('zelf', aan && zelf); huis.hidden = !aan || zelf; huis.dataset.waar = k ? 'route' : plek || ''; plekken.hidden = plek !== 'start' || !V.brugweg; for (const b of plekken.children) b.b = b.h = 0; $('nav-presentatie').replaceChildren(...(zelf ? ['Verder', e('span', { class: 'lang' }, ' met de presentatie')] : ['Presentatie'])); W.oc.enabled = plek !== 'film' || zelf; app.lettermaat(); meet(); if (aan) toonBalk(); if (!aan || zelf) app.kader();
   }
   const hash = h => { try { history.replaceState(null, '', '#presentatie' + (h ? '-' + h : '')); } catch { /* in een ingesloten venster mag dit soms niet */ } };
 
   // ---- start, film en route
-  function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles().then(() => { if (aan && plek === 'start') W.toonLinten(false); }); }
-  function start() {
-    film = null; plek = 'start'; vorig = null; stel(); kleed(); hash(''); const v = filmt(0); W.vlieg(v, 0); W.schaduw(4); zweef = rust ? null : { v, t: 0, klein: true };
-    plint.replaceChildren(e('div', { class: 'titel' }, e('h2', {}, 'Waddinxveen verandert. Wat merk je daarvan?'), e('p', {}, 'Zie vooraf wat een nieuwe wijk, een brug of een tunnel doet met het verkeer, de scholen, het geluid en het geld.')), e('div', { class: 'keus2' }, knop('Start de film', () => { groot(); startFilm(); }, 'groot'), knop('Direct naar de gevolgen', () => { groot(); naar(0); }, 'dun'))); meet();
+  function begin() { aan = true; zelf = false; plek = 'start'; oud = JSON.parse(JSON.stringify(app.toestand())); hoger = false; licht = lichtDoel = 0; app.herstel(planStand()); W.toonLinten(false); C = null; tellen = telAlles(); laadWegen().then(ok => { if (ok && aan && plek === 'start' && !onderweg) start(); }); }
+  // het beginscherm: links de drie plannen, op de kaart waar ze liggen. De rest van de gemeente komt erbij zodra die geladen is
+  const plekken = e('div', { id: 'pr-plekken', hidden: '' }, ...PLANNEN.map(([id, naam]) => e('button', { type: 'button', tabindex: -1, 'data-k': id, onclick: () => kies(id) }, naam))); huis.prepend(plekken);
+  const wijst = (id, aan) => { for (const b of huis.querySelectorAll('[data-k]')) b.classList.toggle('wijst', aan && b.dataset.k === id); }; for (const b of plekken.children) wijzer(b); function wijzer(b) { b.onpointerenter = b.onfocus = () => wijst(b.dataset.k, true); b.onpointerleave = b.onblur = () => wijst(b.dataset.k, false); return b; }
+  function start(mis) {
+    const klaar = !!V.brugweg, eerst = plek === 'start' && !film; film = null; beurt++; plek = 'start'; vorig = null; tellers = []; stel(klaar ? { tab: 'gemeente', gm: { kaart: 'plannen' } } : {}); $('pr-sleutel').hidden = true; W.schip.visible = false;
+    kolom.replaceChildren(e('div', { class: 'kaart keuze' }, e('h2', {}, 'Waddinxveen verandert. Wat merk je daarvan?'), e('p', { class: 'inleiding' }, 'Kies een plan. Je ziet vooraf wat het doet met het verkeer, het geluid en de buurt.'), e('div', { class: 'plannen', role: 'group', 'aria-label': 'Kies een plan' }, ...PLANNEN.map(([id, naam, hoever, vraag]) => wijzer(e('button', { type: 'button', 'data-k': id, onclick: () => kies(id) }, e('b', {}, naam), e('em', {}, gezien.has(id) ? 'Bekeken' : hoever), e('span', {}, vraag))))), e('p', { class: 'bron', role: 'status' }, mis || 'Gemaakt met AI en openbare gegevens. Elke bron en elke aanname is na te lezen.')));
+    kleed(); hash(''); if (eerst && !klaar) W.vlieg([[1250, 1250, 0], -.95, .8, 5600 * vrijeMaat()], 0); kijkNaar(klaar ? { kijk: [[600, 1060, 0], -.42, .74, 9700] } : { kijk: [[1250, 1150, 0], -.6, .82, 4700] }, 3);
   }
+  function kies(id) { verhaal = id; groot(); id === 'noordkade' ? startFilm() : naar(0); }
   async function startFilm() {
-    const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; zelf = false; stel(); T.jaar = 2026; app.reken(true); film = { t: 0, pauze: false, k: 0 }; plek = 'film'; vorig = null; zweef = null; lichtDoel = 0; hash('film'); sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false;
-    plint.replaceChildren(e('p', { class: 'bijschrift', 'aria-live': 'polite' }), film.teller = e('div', { class: 'jaar' }, e('b', {}, ''), e('span', {}, ''))); kleed(); filmstap(0);
+    const b = ++beurt, vanaf = plek; verhaal = 'noordkade'; if (!await gereed() || b !== beurt || !aan) return; gezien.add(verhaal); zelf = false; stel(); T.jaar = 2026; app.reken(true); film = { t: 0, pauze: false, k: 0, komt: vanaf === 'start' && !rust }; plek = 'film'; vorig = null; zweef = null; lichtDoel = 0; hash('film'); sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false;
+    plint.replaceChildren(e('p', { class: 'bijschrift', 'aria-live': 'polite' }), film.teller = e('div', { class: 'jaar' }, e('b', {}, ''), e('span', {}, ''))); kleed(); if (film.komt) W.vlieg(filmt(0), 2.4); filmstap(0);
   }
   function filmstap(dt) {
-    const f = film; if (!f.pauze) f.t = Math.min(DUUR, f.t + dt); const t = f.t, i = SCENE.findIndex(s => s > t), tc = rust ? i < 0 ? DUUR : (SCENE[i - 1] + SCENE[i]) / 2 : t, j = JAREN(tc)[0], J = Math.round(j);
+    const f = film; if (f.komt &&= W.vliegt) return; if (!f.pauze) f.t = Math.min(DUUR, f.t + dt); const t = f.t, i = SCENE.findIndex(s => s > t), tc = rust ? i < 0 ? DUUR : (SCENE[i - 1] + SCENE[i]) / 2 : t, j = JAREN(tc)[0], J = Math.round(j);
     if (j !== f.j) { f.j = j; app.zetJaar(j); W.schaduw(1); const n = j <= START ? 0 : Math.ceil((j - START) / 3); if (n !== f.n && f.n !== undefined && t > 60) app.reken(true); f.n = n; }
     if (t >= SCHIP && !f.schip) { f.schip = true; T.snel = 16; sim.open(); } if (t > 69 && T.snel !== 10) T.snel = 10;
     const u = rust ? +(tc > 92) : zacht(...AVOND, t); if (u !== licht) { licht = lichtDoel = u; schemer(u); }
@@ -151,11 +173,15 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     const [b, teller] = f.teller.children, n = bouw.woningen(j), telt = j < 2026 ? `${nl(rond(gebouwen(j), j > 1900 ? 10 : 1))} gebouwen` : n >= 1 ? `${nl(n >= C.won - 1 ? C.won : rond(n, 10))} woningen` : sim.fase ? sim.rood || sim.wacht[0] + sim.wacht[1] > 3 ? `${nl(sim.wacht[0] + sim.wacht[1])} auto’s wachten` : 'de rij is weg' : `${nl(11604)} gebouwen`; if (b.textContent !== String(J)) b.textContent = J; if (teller.textContent !== telt) teller.textContent = telt;
     const q = tekst(C, nl).find(([a, z]) => t >= a && t < z), p = plint.firstChild, s = q ? q[2] : ''; if (p.dataset.t !== s) { p.dataset.t = s; if (s) p.replaceChildren(e('span', {}, s, ...(q[3] ? [e('small', {}, q[3])] : []))); p.classList.toggle('weg', !s); }
   }
+  // de cijfers en, voor de twee wegen, de rest van de gemeente. Zolang dat nog laadt, staat dat op het beginscherm
+  async function gereed() { onderweg = true; try { return await haal(); } finally { onderweg = false; } }
+  async function haal() { const id = verhaal, wacht = () => { if (plek === 'start') { const b = kolom.querySelector(`[data-k=${id}]`); b?.classList.add('bezig'); const q = b?.querySelector('em'); if (q) q.textContent = 'Wordt geladen'; } }; if (!C) wacht(); await tellen; if (V[id]) return true; wacht(); if (await laadWegen()) return true; if (aan && verhaal === id) start('Dit plan kon niet laden. Controleer de internetverbinding en probeer het nog een keer.'); return false; }
   async function naar(i) {
-    const b = ++beurt; if (!C) plint.classList.add('bezig'); await tellen; plint.classList.remove('bezig'); if (b !== beurt || !aan) return; const L = route(), s = L[tussen(0, i, L.length - 1)], eerst = typeof plek !== 'number'; film = null; plek = L.indexOf(s); tellers = []; if (eerst) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; }
-    stel(s.stel); toonKaart(s); kleed(); kijkNaar(s.kijk, eerst ? 3 : 2.6); hash(s.id); if (s.stel?.doe) s.stel.doe();
+    const b = ++beurt; if (!await gereed() || b !== beurt || !aan) return; gezien.add(verhaal); const L = route(), s = L[tussen(0, i, L.length - 1)], eerst = typeof plek !== 'number'; film = null; plek = L.indexOf(s); tellers = []; if (eerst) { sim.fase = null; W.zetHef(0, 0, false); W.schip.visible = false; }
+    const oudDeur = app.gem()?.scen.voordeur; stel(s.stel); toonKaart(s); kleed(); kijkNaar(s, s.deur || oudDeur ? 3.2 : eerst ? 3 : 2.6); hash(s.id); if (s.stel?.doe) s.stel.doe();
   }
-  const laatste = () => route().length - 1, volgende = () => plek === 'start' ? startFilm() : plek === 'film' ? naar(0) : plek < laatste() && naar(plek + 1), vorige = () => plek === 'film' ? start() : plek === 0 ? startFilm() : typeof plek === 'number' && naar(plek - 1);
+  const laatste = () => route().length - 1, eersteNieuwe = () => (PLANNEN.find(q => !gezien.has(q[0])) || PLANNEN[0])[0], begint = () => plek !== 'start' && (verhaal === 'noordkade' ? startFilm() : naar(0));
+  const volgende = () => plek === 'start' ? kies(eersteNieuwe()) : plek === 'film' ? naar(0) : plek < laatste() ? naar(plek + 1) : start(), vorige = () => plek === 'film' || plek === 0 && verhaal !== 'noordkade' ? start() : plek === 0 ? startFilm() : typeof plek === 'number' && naar(plek - 1); // met alleen een klikker loop je zo langs alle drie de plannen
   const pauze = () => { if (!film) return; film.pauze = !film.pauze; toonBalk(); };
   function zelfKijken() { if (typeof plek !== 'number') return; zelf = true; licht = lichtDoel; schemer(licht); app.zetTab(T.tab); zweef = null; $('pr-zwart').hidden = true; kleed(); }
   function verder() { if (!zelf) return; zelf = false; app.herstel(planStand()); hoger = false; vorig = null; naar(plek); }
@@ -163,7 +189,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     if (!aan) return; aan = zelf = false; film = null; beurt++; zweef = null; tellers = []; W.U.uLamp.value = 0; $('pr-zwart').hidden = true; const o = oud, cam = o.cam; oud = null; app.herstel(o); if (cam) { W.vlieg([cam[1], 0, 1, 100], 0); W.cam.position.fromArray(cam[0]); W.oc.target.fromArray(cam[1]); } plek = null; kleed(); wekker?.release?.().catch(() => {}); wekker = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (location.hash.startsWith('#presentatie')) { try { history.replaceState(null, '', '#maquette'); } catch { /* zie hash */ } } app.weergave();
   }
-  function open(h) { if (aan && zelf) { zelf = false; app.herstel(planStand()); hoger = false; vorig = null; } if (!aan) begin(); waker(); const i = STAPPEN.findIndex(s => s.id === h); if (h === 'film') { plek = 'start'; kleed(); startFilm(); } else if (i >= 0) { kleed(); tellen.then(() => naar(Math.max(0, route().indexOf(STAPPEN[i])))); } else start(); }
+  function open(h) { if (aan && zelf) { zelf = false; app.herstel(planStand()); hoger = false; vorig = null; } const nieuw = !aan; if (nieuw) begin(); waker(); verhaal = ['brugweg', 'bentwoudlaan'].find(k => h.startsWith(k)) || 'noordkade'; if (!h || nieuw) start(); if (h === 'film' || h === 'noordkade') startFilm(); else if (h) { const b = beurt; gereed().then(ok => { if (ok && aan && b === beurt) naar(Math.max(0, route().findIndex(s => s.id === h))); }); } }
 
   // ---- volledig scherm, wakker blijven en de muis verbergen
   const groot = () => { if (document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, volledig = () => document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : groot();
@@ -174,7 +200,7 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
   $('doek').addEventListener('pointerdown', () => { zweef = null; }); addEventListener('resize', () => { if (aan) meet(); }); { const r = new ResizeObserver(() => { if (aan && !zelf) meet(); }); r.observe(kolom); r.observe(plint); } // ook als het lettertype later binnenkomt
 
   // ---- toetsen: ook een klikker (PageDown, PageUp, F5, punt) werkt
-  const TOETS = { ArrowRight: volgende, ArrowDown: volgende, PageDown: volgende, Enter: volgende, ' ': () => film ? pauze() : volgende(), ArrowLeft: vorige, ArrowUp: vorige, PageUp: vorige, Home: () => naar(0), End: () => naar(laatste()), Escape: stop, F5: startFilm, b: () => zwart(), '.': () => zwart(), f: volledig }, zwart = () => { $('pr-zwart').hidden = !$('pr-zwart').hidden; };
+  const TOETS = { ArrowRight: volgende, ArrowDown: volgende, PageDown: volgende, Enter: volgende, ' ': () => film ? pauze() : volgende(), ArrowLeft: vorige, ArrowUp: vorige, PageUp: vorige, Home: () => plek !== 'start' && naar(0), End: () => plek !== 'start' && naar(laatste()), Escape: stop, F5: () => plek === 'start' ? volgende() : begint(), 1: () => plek === 'start' && kies(PLANNEN[0][0]), 2: () => plek === 'start' && kies(PLANNEN[1][0]), 3: () => plek === 'start' && kies(PLANNEN[2][0]), b: () => zwart(), '.': () => zwart(), f: volledig }, zwart = () => { $('pr-zwart').hidden = !$('pr-zwart').hidden; };
   addEventListener('keydown', q => {
     if (!aan || q.ctrlKey || q.metaKey || q.altKey) return; const op = document.activeElement?.closest?.('#presentatie button')?.matches(':focus-visible'); if (zelf) { if (q.key === 'PageDown' || q.key === 'PageUp') { q.preventDefault(); q.stopImmediatePropagation(); verder(); } return; } if (op && (q.key === 'Enter' || q.key === ' ')) return;
     const f = TOETS[q.key.length === 1 ? q.key.toLowerCase() : q.key]; if (!f) return; q.preventDefault(); q.stopImmediatePropagation(); if (!$('pr-zwart').hidden && f !== zwart && f !== stop && !/^[b.]$/i.test(q.key)) return zwart(); f();
@@ -185,12 +211,13 @@ export function maakPresentatie({ W, T, sim, bouw, voorz, geluid, maak, nl, rond
     if (!aan) return;
     if (film) filmstap(dt); else if (!zelf) {
       if (licht !== lichtDoel) { licht = rust ? lichtDoel : lichtDoel > licht ? Math.min(lichtDoel, licht + dt / 1.6) : Math.max(lichtDoel, licht - dt / 1.6); schemer(zacht(0, 1, licht)); }
-      if (zweef && !W.vliegt) { zweef.t += dt; const [p, az, pol, r] = zweef.v, A = zweef.klein ? .05 : .09; W.vlieg([p, az + A * Math.sin(zweef.t / 9), pol, r], 0); }
+      if (zweef && !W.vliegt) { zweef.t += dt; if (zweef.t < zweef.duur) W.vlieg(zweef.reis(zweef.t), 0); else { const [p, az, pol, r] = zweef.v; W.vlieg([p, az + zweef.A * Math.sin((zweef.t - zweef.duur) / 9), pol, r], 0); } }
     }
+    if (plek === 'start' && !zelf && !plekken.hidden) PLANNEN.forEach(([, , , , x, y, kant], i) => { const b = plekken.children[i], p = W.scherm(x, y, 0), w = b.b ||= b.offsetWidth, h = b.h ||= b.offsetHeight, l = Math.max(maat.links + 8, Math.min(innerWidth - w - 8, p.x - w * (.5 - .36 * kant))); b.style.transform = `translate(${l.toFixed(1)}px,${(p.y - h - 1.6 * maat.u).toFixed(1)}px)`; b.style.setProperty('--s', (p.x - l).toFixed(1) + 'px'); });
     for (const q of tellers) { q.t += dt; const u = tussen(0, q.t / q.duur, 1), s = q.f(q.van + (q.tot - q.van) * (1 - (1 - u) ** 3)); if (q.el.textContent !== s) q.el.textContent = s; } tellers = tellers.filter(q => q.t < q.duur);
     if (!zelf) { const x = -maat.links / 2, y = maat.onder / 2, k = W.kader, s = rust ? 1 : Math.min(1, dt * 3.2); k.x = Math.abs(x - k.x) < .5 ? x : k.x + (x - k.x) * s; k.y = Math.abs(y - k.y) < .5 ? y : k.y + (y - k.y) * s; }
   });
   $('nav-presentatie').addEventListener('click', q => { if (zelf) { q.preventDefault(); verder(); } });
 
-  return { open, stop, maat, naar, startFilm, zelfKijken, verder, get aan() { return aan; }, get toont() { return aan && !zelf; }, get zelf() { return zelf; }, get plek() { return plek; }, get oud() { return oud; }, get film() { return film; }, get C() { return C; }, get kaal() { return aan && !zelf && typeof plek === 'number' && !!route()[plek].kaal; }, get route() { return route(); }, klaar: () => tellen, filmNaar: t => { film.t = t; filmstap(0); }, bord: L => { if (typeof plek !== 'number') return false; const s = route()[plek]; return s.borden.test(L.e.textContent); } };
+  return { open, stop, maat, naar, startFilm, kies, start, get verhaal() { return verhaal; }, get wegen() { return laadWegen(); }, zelfKijken, verder, get aan() { return aan; }, get toont() { return aan && !zelf; }, get zelf() { return zelf; }, get plek() { return plek; }, get oud() { return oud; }, get film() { return film; }, get C() { return C; }, get kaal() { return aan && !zelf && typeof plek === 'number' && !!route()[plek].kaal; }, get route() { return route(); }, klaar: () => tellen, filmNaar: t => { film.komt = false; film.t = t; filmstap(0); }, bord: L => { if (typeof plek !== 'number') return false; const s = route()[plek]; return !!s.borden?.test(L.e.textContent); } };
 }
