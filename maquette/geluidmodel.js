@@ -12,7 +12,8 @@ const NUL = [0, 0, 0, 0, 0, 0, 0, 0], KEPER = [8.3, 8.7, 7.8, 5.0, 3.0, -0.7, 0.
 export const WEGDEK = {
   asfalt: [[NUL, 0], [NUL, 0]],
   klinkers: [[KEPER, 2.5], [KEPER, 2.5]],                                       // elementenverharding in keperverband
-  stil: [[[0.4, -1.3, -1.3, -0.4, -5.0, -7.1, -4.9, -3.3], -1.5], [NUL, 0]],    // dunne geluidreducerende deklaag type B, alleen vanaf 40 km/u. Voor vrachtwagens reken ik geen winst (AANNAME)
+  stil: [[[3.6, 0.4, -2.7, -2.0, -5.2, -5.4, -2.7, -2.5], -9.8], [[0.7, -0.1, -0.4, -1.4, -2.7, -2.7, -1.7, -1.9], -8.5]], // dunne geluidreducerende deklaag type B, vanaf 40 km/u: het gemiddelde over de jaren dat het er ligt. De tabel die sinds 1 januari 2024 geldt (Staatscourant 2023, 35239)
+  mengsel: [[[-2.0, -2.5, -1.7, -0.6, -3.2, -3.9, -4.5, -4.8], -4], [[-2.7, -2.4, -1.8, -2.0, -3.1, -3.5, -3.1, -4.4], 1.4]], // SMA-NL8 G+, het 'Gelders Mengsel' dat de provincie bij de Bentwoudlaan wil gebruiken, 50 tot 80 km/u (RIVM, wegdekcorrecties van 23 juli 2024, nummer 26)
 };
 // Hoe het verkeer over de dag is verdeeld en hoeveel vrachtwagens erbij zijn: deel van het etmaal per uur overdag (7-19), 's avonds (19-23) en 's nachts (23-7).
 // Uit het verkeersmodel van de provincie (RVMH 3.1, akoestisch onderzoek N207-Zuid 2022): wegvak 73 (straat), 70 (doorgaande weg) en 60 (provinciale weg)

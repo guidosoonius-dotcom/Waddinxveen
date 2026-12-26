@@ -24,7 +24,7 @@ export const M2 = weeg(MIX, 'bvo'), NORM = weeg(MIX, 'norm'); // gemiddeld 119,3
 // ---- kosten
 export const KOST = {
   bouw: 1708,          // € per m2 vloer, appartementen tot 6 lagen (kengetallentabel bouwkosten 2026). In die tabel maakt de hoogte tussen 4 en 10 lagen weinig uit
-  bij: .30,            // advies, leges, rente, winst en risico, boven op de bouwkosten. AANNAME, gemeenten rekenen met 25 tot 35%
+  bij: .30,            // advies, leges, rente, winst en risico, boven op de bouwkosten. AANNAME, gemeenten rekenen met 25 tot 30%
   // gebiedskosten per woning op oude bedrijventerreinen, prijspeil 2023, bij 62 woningen per hectare (EIB, maart 2026, 26 projecten met Woningbouwimpuls). Hier per m2 plangebied, want extra lagen maken de grond niet duurder
   kopen: 30600, aanleg: 14900, maatregelen: 11200, plannen: 6900, dichtheid: 62 / 10000,
   index: 1.08,         // van 2023 naar 2026. AANNAME, afgeleid uit twee kengetallentabellen

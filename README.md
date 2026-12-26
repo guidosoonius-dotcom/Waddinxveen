@@ -113,6 +113,7 @@ node pipeline/toets-budget.mjs                   # geld en spelregels, plus verg
 node pipeline/toets-voorzieningen.mjs            # scholen, zorg, groen en looproutes, plus vergelijking met de gemeente en het CBS
 RUW=ruw node pipeline/toets-geluid.mjs           # geluid en lucht, plus vergelijking met de provincie en het Actieplan geluid (zonder RUW alleen het model)
 node pipeline/toets-presentatie.mjs              # de film: aantallen gebouwen per jaar en een rustige camera
+node pipeline/toets-pagina.mjs                   # de tabellen op de pagina: staat er wat de maquette uitrekent
 node pipeline/ijken.mjs                          # het verkeer van nu tegen 19 telpunten (pipeline/tellingen.json)
 node pipeline/bandbreedte.mjs                    # hoe gevoelig de uitkomst is voor de aannames
 ```

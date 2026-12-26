@@ -12,7 +12,7 @@ const RIJEN = [['geen', false, 'geen', 'Alleen de wijk'], ['geen', true, 'geen',
 const MAATTEKST = {
   geen: 'Twee keer zoveel auto’s is maar 3 dB meer. Langzamer rijden of stil asfalt helpt daarom vaak meer dan minder auto’s.',
   dertig: '30 km/u op alle straten van de gemeente waar je nu 50 mag. Gerekend is met 35 km/u, omdat niet iedereen zich eraan houdt. Dat doet het verkeersmodel van de provincie ook. In de praktijk kan het minder schelen: in Amsterdam werd het in het eerste jaar gemiddeld maar 1,5 dB stiller. Auto’s die een andere weg kiezen, tellen niet mee.',
-  stil: 'Stil asfalt op alle straten van de gemeente waar je 50 mag. Dat scheelt bijna 3 dB zolang het nieuw is. Het slijt sneller dan gewoon asfalt en doet weinig voor vrachtwagens.',
+  stil: 'Stil asfalt op alle straten van de gemeente waar je 50 mag. Dat scheelt ongeveer 2 dB, gemiddeld over de jaren dat het er ligt. Nieuw scheelt het meer. Het slijt sneller dan gewoon asfalt en doet minder voor vrachtwagens.',
 };
 
 export function maakGeluid({ W, T, D, net, bouw, maak, nl, rond, knoppen, bewaar, stroom, zetVariant, label, uitk }) {
