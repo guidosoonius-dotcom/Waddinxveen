@@ -9,8 +9,11 @@ const deel = (o, uitO, a, uitA) => [[o * uitO * 2, a * uitA * 2], [o * (1 - uitO
 export const SPITS = { woon: deel(.08, .68, .09, .37), werk: deel(.06, .28, .095, .65), door: deel(.074, .5, .093, .5) };
 export const PAE = 1.08;               // vrachtauto's tellen voor twee: zo'n 5% vrachtverkeer
 const FIETS = .9;                      // tak van een rotonde waar fietsers met voorrang oversteken: AANNAME
-const UIT = .4;                        // hoeveel je op een rotonde merkt van wie er vlak voor je af gaat: .4 bij zo'n 15 meter tussen afrit en oprit (Bovy)
-const VERLIES = 3.5, VOL = .9;         // lichten: seconden die per groene fase verloren gaan, en hoe vol een groene fase mag zitten
+// Rotondes: de formule van de provincie (Meerstrooksrotondeverkenner 1.25a, tabel 2, middenberm van 2,5 meter). Gemeten op Nederlandse rotondes, en ook gebruikt in het MER van de N207 Zuid.
+// Per strook ernaartoe: plaats per uur, hinder van wie er langsrijdt (op de drukste en op de rustigste strook van de rotonde) en van wie er vlak voor je af gaat
+const RING = { een: [1550, .85, 0, .22], links: [1550, .82, 0, .21], rechts: [1550, .82, 0, .14], zij: [1500, .81, .68, .21] }, VRIJ = 1800; // zij: je kruist twee stroken. VRIJ: een eigen strook langs de rotonde
+export const LICHTEN = { wissel: 5, over: 8, vol: .9, rond: 150 }; // lichten: seconden die verloren gaan per keer wisselen (geel, even alles rood, optrekken) en per rondje aan overstekende fietsers en voetgangers (over, bij kruispunten waar zij gelijkvloers oversteken), hoe vol een groene fase mag zitten en het langste rondje.
+// Zo gekozen dat de Vredenburghlaan in 2035 past bij de berekening van de provincie (COCON, verkeersrapport bij het MER van de N207 Zuid, 2022): een rondje van 112 seconden in de ochtend en 133 in de avond, hier 104 en 127
 // kritisch hiaat en volgtijd in seconden (Highway Capacity Manual 2000): linksaf van de hoofdweg, en vanuit de zijweg rechtsaf, rechtdoor en linksaf
 const GAT = { af: [4.1, 2.2], r: [6.2, 3.3], d: [6.5, 4], l: [7.1, 3.5] };
 
@@ -23,11 +26,17 @@ const som = L => L.reduce((s, x) => s + x, 0);
 // Kruisen twee bewegingen elkaar, of komen ze op dezelfde tak uit? Rij rond: per tak eerst wie aankomt, dan wie weggaat
 const botst = ([i, j], [k, l]) => { if (i === k) return false; if (j === l) return true; const a = Math.min(2 * i, 2 * j + 1), b = Math.max(2 * i, 2 * j + 1), in_ = p => p > a && p < b; return in_(2 * k) !== in_(2 * l + 1); };
 
-function rotonde(K, Q) { // Bovy: hoe meer er langs je rijdt, hoe minder je erbij kunt. Twee stroken op de rotonde hinderen minder (.7) en twee stroken ernaartoe geven anderhalf keer zoveel plaats (1/.65)
-  const n = K.takken.length; return K.takken.map(([, , s], i) => {
-    let ring = 0; Q.forEach((R, j) => R.forEach((q, k) => { const tot = (j - k + n) % n || n, hier = (j - i + n) % n; if (hier && hier < tot) ring += q; }));
-    const q = som(Q[i]), af = som(Q.map(R => R[i])), twee = s === '2', c = Math.max(90, (1500 - 8 / 9 * ((K.ring === 2 ? .7 : 1) * ring + (K.ring === 2 ? .4 : UIT) * af)) / (twee ? .65 : 1) * (K.fiets === 1 || K.fiets?.includes(i) ? FIETS : 1)); return { q, c, vol: q / c, wacht: wacht(q, c) };
-  });
+// ring: hoeveel stroken de rotonde heeft waar tak i erop komt. af: takken met twee stroken eraf. Een strook met een hoofdletter loopt los langs de rotonde. Wie links voorsorteert rijdt op de binnenste strook, tot er een nieuwe strook binnenin bij komt (ring 1)
+function rotonde(K, Q) {
+  const n = K.takken.length, L = K.takken.flatMap(([, , s], i) => s.split(' ').map((w, k, W) => ({ i, k, los: w !== '1' && w !== w.toLowerCase(), twee: W.filter(v => v === '1' || v === v.toLowerCase()).length > 1, links: k > 0 && k === W.length - 1, naar: w === '1' ? K.takken.map((_, j) => j).filter(j => j !== i) : [...w.toLowerCase()].map(c => naar[c](i, n)), q: K.takken.map(() => 0) }))), ring = i => K.ring?.[i] ?? 1;
+  const over = (j, k, i) => { const tot = (j - k + n) % n || n, hier = (j - i + n) % n; return hier && hier < tot; }, binnen = (s, tot) => { if (!s.links || !s.twee) return false; for (let h = 1; h <= tot; h++) if (ring((s.i - h + 2 * n) % n) === 1) return false; return true; };
+  Q.forEach((R, i) => R.forEach((q, j) => { if (i === j || !q) return; const M = L.filter(s => s.i === i && s.naar.includes(j)), S = M.length ? M : L.filter(s => s.i === i); S.forEach(s => s.q[j] = q / S.length); }));
+  const keren = L.length > n ? 12 : 1; for (let t = 0; t < keren; t++) { // hoeveel er op een strook past, hangt af van de andere stroken. Wie kan kiezen, neemt de rustigste
+    for (const s of L) { if (s.los) { s.c = VRIJ; continue; } let bi = 0, bu = 0, af = 0; for (const v of L) if (!v.los) v.q.forEach((q, j) => { if (!q) return; if (over(v.i, j, s.i)) { if (binnen(v, (v.i - s.i + n) % n)) bi += q; else bu += q; } if (j === s.i && !(K.af?.includes(j) && !binnen(v, (v.i - j + n) % n - 1))) af += q; });
+      const dubbel = ring(s.i) === 2, [c, x, y, z] = RING[dubbel && (!s.twee || s.links) ? 'zij' : !s.twee ? 'een' : s.links ? 'links' : 'rechts']; s.c = Math.max(90, (c - (dubbel && s.twee && !s.links ? x * bu : dubbel ? x * Math.max(bi, bu) + y * Math.min(bi, bu) : x * (bi + bu)) - z * af) * (K.fiets === 1 || K.fiets?.includes(s.i) ? FIETS : 1)); }
+    if (t < keren - 1) for (let i = 0; i < n; i++) { const S = L.filter(s => s.i === i), vol = s => som(s.q) / s.c; if (S.length < 2) continue; Q[i].forEach((q, j) => { const M = S.filter(s => s.naar.includes(j)); if (M.length < 2 || !q) return; const [a, b] = M, vast = s => som(s.q) - s.q[j], x = (q + vast(b) - vast(a) * b.c / a.c) / (1 + b.c / a.c), v = Math.max(0, Math.min(q, x)); a.q[j] = (a.q[j] + v) / 2; b.q[j] = q - a.q[j]; }); }
+  }
+  return K.takken.map((_, i) => { const S = L.filter(s => s.i === i), q = som(Q[i]), t = som(S.map(s => som(s.q) * wacht(som(s.q), s.c))); return { q, c: som(S.map(s => s.c)), vol: Math.max(...S.map(s => som(s.q) / s.c)), wacht: q ? t / q : wacht(0, S[0].c) }; });
 }
 
 function voorrang(K, Q) { // wie van opzij komt, wacht op een gat in de stroom
@@ -52,21 +61,21 @@ function lichten(K, Q) {
   const { L, G } = stroken(K), n = K.takken.length, q = L.map(() => 0), y = i => q[i] / (L[i].w.length > 1 ? L[i].w.includes('l') && K.deel ? 1500 : 1750 : L[i].w === 'd' ? 1900 : 1700);
   K.takken.forEach((_, i) => { const mijn = L.map((s, k) => s.i === i ? k : -1).filter(k => k >= 0); if (!mijn.length) return; const eis = Q[i].map((v, j) => ({ v, k: mijn.filter(k => L[k].naar.includes(j)) })).filter(e => e.v > 0).map(e => ({ ...e, k: e.k.length ? e.k : mijn })).sort((a, b) => a.k.length - b.k.length);
     for (let t = 0; t < 20; t++) for (const e of eis) { const s = e.v / 20; let b = e.k[0]; for (const k of e.k) if (y(k) < y(b)) b = k; q[b] += s; } }); // wie kan kiezen, neemt de rustigste strook
-  let ronde = 0, Y = 0, verlies = VERLIES * 2, belast = 0; for (const m of G) { let s = 0, f = 0; L.forEach((_, i) => { if (m >> i & 1) { s += y(i); f++; } }); const t = f * VERLIES, r = s >= VOL * .995 ? 999 : t / (1 - s / VOL); if (r > ronde) { ronde = r; Y = s; verlies = t; } belast = Math.max(belast, s / (VOL * (1 - t / 120))); }
-  const C = Math.min(120, Math.max(40, ronde)), x = Math.max(.35, Y / (1 - verlies / C)); // elke strook krijgt zoveel groen dat ze allemaal even vol zitten
+  const { wissel, over, vol: VOL, rond } = LICHTEN, extra = K.over ? over : 0; let ronde = 0, Y = 0, verlies = wissel * 2 + extra, belast = 0; for (const m of G) { let s = 0, f = 0; L.forEach((_, i) => { if (m >> i & 1) { s += y(i); f++; } }); const t = f * wissel + extra, r = s >= VOL * .995 ? 999 : t / (1 - s / VOL); if (r > ronde) { ronde = r; Y = s; verlies = t; } belast = Math.max(belast, s / (VOL * (1 - t / 120))); }
+  const C = Math.min(rond, Math.max(40, ronde)), x = Math.max(.35, Y / (1 - verlies / C)); // elke strook krijgt zoveel groen dat ze allemaal even vol zitten
   const S = L.map((s, i) => { const u = Math.min(.9, Math.max(6 / C, y(i) / x)), c = u * q[i] / Math.max(1e-6, y(i)) || 300, v = q[i] / c; return { i: s.i, q: q[i], c, vol: v, wacht: C * (1 - u) ** 2 / 2 / (1 - Math.min(v, 1) * u) + 900 * (v - 1 + Math.sqrt((v - 1) ** 2 + 4 * v / c)) }; });
   const uit = K.takken.map((_, i) => { const m = S.filter(s => s.i === i), t = som(m.map(s => s.q)); return { q: t, c: som(m.map(s => s.c)), vol: Math.max(0, ...m.map(s => s.vol)), wacht: t ? som(m.map(s => s.q * s.wacht)) / t : 0 }; }); uit.ronde = ronde; uit.belast = belast; uit.n = n; return uit;
 }
 
 export const SOORT = { rotonde, voorrang, lichten };
-export const KLASSEN = [['vlot', 'Goed doorrijden'], ['druk', 'Druk'], ['vast', 'Loopt vast']];
-// Vast: er komen meer auto's dan erdoor passen (bij lichten: ook niet met rondjes van twee minuten). De rij groeit dan de hele spits door.
-// Druk: je wacht lang, vanaf niveau D van de Highway Capacity Manual. Met lichten telt het gemiddelde van iedereen (35 seconden), anders de tak waar je het langst wacht (25 seconden)
-const GRENS = { lichten: 35, anders: 25 }, trap = (w, v, g) => v >= 1 ? 2 : w >= g ? 1 : 0;
+export const KLASSEN = [['vlot', 'Goed doorrijden'], ['druk', 'Druk'], ['vol', 'Overvol']];
+// De maatstaf van de provincie (milieurapport N207 Zuid, verkeer en vervoer, 2022, tabel 7). Druk heet daar overbelast: een rotonde zit voor 85% vol, of een rondje van de verkeerslichten duurt 90 seconden.
+// Overvol heet daar zwaar overbelast: meer dan 100% vol, of een rondje van meer dan 120 seconden. Voor kruispunten met voorrang noemt de provincie geen maat. AANNAME: dezelfde als voor een rotonde
+const MAAT = { lichten: [90, 120], anders: [.85, 1] }, trap = (v, [druk, vol]) => v > vol ? 2 : v >= druk ? 1 : 0;
 // K: het kruispunt, Q: auto's per uur van tak i naar tak j. Geeft per tak de drukte en de wachttijd, en een oordeel over het geheel
 export function beoordeel(K, Q, straks = false) {
-  if (straks && K.straks) K = K.later ??= { ...K, ...K.straks }; const soort = K.soort, T = SOORT[soort](soort === 'rotonde' && K.takken.some(t => t[2].length > 1) ? { ...K, takken: K.takken.map(t => [t[0], t[1], '1']) } : K, Q.map(R => R.map(q => q * PAE))), q = som(T.map(t => t.q));
-  const gem = q ? som(T.map(t => t.q * t.wacht)) / q : 0, kl = soort === 'lichten' ? T.map(() => trap(gem, T.belast, GRENS.lichten)) : T.map(t => t.q < 15 ? 0 : trap(t.links ?? t.wacht, t.vol, GRENS.anders));
+  if (straks && K.straks) K = K.later ??= { ...K, ...K.straks }; const soort = K.soort, T = SOORT[soort](K, Q.map(R => R.map(q => q * PAE))), q = som(T.map(t => t.q));
+  const gem = q ? som(T.map(t => t.q * t.wacht)) / q : 0, kl = soort === 'lichten' ? T.map(() => trap(T.ronde, MAAT.lichten)) : T.map(t => t.q < 15 ? 0 : trap(t.vol, MAAT.anders));
   T.forEach((t, i) => { t.q /= PAE; t.c /= PAE; t.klasse = kl[i]; }); const druk = T.reduce((m, t, i) => t.q >= 15 && (t.wacht > (T[m]?.wacht ?? -1) || m < 0) ? i : m, -1); // druk: de tak waar je het langst wacht
   return { soort, takken: T, q: q / PAE, wacht: gem, langst: druk < 0 ? 0 : T[druk].wacht, druk, klasse: Math.max(...kl), vol: soort === 'lichten' ? T.belast : Math.max(...T.map(t => t.vol)), ronde: T.ronde };
 }

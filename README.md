@@ -5,8 +5,9 @@ buurt: de nieuwe wijk op de Noordkade, een oplossing voor de drukke Brugweg, de 
 maanden dichtgaat voor onderhoud. Alles rust op open data en openbare stukken, zonder oordeel over de plannen.
 
 Op de Noordkade bouw je de wijk uit het stedenbouwkundig plan van december 2026, laat je een schip door de hefbrug en
-zie je hoe lang de rij wordt en hoe die door het verkeerslicht op de N207 weer oplost. Je vergelijkt een brug en drie tunnels op kosten en effect, met en zonder een knip in de
-weg. De verkeerscijfers staan naast die van Goudappel en de provincie.
+zie je hoe lang de rij wordt en hoe die door het verkeerslicht op de N207 weer oplost. Je vergelijkt een brug en drie
+tunnels op kosten en effect, met en zonder een knip in de weg. De verkeerscijfers staan naast die van Goudappel en de
+provincie.
 
 Je kunt elk bouwveld veranderen: hoger, lager, een park, voorzieningen of een andere verdeling van woningen. De
 maquette rekent grondprijs, bouwkosten en opbrengst mee en toetst het ontwerp aan de spelregels van het plan. Het geld
@@ -29,6 +30,9 @@ op een groot scherm. De Noordkade begint met een film van 1850 tot 2045. De cijf
 rest van de maquette. Met Zelf aan de slag ga je naar de maquette. Die open je ook rechtstreeks, met `#maquette`.
 
 Lees [`docs/plan.md`](docs/plan.md) voor de uitkomsten, de aannames, de bronnen en wat nog onzeker is.
+
+Klopt het wel? Op de pagina Cijfers en bronnen staan onder `#kritisch` de kritische vragen, en een tabel met de maquette
+naast de cijfers van de gemeente, de provincie en Goudappel. Ook waar die niet met elkaar kloppen.
 
 ![De Noordkade in hout, de rest van Waddinxveen in karton](maquette/beeld/wijk.jpg)
 

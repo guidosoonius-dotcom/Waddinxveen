@@ -14,14 +14,15 @@ export const AANNAMES = {              // startwaarden; elk schuifje in de maque
   mijden: 3,                           // minuten die mensen willen omrijden om de brug te mijden
   spits: 8.5,                          // % van het etmaal in het drukste uur
   richting: 55,                        // % in de drukste richting, in de avondspits het dorp in
-  licht: 1200,                         // auto's per uur van en naar de hefbrug, beide kanten samen, die het verkeerslicht op de N207 aankan (zie LICHT)
+  licht: 1150,                         // auto's per uur van en naar de hefbrug, beide kanten samen, die het verkeerslicht op de N207 aankan (zie LICHT)
   dicht: 5,                            // minuten dat de weg dicht is per opening
-  tussen: 24,                          // minuten van opening tot opening: in de avondspits (twee uur) gaat de brug gemiddeld vijf keer open (milieurapport N207 Zuid, verkeer en vervoer, 2022, met de openingen van mei 2019)
+  tussen: 60,                          // minuten van opening tot opening: in de avondspits (twee uur) ging de brug in het najaar van 2026 ongeveer twee keer per werkdag open (routly.nl). De provincie rekende in 2022 met vijf keer, het gemiddelde van mei 2019. Dat is om de 24 minuten
 };
-// Het verkeerslicht op de N207 staat 36 meter van het midden van de brug. Iedereen die over de brug komt of erheen wil, moet erlangs. De 1.200 volgt uit het kruispuntmodel (kruispunten.js, getoetst in pipeline/toets-kruispunten.mjs):
-// een rondje van 120 seconden, min 14 seconden om te wisselen, min het groen voor de N207 zelf en de Brugweg. Met rondjes van 90 of 150 seconden wordt het 1.100 of 1.250. AANNAME: hoe het licht echt staat afgesteld, is niet openbaar.
+// Het verkeerslicht op de N207 staat 36 meter van het midden van de brug. Iedereen die over de brug komt of erheen wil, moet erlangs. Hoe het licht staat afgesteld, is niet openbaar te vinden. De 1.150 is dus een AANNAME, van twee kanten benaderd (pipeline/toets-kruispunten.mjs):
+// met rondjes van 100 tot 160 seconden, waarvan er 16 tot 32 opgaan aan wisselen en aan overstekende fietsers, kan het licht 950 tot 1.300 auto's aan. En in de Wegenscan van de gemeente zit dit kruispunt in 2021 voor 80 tot 90% vol. Daarbij past 1.050 tot 1.200.
 // Bij 13.400 auto's per dag gaat de rij zo de hele spits niet meer weg. Dat zag de provincie ook in haar simulatie van 2022.
-export const LICHT = { rondje: 120, rustig: 90, wissel: 3.5, stroom: 1620, rechts: .215, vlot: 1000 }; // seconden per rondje (na een opening en normaal), seconden verlies per keer wisselen, en auto's per uur per rijstrook als het groen is
+export const LICHT = { rondje: 150, rustig: 120, wissel: 5, stroom: 1620, rechts: .215, vlot: 1000 }; // seconden per rondje (na een opening en normaal), seconden verlies per keer wisselen, en auto's per uur per rijstrook als het groen is
+// Zonder open brug, met een tunnel bij de hefbrug, komen er rond de 1.400 auto's in het drukste uur: meer dan de 1.150. Een tunnel vraagt dus ook om een ander kruispunt.
 // rechts: het deel dat vanaf Boskoop rechtsaf het dorp in gaat. Die auto's krijgen groen samen met twee andere richtingen. Zij zijn dus zo weg, met vlot auto's per uur
 
 export const BEDRIJF_NU = 2700;        // ritten van en naar het gebied zoals het nu is (Goudappel)
@@ -62,6 +63,10 @@ export const OEVERS = {
 };
 // [minuten op de nieuwe verbinding, minuten op de hefbrug] die mensen willen omrijden om die route te mijden
 export const weerstand = (o, mijden) => o.vrij ? [0, mijden * o.rem] : [mijden * (o.rem || 0), mijden];
+// hoelang de rij blijft staan, als marge in minuten: 17 wordt [15, 20], 50 wordt [40, 50]. De rijdende auto's (simulatie.js) zijn een lange rij tot een vijfde eerder kwijt dan de formule van wachtrij()
+export const marge = m => { const op5 = (x, f) => f(x / 5) * 5; return m < 8 ? [Math.max(1, Math.round(m))] : m < 25 ? [op5(m, Math.floor), op5(m, Math.floor) + 5] : [op5(m * .8, Math.floor), op5(m, Math.round)]; };
+// en hoeveel langer in woorden: '15% langer', 'ongeveer twee keer zo lang'. Bij een lange rij de ondergrens, want dan telt elke auto die het licht meer of minder aankan zwaar
+export const keer = f => f < 1.35 ? `${Math.round((f - 1) * 20) * 5}% langer` : `${f < 1.75 ? 'ongeveer anderhalf' : f < 2.5 ? 'ongeveer twee' : 'minstens ' + (['twee', 'drie', 'vier', 'vijf'][Math.round(f) - 3] || 'vijf')} keer zo lang`;
 export const GEEN_RIJ = { uur: 0, n: 0, herstel: 0, achteraan: 0, rest: 0, over: () => 0, verlies: 0 };
 
 // Routekeuze. Niet iedereen neemt dezelfde weg: er zijn twaalf soorten automobilisten, elk met een eigen voorkeur per straat. Per soort is er een snelste route met en een zonder de hefbrug,

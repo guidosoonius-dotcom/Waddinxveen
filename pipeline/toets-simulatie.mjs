@@ -1,21 +1,21 @@
 // node pipeline/toets-simulatie.mjs — vergelijkt de auto-voor-auto simulatie met de rekenformule voor de wachtrij, en kijkt het verkeerslicht op de N207 na
 // met een aantal woningen erachter toetst hij alleen dat, met 'rest' alles behalve de brugopeningen. Zo kunnen ze naast elkaar lopen
 import fs from 'fs'; import assert from 'assert';
-import { Net, wachtrij, vraag, AANNAMES, BRUG_NU, LICHT } from '../maquette/verkeer.js'; import { Simulatie } from '../maquette/simulatie.js';
-const lees = f => JSON.parse(fs.readFileSync(new URL('../maquette/data/' + f, import.meta.url))), p = lees('plan.json'), wat = process.argv[2], dt = .25;
+import { Net, wachtrij, vraag, AANNAMES as STANDAARD, BRUG_NU, LICHT } from '../maquette/verkeer.js'; import { Simulatie } from '../maquette/simulatie.js';
+const lees = f => JSON.parse(fs.readFileSync(new URL('../maquette/data/' + f, import.meta.url))), p = lees('plan.json'), wat = process.argv[2], dt = .25, AANNAMES = { ...STANDAARD, tussen: 24 }; // om de 24 minuten open, zoals in het onderzoek van de provincie: dan is ook te zien of de rij die blijft staan klopt
 const z = q => [q.reduce((s, c) => s + c[0], 0) / q.length, q.reduce((s, c) => s + c[1], 0) / q.length], schoon = () => { const net = new Net(lees('wegennet.json')); p.kamers.forEach(k => { k.knoop = net.wijk[k.n]; k.knoopNu = net.knoopBij(...z(k.p), 'Noordkade'); }); return net; }, stand = s => s.wacht[0] + s.wacht[1];
 let zaad = 5; Math.random = () => { zaad = zaad + 0x6D2B79F5 | 0; let t = Math.imul(zaad ^ zaad >>> 15, 1 | zaad); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; // steeds hetzelfde toeval, zodat de uitkomst bij elke keer draaien gelijk is
 
 // een brugopening, een paar keer met ander toeval: hoeveel er wachten, wanneer de rij weg is en wat er nog staat als de brug weer opengaat
 for (const won of wat === 'rest' ? [] : wat ? [+wat] : [0, 1544, 2150]) {
-  const N = 3, U = []; let w; for (let q = 0; q < N; q++) {
+  const N = 12, U = []; let w; for (let q = 0; q < N; q++) {
     const net = schoon(), { nieuw: bron, weg } = vraag(p.kamers, won, AANNAMES), minder = net.verdeel(weg, AANNAMES.mijden).brug, extra = net.verdeel(bron, AANNAMES.mijden).brug - minder; w = wachtrij(BRUG_NU + extra, AANNAMES);
     const s = new Simulatie(net, 1539.4, 819.4); s.zet(BRUG_NU - minder, bron, AANNAMES); for (let t = 0; t < 900; t += dt) s.stap(dt); const u = { vrij: s.normaal, top: 0, leeg: 0, rest: 0 }, T = AANNAMES.dicht * 60, V = AANNAMES.tussen * 60; s.open();
     for (let t = 0; t < T + 3000 && !(u.leeg && t > V + 60); t += dt) { s.stap(dt); if (t < T + 60) u.top = Math.max(u.top, stand(s)); if (Math.abs(t - V) < 60) u.rest += stand(s) * dt / 120; if (t > T && !u.leeg && s.opgelost) u.leeg = (t - T) / 60; }
     for (const a of s.autos) assert(isFinite(a.x) && isFinite(a.s)); U.push(u); }
-  const m = k => U.reduce((a, u) => a + u[k], 0) / N; console.log(`${won} woningen: zonder opening staan er ${m('vrij').toFixed(1)} voor rood, na een opening ${m('top').toFixed(0)} (formule ${w.n.toFixed(0)}), rij weg na ${U.map(u => u.leeg ? u.leeg.toFixed(0) : '50+').join(', ')} minuten (formule ${w.herstel.toFixed(0)}), bij de volgende opening nog ${m('rest').toFixed(0)} (formule ${w.rest.toFixed(0)})`);
-  assert(m('vrij') < 12, 'geen lange rij zonder opening'); assert(m('top') / w.n > .9 && m('top') / w.n < 1.25, 'piek hoogstens een kwart boven de formule: wie al voor rood stond, telt mee'); assert(Math.abs(m('rest') - w.rest) < 14, 'ongeveer evenveel bij de volgende opening');
-  if (w.herstel < 45) assert(U.every(u => u.leeg) && Math.abs(m('leeg') / w.herstel - 1) < .35, 'de rij is ongeveer weg als de formule zegt'); else assert(U.every(u => !u.leeg || u.leeg > 28), 'de rij staat er lang'); }
+  const m = k => U.reduce((a, u) => a + u[k], 0) / N; console.log(`${won} woningen: zonder opening staan er ${m('vrij').toFixed(1)} voor rood, na een opening ${m('top').toFixed(0)} (formule ${w.n.toFixed(0)}), rij weg na ${U.map(u => u.leeg || 50).sort((a, b) => a - b).filter((_, i) => i === 1 || i === N >> 1 || i === N - 2).map(q => q >= 50 ? '50+' : q.toFixed(0)).join(', ')} minuten (vroeg, midden en laat, formule ${w.herstel.toFixed(0)}), bij de volgende opening nog ${m('rest').toFixed(0)} (formule ${w.rest.toFixed(0)})`);
+  assert(m('vrij') < 14, 'geen lange rij zonder opening'); assert(m('top') / w.n > .9 && m('top') / w.n < 1.25, 'piek hoogstens een kwart boven de formule: wie al voor rood stond, telt mee'); assert(Math.abs(m('rest') - w.rest) < 14, 'ongeveer evenveel bij de volgende opening');
+  if (w.herstel < 45) assert(U.filter(u => u.leeg).length > N - 2 && Math.abs(U.reduce((a, u) => a + (u.leeg || 50), 0) / N / w.herstel - 1) < .3, 'de rij is ongeveer weg als de formule zegt'); else assert(U.every(u => !u.leeg || u.leeg > 28), 'de rij staat er lang'); }
 
 if (!wat || wat === 'rest') {
   { // het licht zelf: nooit groen voor twee kanten die elkaar raken, rood zolang de brug open is, en bij een lange rij precies zoveel auto's per uur als de aanname

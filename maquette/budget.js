@@ -1,6 +1,6 @@
 // Bouwen met regels en een budget: het ontwerp per bouwveld, de spelregels uit het plan en de som van grondprijs, bouwkosten en opbrengst.
 // Alles hier is rekenwerk zonder beeld, zodat het los te toetsen is (zie pipeline/toets-budget.mjs). Bedragen zijn exclusief btw, prijspeil 2026.
-// Dit is NIET de grondexploitatie van de gemeente: die is niet openbaar. De bronnen met links staan in de plantekst (index.html, #geldbron).
+// Dit is NIET de grondexploitatie van de gemeente: die is niet openbaar te vinden. De bronnen met links staan in de plantekst (index.html, #geldbron).
 
 import { TOTAAL_PLAN } from './verkeer.js';
 
